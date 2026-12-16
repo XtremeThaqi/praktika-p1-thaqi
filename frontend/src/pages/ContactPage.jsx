@@ -23,8 +23,7 @@ export default function ContactPage({ navigate }) {
           </p>
         </div>
         <section className="min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8">
-          <p className="eyebrow">Kanali i kontaktit</p>
-          <h2 className="card-title mt-3 text-forest">Na shkruaj me email</h2>
+          <h2 className="card-title text-forest">Na shkruaj me email</h2>
           <p className="mt-4 leading-7 text-muted">
             Dërgo kërkesën tënde në{' '}
             <a

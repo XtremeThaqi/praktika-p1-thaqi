@@ -63,6 +63,20 @@ class PublicAdvertisementTest extends TestCase
         $this->getJson('/api/advertisements')->assertOk()->assertExactJson(['data' => []]);
     }
 
+    public function test_the_ad_carries_the_business_category_and_a_short_summary(): void
+    {
+        $this->seed();
+        $ad = Advertisement::active()->where('placement', 'home_banner')->orderByDesc('priority')->firstOrFail();
+        $business = $ad->business;
+        $business->update(['description' => str_repeat('Përshkrim i gjatë i biznesit. ', 20)]);
+
+        $item = $this->getJson('/api/advertisements?placement=home_banner')->assertOk()->json('data.0.business');
+        $this->assertSame($business->category->name, $item['category']);
+        $this->assertLessThanOrEqual(163, mb_strlen($item['summary']));
+        $this->assertStringStartsWith('Përshkrim i gjatë', $item['summary']);
+        $this->assertSame(['id', 'name', 'slug', 'is_demo', 'category', 'summary'], array_keys($item));
+    }
+
     public function test_unknown_or_array_placement_is_rejected(): void
     {
         foreach (['placement=unknown', 'placement[]=home_banner'] as $query) {

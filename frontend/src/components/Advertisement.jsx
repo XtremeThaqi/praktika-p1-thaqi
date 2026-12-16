@@ -97,9 +97,17 @@ export function AdvertisementCard({ advertisement, placement, navigate, imageFai
         )}
         <div className={banner ? `min-w-0 ${showImage ? 'mt-4 @xl:mt-0' : ''}` : ''}>
           {banner && <p className="eyebrow text-sponsor-ink">Reklamë</p>}
-          <p className={banner ? 'mt-3 font-display text-2xl leading-tight' : 'mt-4 font-semibold'}>
+          {banner && advertisement.business.category && (
+            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.13em] text-forest">
+              {advertisement.business.category}
+            </p>
+          )}
+          <p className={banner ? `${advertisement.business.category ? 'mt-1' : 'mt-3'} font-display text-2xl leading-tight` : 'mt-4 font-semibold'}>
             {advertisement.business.name}
           </p>
+          {banner && advertisement.business.summary && (
+            <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{advertisement.business.summary}</p>
+          )}
           {(opensProfile || website) && (
             <div className="mt-4">
               {opensProfile ? (

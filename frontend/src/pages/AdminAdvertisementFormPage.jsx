@@ -30,6 +30,7 @@ export default function AdminAdvertisementFormPage({ id, navigate, onLogout, onS
   const [photos, setPhotos] = useState([])
   const [photoId, setPhotoId] = useState('')
   const [imageMode, setImageMode] = useState(id ? 'existing' : 'business')
+  const [businessDetail, setBusinessDetail] = useState(null)
   const [image, setImage] = useState(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [imageFailed, setImageFailed] = useState(false)
@@ -100,11 +101,12 @@ export default function AdminAdvertisementFormPage({ id, navigate, onLogout, onS
   }, [businessQuery, selectorOpen, retry, onSessionExpired])
 
   useEffect(() => {
-    if (!form.business_id) { setPhotos([]); return undefined }
+    if (!form.business_id) { setPhotos([]); setBusinessDetail(null); return undefined }
     let active = true
     adminRequest(`/api/admin/businesses/${form.business_id}`)
       .then(({ data }) => {
         if (!active) return
+        setBusinessDetail(data)
         const available = (data.images || []).filter((photo) => photo.kind === 'gallery')
         setPhotos(available)
         setPhotoId((current) => current && available.some((photo) => String(photo.id) === String(current)) ? current : String(available[0]?.id || ''))
@@ -291,7 +293,10 @@ export default function AdminAdvertisementFormPage({ id, navigate, onLogout, onS
                 image_path: visibleImage,
                 alt_text: previewAlt,
                 destination: effectiveDestination,
-                business: { name: selectedName, slug: selected?.slug || '', is_demo: Boolean(selected?.is_demo) },
+                business: {
+                  name: selectedName, slug: selected?.slug || '', is_demo: Boolean(selected?.is_demo),
+                  category: businessDetail?.category?.name || null, summary: businessDetail?.description || null,
+                },
               }}
             />
           </div>

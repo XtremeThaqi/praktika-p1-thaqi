@@ -17,6 +17,8 @@ export default function BusinessMap({
     [businesses]
   )
   const address = profile && businesses[0] ? placeLine(businesses[0]) : ''
+  // A results page with no pin has nothing to show on a map: no card at all.
+  if (!profile && !valid.length) return null
   return (
     <section
       className="mt-7 rounded-2xl border border-line bg-white p-6 sm:p-8"
