@@ -91,4 +91,6 @@ Variablat e backend-it në Render, përveç atyre të zakonshme të Laravel (`AP
 
 Në Vercel, opsionalisht: `VITE_MAP_TILE_URL` për një shërbim tjetër pllakash harte (parazgjedhja është OpenStreetMap).
 
+Kufizim i njohur: API publike nuk ka kufi kërkesash për IP, sepse pas Vercel dhe Render backend-i nuk e sheh me siguri IP-në e vizitorit (një kufi i tillë do të ndahej nga të gjithë); kufiri i hyrjes në panel numëron sipas email-it.
+
 Mos vendosni fjalëkalime ose çelësa në repo; vendosini vetëm në panelet e Render dhe Vercel.

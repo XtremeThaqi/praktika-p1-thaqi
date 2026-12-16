@@ -138,7 +138,7 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
   const publishing = intent === 'publish' || form.status === 'published'
   function input(field, label, type = 'text', publishRequired = false) {
     const required = isRequired(field, intent, form.status, form.is_demo)
-    return <label className="block min-w-0 text-sm font-semibold">{label} {required ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">{publishRequired ? '(për publikim)' : '(opsionale)'}</span>}
+    return <label className="block min-w-0 text-sm font-semibold">{label} {required ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">{publishRequired && isRequired(field, 'publish', 'draft', form.is_demo) ? '(për publikim)' : '(opsionale)'}</span>}
       <input {...props(field)} type={type} min={type === 'number' ? (field === 'latitude' ? -90 : -180) : undefined}
         max={type === 'number' ? (field === 'latitude' ? 90 : 180) : undefined} step={type === 'number' ? 'any' : undefined}
         aria-required={required} value={form[field] ?? ''} onChange={(event) => change(field, event.target.value)} />{error(field)}
@@ -265,6 +265,7 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
             <label className="flex min-h-11 items-center gap-2"><input type="radio" name="save-intent" checked={intent === 'publish'} onChange={() => setIntent('publish')} />Publiko biznesin</label>
           </div><p className="text-xs text-muted">Për draft mjafton emri. Publikimi kërkon edhe përshkrimin, kategorinë, vendbanimin, telefonin, adresën dhe vendndodhjen e konfirmuar.</p>
         </fieldset>}
+        {form.is_demo && <p className="rounded-2xl border border-line bg-mist px-4 py-3 text-sm">Profil demo: telefoni, adresa dhe pini nuk kërkohen.</p>}
         {section('basic', <div className="grid gap-4 sm:grid-cols-2">
           {input('name', 'Emri i biznesit')}{select('category_id', 'Kategoria', lookups.categories)}
           {select('settlement_id', 'Vendbanimi', lookups.settlements)}{input('phone', 'Telefoni', 'tel', true)}

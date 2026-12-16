@@ -147,6 +147,51 @@ class AdminBusinessManagementTest extends TestCase
         $this->assertSame('published', Business::findOrFail($id)->status);
     }
 
+    public function test_published_demo_profiles_need_no_phone_address_or_pin(): void
+    {
+        $this->seed();
+        $this->admin();
+        $demo = Business::where('is_demo', true)->published()->whereNull('phone')->firstOrFail();
+
+        // A published demo profile without contact data or pin can be saved again.
+        $this->putJson("/api/admin/businesses/$demo->id", ['is_featured' => false, 'description' => 'Përshkrim i ri.'])
+            ->assertOk()->assertJsonPath('data.is_featured', false);
+        $this->assertSame('Përshkrim i ri.', $demo->fresh()->description);
+
+        // The other publication rules still apply, and given values are still checked.
+        $this->putJson("/api/admin/businesses/$demo->id", ['category_id' => null])
+            ->assertUnprocessable()->assertJsonValidationErrors('category_id');
+        $this->putJson("/api/admin/businesses/$demo->id", ['settlement_id' => null])
+            ->assertUnprocessable()->assertJsonValidationErrors('settlement_id');
+        $this->putJson("/api/admin/businesses/$demo->id", ['phone' => 'bad'])
+            ->assertUnprocessable()->assertJsonValidationErrors('phone');
+        $this->putJson("/api/admin/businesses/$demo->id", ['latitude' => 42.5])
+            ->assertUnprocessable()->assertJsonValidationErrors('longitude');
+
+        // A demo draft publishes with name, description, category and settlement only.
+        $data = collect($this->completeData())->except(['address', 'phone', 'latitude', 'longitude', 'location_verified'])->all();
+        $id = $this->postJson('/api/admin/businesses', [...$data, 'is_demo' => true])->assertCreated()->json('data.id');
+        $this->patchJson("/api/admin/businesses/$id/publish")->assertOk()->assertJsonPath('data.status', 'published');
+        $draft = $this->postJson('/api/admin/businesses', ['name' => 'Demo pa kategori', 'is_demo' => true])->assertCreated()->json('data.id');
+        $this->patchJson("/api/admin/businesses/$draft/publish")->assertUnprocessable()
+            ->assertJsonValidationErrors(['description', 'category_id', 'settlement_id'])
+            ->assertJsonMissingValidationErrors(['phone', 'address', 'latitude', 'longitude']);
+    }
+
+    public function test_businesses_that_are_not_demo_keep_the_full_publication_check(): void
+    {
+        $this->seed();
+        $this->admin();
+        $data = collect($this->completeData())->except(['address', 'phone', 'latitude', 'longitude'])->all();
+
+        $id = $this->postJson('/api/admin/businesses', $data)->assertCreated()->json('data.id');
+        $this->patchJson("/api/admin/businesses/$id/publish")->assertUnprocessable()
+            ->assertJsonValidationErrors(['address', 'phone', 'latitude', 'longitude']);
+        $this->postJson('/api/admin/businesses', [...$data, 'status' => 'published'])->assertUnprocessable()
+            ->assertJsonValidationErrors(['address', 'phone', 'latitude', 'longitude']);
+        $this->assertSame('draft', Business::findOrFail($id)->status);
+    }
+
     public function test_archiving_hides_related_advertisements_and_updates_dashboard(): void
     {
         $this->seed();

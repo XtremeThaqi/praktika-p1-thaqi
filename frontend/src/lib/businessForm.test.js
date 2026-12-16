@@ -14,6 +14,13 @@ test('draft and publication indicators match the server rules', () => {
   }
   assert.equal(isRequired('location_verified', 'publish', 'draft'), true)
   assert.equal(isRequired('location_verified', 'publish', 'draft', true), false)
+  // Demo profiles: no phone, address or pin needed; the rest still is.
+  for (const field of ['phone', 'address', 'latitude', 'longitude']) {
+    assert.equal(isRequired(field, 'publish', 'published', true), false)
+  }
+  for (const field of ['name', 'description', 'category_id', 'settlement_id']) {
+    assert.equal(isRequired(field, 'publish', 'published', true), true)
+  }
   assert.equal(isRequired('website', 'publish', 'draft'), false)
   assert.equal(isRequired('email', 'publish', 'draft'), false)
 })

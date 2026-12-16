@@ -204,19 +204,23 @@ class AdminBusinessController extends Controller
         if ($status !== 'published') {
             return;
         }
+        // Demo profiles carry no invented contact data: phone, address and pin are optional for
+        // them (still checked when given, and the pin only as a pair). Every other rule applies.
+        $demo = ! empty($data['is_demo']);
         $validator = Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'settlement_id' => ['required', 'integer', 'exists:settlements,id'],
-            'address' => ['required', 'string'],
-            'phone' => ['required', 'string', 'regex:/^[+0-9() .\/-]{6,40}$/'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'address' => [$demo ? 'nullable' : 'required', 'string'],
+            'phone' => [$demo ? 'nullable' : 'required', 'string', 'regex:/^[+0-9() .\/-]{6,40}$/'],
+            'latitude' => [$demo ? 'required_with:longitude' : 'required', 'nullable', 'numeric', 'between:-90,90'],
+            'longitude' => [$demo ? 'required_with:latitude' : 'required', 'nullable', 'numeric', 'between:-180,180'],
         ], [
             'required' => ':attribute kërkohet për publikim.',
             'exists' => ':attribute nuk është i vlefshëm.',
             'phone.regex' => 'Shkruani një numër telefoni të vlefshëm.',
+            'required_with' => ':attribute kërkohet bashkë me :values.',
         ], [
             'name' => 'Emri', 'description' => 'Përshkrimi', 'category_id' => 'Kategoria',
             'settlement_id' => 'Vendbanimi', 'address' => 'Adresa', 'phone' => 'Telefoni',

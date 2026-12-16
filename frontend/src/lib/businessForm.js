@@ -5,7 +5,8 @@ export function isRequired(field, intent, status, isDemo = false) {
   if (field === 'name') return true
   if (intent !== 'publish' && status !== 'published') return false
   if (field === 'location_verified') return !isDemo
-  return ['description', 'category_id', 'settlement_id', 'phone', 'address', 'latitude', 'longitude'].includes(field)
+  if (['phone', 'address', 'latitude', 'longitude'].includes(field)) return !isDemo
+  return ['description', 'category_id', 'settlement_id'].includes(field)
 }
 
 export function blankHours() {
