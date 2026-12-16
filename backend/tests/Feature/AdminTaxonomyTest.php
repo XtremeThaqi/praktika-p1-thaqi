@@ -25,7 +25,7 @@ class AdminTaxonomyTest extends TestCase
         $this->admin();
 
         $this->getJson('/api/admin/categories?q=GASTRO')->assertOk()
-            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.businesses_count', 5);
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.businesses_count', 6);
         $created = $this->postJson('/api/admin/categories', ['name' => '  Artizanat  '])
             ->assertCreated()->assertJsonPath('data.name', 'Artizanat')
             ->assertJsonPath('data.slug', 'artizanat')->assertJsonPath('data.businesses_count', 0);

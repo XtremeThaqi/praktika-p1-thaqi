@@ -23,7 +23,7 @@ class DemoAdvertisementSeeder extends Seeder
         ];
 
         foreach ($advertisements as $data) {
-            $business = Business::where('slug', sprintf('demo-biznes-%02d', $data['business']))
+            $business = Business::where('slug', DemoBusinessSeeder::slugFor($data['business']))
                 ->where('is_demo', true)->firstOrFail();
 
             $imagePath = sprintf('/demo/photos/%02d.jpg', $data['business']);

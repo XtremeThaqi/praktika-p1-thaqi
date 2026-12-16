@@ -14,7 +14,7 @@ class BusinessFiltersTest extends TestCase
     public function test_search_is_trimmed_case_insensitive_and_groups_name_or_description(): void
     {
         $this->seed();
-        $business = Business::where('slug', 'demo-biznes-01')->firstOrFail();
+        $business = Business::where('slug', 'kafja-te-bliri')->firstOrFail();
         $business->update(['name' => 'Unique bakery', 'description' => 'Special sourdough']);
         Business::where('status', 'draft')->update(['description' => 'Special sourdough']);
         foreach (['  UNIQUE BAKERY  ', 'SOURDOUGH'] as $search) {
@@ -32,7 +32,7 @@ class BusinessFiltersTest extends TestCase
     public function test_each_dynamic_filter_and_their_combination_use_and_logic(): void
     {
         $this->seed();
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
         $filters = ['category' => $business->category->slug, 'settlement' => $business->settlement->slug,
             'service' => $business->services->first()->slug];
         foreach ($filters as $key => $value) {
@@ -53,7 +53,7 @@ class BusinessFiltersTest extends TestCase
     public function test_website_and_hours_filters_check_presence_not_open_now(): void
     {
         $this->seed();
-        $business = Business::where('slug', 'demo-biznes-01')->firstOrFail();
+        $business = Business::where('slug', 'kafja-te-bliri')->firstOrFail();
         $business->update(['website' => '   ']);
         $this->getJson('/api/businesses?has_website=1')->assertOk()->assertJsonPath('meta.total', 0);
         $this->getJson('/api/businesses?has_website=0')->assertOk()->assertJsonPath('meta.total', 26);
@@ -67,7 +67,7 @@ class BusinessFiltersTest extends TestCase
     {
         $this->seed();
         Business::published()->update(['created_at' => now()->subDay()]);
-        $newest = Business::where('slug', 'demo-biznes-01')->firstOrFail();
+        $newest = Business::where('slug', 'kafja-te-bliri')->firstOrFail();
         $newest->forceFill(['created_at' => now()])->save();
         $this->getJson('/api/businesses?sort=newest')->assertOk()->assertJsonPath('data.0.id', $newest->id);
         foreach (['name_asc', 'name_desc', 'newest'] as $sort) {

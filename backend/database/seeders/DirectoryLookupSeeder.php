@@ -20,9 +20,21 @@ class DirectoryLookupSeeder extends Seeder
             Settlement::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
         }
 
-        foreach (['Dërgesa', 'Merr me vete', 'Marrje në dyqan', 'Rezervime', 'Konsultime',
-            'Instalim', 'Riparime', 'Porosi të veçanta', 'Parking', 'Pagesë me kartelë'] as $name) {
-            Service::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
+        // "Merr me vete" is for food; the shop service keeps its first slug under a clearer name.
+        $services = [
+            'dergesa' => 'Dërgesa',
+            'merr-me-vete' => 'Merr me vete',
+            'marrje-ne-dyqan' => 'Porosit dhe merr në dyqan',
+            'rezervime' => 'Rezervime',
+            'konsultime' => 'Konsultime',
+            'instalim' => 'Instalim',
+            'riparime' => 'Riparime',
+            'porosi-te-vecanta' => 'Porosi të veçanta',
+            'parking' => 'Parking',
+            'pagese-me-kartele' => 'Pagesë me kartelë',
+        ];
+        foreach ($services as $slug => $name) {
+            Service::firstOrCreate(['slug' => $slug], ['name' => $name]);
         }
     }
 }

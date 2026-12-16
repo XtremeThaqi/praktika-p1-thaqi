@@ -32,7 +32,7 @@
   {
     "number": 7,
     "name": "Furra Pranvera",
-    "description": "Furrë buke me produkte të pjekura gjatë ditës, simite dhe ëmbëlsira të thjeshta. Oferta ndryshon sipas orarit të pjekjes dhe stinës."
+    "description": "Furrë buke me produkte të pjekura gjatë gjithë ditës: bukë e bardhë dhe integrale, simite, pite dhe ëmbëlsira të thjeshta. Buka e parë del nga furra herët në mëngjes, ndërsa pasdite piqen sasi më të vogla, që të ketë bukë të freskët edhe për darkë. Për festa, ditëlindje ose takime familjare, sasitë më të mëdha mund të porositen një ditë më parë. Oferta ndryshon sipas orarit të pjekjes dhe stinës."
   },
   {
     "number": 8,
@@ -77,7 +77,7 @@
   {
     "number": 16,
     "name": "Optika Drita",
-    "description": "Dyqan syzesh dhe aksesorësh për mirëmbajtjen e tyre. Vizitorët mund të krahasojnë korniza dhe të marrin informacion për porositë e mundshme."
+    "description": "Dyqan syzesh me korniza optike, syze dielli dhe aksesorë për mirëmbajtjen e tyre, si kuti, shami pastrimi dhe zinxhirë. Vizitorët mund t’i provojnë dhe t’i krahasojnë kornizat sipas formës, madhësisë dhe materialit, ndërsa stafi shpjegon dallimet mes tyre. Syzet me xhama optikë porositen me recetën e mjekut; afati i përgatitjes dhe hollësitë e porosisë sqarohen në dyqan."
   },
   {
     "number": 17,
@@ -87,7 +87,7 @@
   {
     "number": 18,
     "name": "Forma Studio",
-    "description": "Studio për dizajn grafik, materiale prezantimi dhe përgatitje për shtyp. Çdo porosi nis me një bisedë për përmbajtjen, afatin dhe formatin e dëshiruar."
+    "description": "Studio për dizajn grafik, materiale prezantimi dhe përgatitje për shtyp. Punon me biznese të vogla dhe organizata lokale për logo, fletëpalosje, menu, kartëvizita dhe postime për rrjetet sociale. Çdo porosi nis me një bisedë për përmbajtjen, afatin dhe formatin e dëshiruar; pastaj klienti merr një skicë të parë dhe mund të kërkojë ndryshime para versionit përfundimtar. Skedarët dorëzohen gati për shtyp ose për përdorim në internet."
   },
   {
     "number": 19,
@@ -131,7 +131,7 @@
   },
   {
     "number": 27,
-    "name": "Kafja e Oborrit",
+    "name": "Filxhani",
     "description": "Koncept kafeneje në përgatitje, me fokus te pijet e ngrohta dhe një hapësirë e qetë për vizitorët."
   },
   {

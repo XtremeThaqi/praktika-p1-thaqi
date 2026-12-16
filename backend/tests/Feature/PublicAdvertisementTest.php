@@ -14,10 +14,10 @@ class PublicAdvertisementTest extends TestCase
     {
         $this->seed();
         $this->getJson('/api/advertisements')->assertOk()->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.business.slug', 'demo-biznes-02')
-            ->assertJsonPath('data.1.business.slug', 'demo-biznes-03');
+            ->assertJsonPath('data.0.business.slug', 'shporta-e-lagjes')
+            ->assertJsonPath('data.1.business.slug', 'punetoria-rrota');
         $this->getJson('/api/advertisements?placement=home_banner')->assertOk()->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.business.slug', 'demo-biznes-02')->assertHeader('Cache-Control', 'no-store, private');
+            ->assertJsonPath('data.0.business.slug', 'shporta-e-lagjes')->assertHeader('Cache-Control', 'no-store, private');
         $winner = $this->getJson('/api/advertisements?placement=home_banner')->json('data.0');
         $this->assertSame(Advertisement::findOrFail($winner['id'])->ends_at->toIso8601String(), $winner['expires_at']);
         $this->assertNotEmpty($winner['server_time']);

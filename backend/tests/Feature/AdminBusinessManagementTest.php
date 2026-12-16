@@ -46,7 +46,7 @@ class AdminBusinessManagementTest extends TestCase
         $this->getJson('/api/admin/businesses?status=draft')->assertOk()
             ->assertJsonPath('total', 2)->assertJsonCount(2, 'data');
         $this->getJson('/api/admin/businesses?status=archived')->assertOk()->assertJsonPath('total', 2);
-        $this->getJson('/api/admin/businesses?q=Kafja')->assertOk()->assertJsonPath('total', 2);
+        $this->getJson('/api/admin/businesses?q=Studio')->assertOk()->assertJsonPath('total', 2);
         $this->getJson('/api/admin/businesses?page=2')->assertOk()->assertJsonPath('current_page', 2);
     }
 
@@ -105,7 +105,7 @@ class AdminBusinessManagementTest extends TestCase
     {
         $this->seed();
         $this->admin();
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
         $oldPhone = $business->phone;
         $oldServices = $business->services()->pluck('services.id')->all();
         $this->putJson("/api/admin/businesses/$business->id", [
@@ -236,7 +236,7 @@ class AdminBusinessManagementTest extends TestCase
         $this->seed();
         $this->admin();
         Storage::fake('public');
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
         $oldImages = $business->images()->count();
         $this->postJson("/api/admin/businesses/$business->id/images", [
             'image' => UploadedFile::fake()->create('bad.php', 2, 'text/plain'),

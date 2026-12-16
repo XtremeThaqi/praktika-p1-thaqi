@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Advertisement;
 use App\Models\Business;
+use App\Models\BusinessSlugRedirect;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -21,7 +23,7 @@ class DemoSeederTest extends TestCase
 
         $expectedCounts = [
             'categories' => 6, 'settlements' => 4, 'services' => 10, 'businesses' => 30,
-            'business_service' => 85, 'business_hours' => 140, 'business_images' => 26,
+            'business_service' => 85, 'business_hours' => 140, 'business_images' => 24,
             'advertisements' => 6,
         ];
         foreach ($expectedCounts as $table => $count) {
@@ -40,20 +42,61 @@ class DemoSeederTest extends TestCase
         $this->assertSame(0, Business::whereNotNull('phone')->count());
         $this->assertSame(0, Business::whereNotNull('latitude')->count());
         $this->assertSame(20, Business::has('hours')->count());
-        $this->assertSame(26, Business::has('images')->count());
+        $this->assertSame(24, Business::has('images')->count());
         $this->assertSame(30, Business::has('services', '>=', 2)->count());
         $this->assertSame(6, Business::where('is_featured', true)->published()->count());
 
-        $draft = Business::where('slug', 'demo-biznes-28')->firstOrFail();
+        $draft = Business::where('slug', 'tregu-i-vogel')->firstOrFail();
         $this->assertNull($draft->category_id);
         $this->assertNull($draft->latitude);
 
         foreach (Business::published()->with('images')->get() as $business) {
             $this->assertGreaterThanOrEqual(120, mb_strlen($business->description));
+            if (in_array($business->slug, ['zyra-e-numrave', 'qarku-elektronik'], true)) {
+                $this->assertCount(0, $business->images);
+
+                continue;
+            }
             $this->assertCount(1, $business->images);
             $this->assertStringContainsString('fotografi ilustruese', mb_strtolower($business->images[0]->alt_text));
             $this->assertFileExists(public_path(ltrim($business->images[0]->path, '/')));
         }
+        $this->assertSame(3, Business::published()->get()->filter(fn ($business) => mb_strlen($business->description) >= 350)->count());
+    }
+
+    public function test_slugs_names_and_categories_are_readable_and_consistent(): void
+    {
+        $this->seed();
+
+        $this->assertSame(0, Business::where('slug', 'like', 'demo-biznes-%')->count());
+        $this->assertSame(30, Business::pluck('slug')->unique()->count());
+        $this->assertSame('kafja-te-bliri', Business::where('name', 'Kafja Te Bliri')->value('slug'));
+
+        $expected = ['filxhani' => 'gastronomi', 'pike-servisi' => 'automjete', 'kendi-i-kujdesit' => 'shendetesi'];
+        foreach ($expected as $slug => $category) {
+            $this->assertSame($category, Business::where('slug', $slug)->firstOrFail()->category->slug);
+        }
+        $this->assertSame('Filxhani', Business::where('slug', 'filxhani')->value('name'));
+        $this->assertEqualsCanonicalizing(['dergesa', 'merr-me-vete', 'pagese-me-kartele'],
+            Business::where('slug', 'filxhani')->firstOrFail()->services()->pluck('slug')->all());
+        $this->assertSame('Porosit dhe merr në dyqan', Service::where('slug', 'marrje-ne-dyqan')->value('name'));
+    }
+
+    public function test_reseeding_an_older_catalogue_renames_demo_slugs_in_place_and_keeps_old_links(): void
+    {
+        $this->seed();
+        $ids = Business::orderBy('id')->pluck('id', 'slug');
+        // The state of a catalogue seeded before readable slugs.
+        DB::table('businesses')->where('slug', 'kafja-te-bliri')->update(['slug' => 'demo-biznes-01']);
+        DB::table('businesses')->where('slug', 'tregu-i-vogel')->update(['slug' => 'demo-biznes-28']);
+
+        $this->seed();
+
+        $this->assertDatabaseCount('businesses', 30);
+        $this->assertSame($ids->all(), Business::orderBy('id')->pluck('id', 'slug')->all());
+        $this->assertSame($ids['kafja-te-bliri'], BusinessSlugRedirect::where('old_slug', 'demo-biznes-01')->value('business_id'));
+        $this->getJson('/api/businesses/demo-biznes-01')->assertStatus(301)
+            ->assertHeader('Location', '/api/businesses/kafja-te-bliri');
     }
 
     public function test_rerunning_seeders_preserves_ids_counts_and_non_demo_records(): void
@@ -67,16 +110,16 @@ class DemoSeederTest extends TestCase
             $counts[$table] = DB::table($table)->count();
         }
 
-        $seeded = Business::where('slug', 'demo-biznes-02')->firstOrFail();
+        $seeded = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
         $image = $seeded->images()->firstOrFail();
         $image->update(['path' => '/demo/business-logo.svg']);
         $seeded->images()->create(['sort_order' => 1, 'path' => '/demo/business-gallery.svg', 'alt_text' => 'Old illustration']);
         $advertisement = Advertisement::where('business_id', $seeded->id)->firstOrFail();
         $advertisement->update(['image_path' => '/demo/advertisement.svg', 'destination' => 'https://example.com']);
-        $anotherAd = Advertisement::where('business_id', Business::where('slug', 'demo-biznes-03')->firstOrFail()->id)
+        $anotherAd = Advertisement::where('business_id', Business::where('slug', 'punetoria-rrota')->firstOrFail()->id)
             ->firstOrFail();
         $anotherAd->update(['image_path' => '/storage/advertisements/custom.jpg']);
-        $customImage = Business::where('slug', 'demo-biznes-03')->firstOrFail()->images()->firstOrFail();
+        $customImage = Business::where('slug', 'punetoria-rrota')->firstOrFail()->images()->firstOrFail();
         $customImage->update(['path' => '/storage/businesses/custom.jpg', 'alt_text' => 'Administrator photo']);
         $customAd = $advertisement->replicate();
         $customAd->fill([
@@ -133,7 +176,7 @@ class DemoSeederTest extends TestCase
         $this->actingAs($admin);
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII=');
 
-        $business = Business::where('slug', 'demo-biznes-01')->firstOrFail();
+        $business = Business::where('slug', 'kafja-te-bliri')->firstOrFail();
         $seededImage = $business->images()->firstOrFail();
         $this->deleteJson("/api/admin/businesses/$business->id/images/$seededImage->id")->assertOk();
         $this->postJson("/api/admin/businesses/$business->id/images", [
@@ -148,7 +191,7 @@ class DemoSeederTest extends TestCase
         ], ['Accept' => 'application/json'])->assertOk();
         $uploadedAdPath = $seededAd->fresh()->image_path;
 
-        $otherSeededAd = Advertisement::where('business_id', Business::where('slug', 'demo-biznes-02')->firstOrFail()->id)
+        $otherSeededAd = Advertisement::where('business_id', Business::where('slug', 'shporta-e-lagjes')->firstOrFail()->id)
             ->firstOrFail();
         Storage::disk('public')->put('advertisements/another-custom.png', $png);
         $customAd = $otherSeededAd->replicate();
