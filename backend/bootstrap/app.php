@@ -21,7 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->statefulApi();
+        // No statefulApi(): every admin and auth route lives in routes/web.php and already has
+        // sessions and CSRF; the public API in routes/api.php stays stateless (no session rows).
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
