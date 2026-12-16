@@ -10,7 +10,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Database TLS trusts the system CA bundle (TiDB Cloud uses a publicly signed certificate).
-# Override MYSQL_ATTR_SSL_CA only for a provider with a private CA.
+# For a provider with a private CA, set DB_CA_CERT_B64 instead (see render-start.sh).
 ENV MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt
 
 # Serve only Laravel's public directory, with its .htaccess rewrite rules.

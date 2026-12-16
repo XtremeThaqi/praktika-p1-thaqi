@@ -9,17 +9,33 @@ log() { printf '[render-start] %s\n' "$*"; }
 err() { printf '[render-start] ERROR: %s\n' "$*" >&2; }
 
 # TLS: the image sets MYSQL_ATTR_SSL_CA to the system CA bundle, which is all a
-# provider with a publicly signed certificate (e.g. TiDB Cloud) needs.
-# Optional, for a provider with a private CA: pass it base64-encoded in
-# AIVEN_CA_CERT_B64 and set MYSQL_ATTR_SSL_CA=/tmp/aiven-ca.pem.
-if [ -n "${AIVEN_CA_CERT_B64:-}" ]; then
-    if printf '%s' "$AIVEN_CA_CERT_B64" | base64 -d > /tmp/aiven-ca.pem 2>/dev/null \
-        && [ -s /tmp/aiven-ca.pem ]; then
-        chmod 0644 /tmp/aiven-ca.pem
-        log "Wrote CA certificate from AIVEN_CA_CERT_B64 to /tmp/aiven-ca.pem."
+# provider with a publicly signed certificate (e.g. TiDB Cloud) needs; with no
+# CA variable set nothing below runs. Optional, for a provider with a private
+# CA: pass the certificate base64-encoded in DB_CA_CERT_B64. It is written to
+# /tmp/db-ca.pem (or to MYSQL_ATTR_SSL_CA when that names a file under /tmp) and
+# MYSQL_ATTR_SSL_CA is pointed at it. AIVEN_CA_CERT_B64 is still read as a
+# deprecated fallback name.
+ca_var=DB_CA_CERT_B64
+ca_b64="${DB_CA_CERT_B64:-}"
+if [ -z "$ca_b64" ] && [ -n "${AIVEN_CA_CERT_B64:-}" ]; then
+    ca_var=AIVEN_CA_CERT_B64
+    ca_b64="$AIVEN_CA_CERT_B64"
+    log "AIVEN_CA_CERT_B64 is deprecated; rename it to DB_CA_CERT_B64."
+fi
+if [ -n "$ca_b64" ]; then
+    # Only ever write under /tmp: never overwrite the system bundle or a mounted file.
+    ca_file="${MYSQL_ATTR_SSL_CA:-}"
+    case "$ca_file" in
+        /tmp/?*) ;;
+        *) ca_file=/tmp/db-ca.pem ;;
+    esac
+    if printf '%s' "$ca_b64" | base64 -d > "$ca_file" 2>/dev/null && [ -s "$ca_file" ]; then
+        chmod 0644 "$ca_file"
+        export MYSQL_ATTR_SSL_CA="$ca_file"
+        log "Wrote CA certificate from $ca_var to $ca_file."
     else
-        err "AIVEN_CA_CERT_B64 is set but is not valid base64; ignoring it."
-        rm -f /tmp/aiven-ca.pem
+        err "$ca_var is set but is not valid base64; ignoring it."
+        rm -f "$ca_file"
     fi
 fi
 
@@ -32,8 +48,10 @@ port="${PORT:-10000}"
 case "$port" in
     ''|*[!0-9]*) err "Invalid PORT '$port'; falling back to 10000."; port=10000 ;;
 esac
-sed -i "s/^Listen 80$/Listen ${port}/" /etc/apache2/ports.conf
-sed -i "s/:80>/:${port}>/" /etc/apache2/sites-available/000-default.conf
+apache_ports_conf="${APACHE_PORTS_CONF:-/etc/apache2/ports.conf}"
+apache_site_conf="${APACHE_SITE_CONF:-/etc/apache2/sites-available/000-default.conf}"
+sed -i "s/^Listen 80$/Listen ${port}/" "$apache_ports_conf"
+sed -i "s/:80>/:${port}>/" "$apache_site_conf"
 
 # Runs an artisan command with a hard time limit. Returns its exit status
 # (124 when the limit was hit).
