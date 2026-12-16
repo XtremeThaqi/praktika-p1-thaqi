@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import SiteLayout from './components/SiteLayout'
 import Link from './components/Link'
 import ContactPage from './pages/ContactPage'
 import DirectoryPage from './pages/DirectoryPage'
 import BusinessPage from './pages/BusinessPage'
 import HomePage from './pages/HomePage'
-import AdminArea from './pages/AdminArea'
+import { describePage } from './lib/meta'
+
+// The admin panel (and its map picker) loads only when someone opens /admin.
+const AdminArea = lazy(() => import('./pages/AdminArea'))
 function currentLocation() {
   return {
     pathname: window.location.pathname,
@@ -30,6 +33,7 @@ export default function App() {
       '/admin/advertisements/new': 'Shto reklamë',
     }
     document.title = `${titles[location.pathname] || (location.pathname.startsWith('/admin/businesses/') ? 'Ndrysho biznesin' : location.pathname.startsWith('/admin/advertisements/') ? 'Ndrysho reklamën' : location.pathname.startsWith('/bizneset/') ? 'Profili i biznesit' : 'Faqja nuk u gjet')} · Bizneset e Lipjanit`
+    describePage(location.pathname)
     document.getElementById('main')?.focus({
       preventScroll: true,
     })
@@ -56,7 +60,11 @@ export default function App() {
     /^\/admin\/businesses\/\d+$/.test(location.pathname) ||
     /^\/admin\/advertisements\/\d+$/.test(location.pathname)
   ) {
-    return <AdminArea pathname={location.pathname} search={location.search} navigate={navigate} />
+    return (
+      <Suspense fallback={<p role="status" className="container py-10">Duke ngarkuar panelin…</p>}>
+        <AdminArea pathname={location.pathname} search={location.search} navigate={navigate} />
+      </Suspense>
+    )
   }
   let page
   if (location.pathname === '/') {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { getJson, safeWebsite } from '../lib/api'
 import {
   phoneUrl,
@@ -8,6 +8,7 @@ import {
   renamedProfilePath,
 } from '../lib/business'
 import { hoursRange, socialLabel } from '../lib/format'
+import { describePage } from '../lib/meta'
 import Link from '../components/Link'
 import Icon from '../components/Icon'
 import DemoBadge from '../components/DemoBadge'
@@ -38,6 +39,13 @@ export default function BusinessPage({ slug, navigate }) {
           if (renamed) window.history.replaceState(null, '', renamed)
           setBusiness(result.data)
           document.title = `${result.data.name} · Bizneset e Lipjanit`
+          describePage(
+            window.location.pathname,
+            result.data.description ||
+              [result.data.name, result.data.category?.name, result.data.settlement?.name]
+                .filter(Boolean)
+                .join(' · ')
+          )
         }
       })
       .catch((error) => {
@@ -48,6 +56,7 @@ export default function BusinessPage({ slug, navigate }) {
       })
     return () => controller.abort()
   }, [slug, attempt])
+  const mapBusinesses = useMemo(() => (business ? [business] : []), [business])
 
   return (
     <section className="container py-10 sm:py-14">
@@ -185,7 +194,7 @@ export default function BusinessPage({ slug, navigate }) {
               </section>
             </div>
           </div>
-          <BusinessMap businesses={[business]} navigate={navigate} profile />
+          <BusinessMap businesses={mapBusinesses} navigate={navigate} profile />
         </>
       )}
     </section>
