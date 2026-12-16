@@ -26,8 +26,10 @@ class VerifiedLipjanBusinessesSeeder extends Seeder
         $records = [
             [
                 // Sources: https://mangall-restaurant.com/ and /contact-us/ (address, phone, email,
-                // hours "Hënë – Diel: 12:00 – 23:00", "panoramik mbi kodrinat e Janjevës", private events);
-                // location compared with the building of OpenStreetMap way 1077497580.
+                // "panoramik mbi kodrinat e Janjevës", private events); https://www.facebook.com/mangallks
+                // (active in 2026; same phone, email and address); location compared with the building of
+                // OpenStreetMap way 1077497580. No hours: the website (12:00–23:00 daily), Facebook
+                // (12:00–22:30) and a recent TikTok post (closed on Monday, Tue–Fri 13:00–22:30) disagree.
                 'slug' => 'restaurant-mangall-janjeve',
                 'name' => 'Restaurant Mangall',
                 'category' => 'gastronomi',
@@ -40,7 +42,7 @@ class VerifiedLipjanBusinessesSeeder extends Seeder
                 'website' => 'https://mangall-restaurant.com/',
                 'latitude' => 42.56316,
                 'longitude' => 21.21836,
-                'hours' => ['12:00:00', '23:00:00'],
+                'hours' => null,
             ],
             [
                 // Sources: https://www.neptun-ks.com/dyqane.nspx, "NEPTUN LIPJAN" (address "Rr. Avdi Kelmendi

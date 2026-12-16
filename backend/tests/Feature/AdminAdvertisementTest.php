@@ -279,7 +279,7 @@ class AdminAdvertisementTest extends TestCase
         ]) + ['image' => $this->image()], ['Accept' => 'application/json'])->assertCreated();
         $id = $ad->json('data.id');
         $this->getJson('/api/advertisements?placement=home_banner')->assertJsonPath('data.0.business.slug', 'shporta-e-lagjes');
-        $this->getJson('/api/admin/advertisements?status=scheduled')->assertJsonPath('total', 2);
+        $this->getJson('/api/admin/advertisements?status=scheduled')->assertJsonPath('total', 3);
         $this->travelTo(CarbonImmutable::parse('2026-10-27T12:01:00Z'));
         $this->getJson('/api/advertisements?placement=home_banner')->assertJsonPath('data.0.id', $id);
         $this->travelTo(CarbonImmutable::parse('2026-10-27T12:01:59Z'));
@@ -287,7 +287,7 @@ class AdminAdvertisementTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-10-27T12:02:00Z'));
         $this->getJson('/api/advertisements?placement=home_banner')->assertJsonMissing(['id' => $id]);
         $this->getJson('/api/advertisements?placement=home_banner')->assertJsonPath('data.0.business.slug', 'shporta-e-lagjes');
-        $this->getJson('/api/admin/advertisements?status=expired')->assertJsonPath('total', 2);
+        $this->getJson('/api/admin/advertisements?status=expired')->assertJsonPath('total', 3);
         $this->getJson('/api/admin/dashboard')->assertJsonPath('data.active_advertisements', 3);
         $this->getJson('/api/businesses')->assertJsonPath('meta.total', $beforeTotal);
         $this->getJson('/api/businesses?category=gastronomi')->assertJsonPath('meta.total', 5);
@@ -358,7 +358,7 @@ class AdminAdvertisementTest extends TestCase
             $this->post('/api/admin/advertisements', $this->fields($business) + ['image' => $upload], ['Accept' => 'application/json'])
                 ->assertUnprocessable()->assertJsonValidationErrors('image');
         }
-        $this->assertSame(6, Advertisement::count());
+        $this->assertSame(8, Advertisement::count());
     }
 
     public function test_valid_image_content_with_a_different_allowed_extension_is_rejected(): void
@@ -374,6 +374,6 @@ class AdminAdvertisementTest extends TestCase
                 'image' => UploadedFile::fake()->createWithContent($name, $png),
             ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('image');
         }
-        $this->assertSame(6, Advertisement::count());
+        $this->assertSame(8, Advertisement::count());
     }
 }

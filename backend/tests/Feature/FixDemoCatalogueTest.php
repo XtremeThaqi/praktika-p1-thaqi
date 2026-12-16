@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Console\Commands\FixDemoCatalogue;
+use App\Models\Advertisement;
 use App\Models\Business;
 use App\Models\BusinessSlugRedirect;
 use App\Models\Category;
@@ -22,7 +23,7 @@ class FixDemoCatalogueTest extends TestCase
         $before = $this->snapshot();
 
         $this->artisan('demo:fix-catalogue', ['--dry-run' => true])
-            ->expectsOutputToContain('Dry run: 43 change(s) found, nothing was saved.')
+            ->expectsOutputToContain('Dry run: 45 change(s) found, nothing was saved.')
             ->assertSuccessful();
 
         $this->assertSame($before, $this->snapshot());
@@ -33,7 +34,7 @@ class FixDemoCatalogueTest extends TestCase
         $this->olderCatalogue();
         $ids = Business::orderBy('id')->pluck('id')->all();
 
-        $this->artisan('demo:fix-catalogue')->expectsOutputToContain('Saved 43 change(s).')->assertSuccessful();
+        $this->artisan('demo:fix-catalogue')->expectsOutputToContain('Saved 45 change(s).')->assertSuccessful();
 
         $this->assertSame($ids, Business::orderBy('id')->pluck('id')->all());
         $this->assertSame(0, Business::where('slug', 'like', 'demo-biznes-%')->count());
@@ -50,6 +51,15 @@ class FixDemoCatalogueTest extends TestCase
         $this->assertSame('Porosit dhe merr në dyqan', Service::where('slug', 'marrje-ne-dyqan')->value('name'));
         $this->assertSame(DemoBusinessSeeder::profiles()[7]['description'], Business::where('slug', 'furra-pranvera')->value('description'));
         $this->assertSame(0, Business::where('slug', 'zyra-e-numrave')->firstOrFail()->images()->count());
+
+        // One planned and one expired example ad, dated from the run.
+        $planned = Advertisement::where('business_id', Business::where('slug', 'furra-pranvera')->value('id'))->firstOrFail();
+        $this->assertTrue($planned->starts_at->greaterThanOrEqualTo(now()->addDays(29)));
+        $this->assertTrue($planned->is_active);
+        $expired = Advertisement::where('business_id', Business::where('slug', 'veshje-mimoza')->value('id'))->firstOrFail();
+        $this->assertTrue($expired->ends_at->lessThanOrEqualTo(now()->subDays(29)));
+        $this->getJson('/api/admin/advertisements')->assertUnauthorized();
+        $this->assertSame(8, Advertisement::count());
 
         // The result is what a fresh seed gives, and a second run finds nothing to do.
         $this->assertSame($this->freshSeedSnapshot(), $this->snapshot(withRedirects: false));
@@ -112,6 +122,8 @@ class FixDemoCatalogueTest extends TestCase
         }
         DB::table('services')->where('slug', 'marrje-ne-dyqan')->update(['name' => 'Marrje në dyqan']);
         DB::table('business_slug_redirects')->delete();
+        $examples = collect([7, 8])->map(fn ($number) => Business::where('slug', sprintf('demo-biznes-%02d', $number))->value('id'));
+        DB::table('advertisements')->whereIn('business_id', $examples)->delete();
     }
 
     private function snapshot(bool $withRedirects = true): array
@@ -123,6 +135,7 @@ class FixDemoCatalogueTest extends TestCase
                 ->map(fn ($row) => [$row->business_id, $row->service_id])->all(),
             'images' => DB::table('business_images')->orderBy('id')->pluck('path', 'business_id')->sortKeys()->all(),
             'service_names' => DB::table('services')->orderBy('id')->pluck('name')->all(),
+            'advertisements' => DB::table('advertisements')->orderBy('id')->pluck('business_id')->all(),
         ];
         if ($withRedirects) {
             $data['redirects'] = BusinessSlugRedirect::count();

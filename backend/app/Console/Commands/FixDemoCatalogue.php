@@ -2,9 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Advertisement;
 use App\Models\Business;
 use App\Models\Category;
 use App\Models\Service;
+use Database\Seeders\DemoAdvertisementSeeder;
 use Database\Seeders\DemoBusinessSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +25,7 @@ class FixDemoCatalogue extends Command
 {
     protected $signature = 'demo:fix-catalogue {--dry-run : Print the changes, then roll them back}';
 
-    protected $description = 'One-off: readable demo slugs (old links redirect), corrected demo categories and services, the renamed pick-up service and the demo data mix';
+    protected $description = 'One-off: readable demo slugs (old links redirect), corrected demo categories and services, the renamed pick-up service, the demo data mix and planned/expired ad examples';
 
     /** What the first demo seeder wrote, for the values this command replaces. */
     public const OLD = [
@@ -59,13 +61,20 @@ class FixDemoCatalogue extends Command
             return self::FAILURE;
         }
 
+        $adsBefore = $this->advertisementStates();
+
         DB::beginTransaction();
         try {
             $this->renameService();
             $this->fixMisfiledProfiles();
             $this->applyDataMix();
             $this->useReadableSlugs();
+            $this->addAdvertisementExamples();
             $this->reportFeatured();
+            $adsAfter = $this->advertisementStates();
+            foreach (array_keys($adsBefore + $adsAfter) as $state) {
+                $this->record('Advertisements', $state, (string) ($adsBefore[$state] ?? 0), (string) ($adsAfter[$state] ?? 0), 'count');
+            }
         } catch (Throwable $exception) {
             DB::rollBack();
             throw $exception;
@@ -166,6 +175,60 @@ class FixDemoCatalogue extends Command
             $this->changes++;
             $this->record("Business #{$business->id}", 'slug', $old, $slug, 'changed; the old link redirects');
         }
+    }
+
+    /** One planned and one expired example ad, dated from now, for published demo businesses. */
+    private function addAdvertisementExamples(): void
+    {
+        $now = now();
+        $examples = collect(DemoAdvertisementSeeder::ADVERTISEMENTS)
+            ->whereIn('business', DemoAdvertisementSeeder::STATE_EXAMPLES);
+
+        foreach ($examples as $data) {
+            $business = $this->demoBusiness($data['business']);
+            if (! $business || $business->status !== 'published') {
+                $this->record('Advertisement', 'example', '—', '—', 'skipped: demo business #'.$data['business'].' is not published');
+
+                continue;
+            }
+            $existing = Advertisement::where('business_id', $business->id)->where('placement', $data['placement'])
+                ->where('image_path', DemoAdvertisementSeeder::imagePath($data['business']))->first();
+            if ($existing) {
+                $this->record("Advertisement #{$existing->id}", $business->name, $this->describeAd($existing), $this->describeAd($existing), 'already done');
+
+                continue;
+            }
+            $advertisement = Advertisement::create(DemoAdvertisementSeeder::attributes($data, $business, $now));
+            $this->changes++;
+            $this->record("Advertisement #{$advertisement->id}", $business->name, '—', $this->describeAd($advertisement), 'changed');
+        }
+    }
+
+    private function describeAd(Advertisement $advertisement): string
+    {
+        $state = $advertisement->starts_at > now() ? 'planned' : ($advertisement->ends_at <= now() ? 'expired' : 'active');
+
+        return sprintf('%s, %s, %s → %s', $state, $advertisement->placement,
+            $advertisement->starts_at->format('Y-m-d'), $advertisement->ends_at->format('Y-m-d'));
+    }
+
+    /** @return array<string, int> Ads by the state the admin list shows. */
+    private function advertisementStates(): array
+    {
+        $now = now();
+        $states = ['active' => 0, 'planned' => 0, 'expired' => 0, 'disabled' => 0, 'business not published' => 0];
+        foreach (Advertisement::with('business:id,status')->get() as $advertisement) {
+            $state = match (true) {
+                ! $advertisement->is_active => 'disabled',
+                $advertisement->business?->status !== 'published' => 'business not published',
+                $advertisement->starts_at > $now => 'planned',
+                $advertisement->ends_at <= $now => 'expired',
+                default => 'active',
+            };
+            $states[$state]++;
+        }
+
+        return $states;
     }
 
     private function reportFeatured(): void

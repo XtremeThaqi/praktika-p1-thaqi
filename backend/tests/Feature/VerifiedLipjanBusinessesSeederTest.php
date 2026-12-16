@@ -46,7 +46,7 @@ class VerifiedLipjanBusinessesSeederTest extends TestCase
         $this->getJson('/api/businesses?has_website=1')->assertOk()
             ->assertJsonPath('meta.total', 3);
         // Hours only where the business publishes one consistent schedule.
-        $this->assertSame(7, Business::where('slug', 'restaurant-mangall-janjeve')->firstOrFail()->hours()->count());
+        $this->assertSame(0, Business::where('slug', 'restaurant-mangall-janjeve')->firstOrFail()->hours()->count());
         $this->assertSame(7, Business::where('slug', 'neptun-lipjan')->firstOrFail()->hours()->count());
         $this->assertSame(0, Business::where('slug', 'ramjani-babush')->firstOrFail()->hours()->count());
         $this->getJson('/api/businesses?q=Neptun')->assertOk()

@@ -24,7 +24,7 @@ class DemoSeederTest extends TestCase
         $expectedCounts = [
             'categories' => 6, 'settlements' => 4, 'services' => 10, 'businesses' => 30,
             'business_service' => 85, 'business_hours' => 140, 'business_images' => 24,
-            'advertisements' => 6,
+            'advertisements' => 8,
         ];
         foreach ($expectedCounts as $table => $count) {
             $this->assertDatabaseCount($table, $count);
@@ -158,8 +158,11 @@ class DemoSeederTest extends TestCase
         $this->assertSame(3, Advertisement::active()->count());
         $this->assertSame(2, Advertisement::active()->where('placement', 'home_banner')->count());
         $this->assertSame(1, Advertisement::active()->where('placement', 'results_sidebar')->count());
-        $this->assertSame(1, Advertisement::where('starts_at', '>', now())->count());
-        $this->assertSame(1, Advertisement::where('ends_at', '<=', now())->count());
+        // Planned and expired examples: #4 and #7 start later, #5 and #8 have ended.
+        $this->assertSame(2, Advertisement::where('starts_at', '>', now())->count());
+        $this->assertSame(2, Advertisement::where('ends_at', '<=', now())->count());
+        $this->assertSame(1, Advertisement::where('starts_at', '>=', now()->addDays(30))->count());
+        $this->assertSame(1, Advertisement::where('ends_at', '<=', now()->subDays(30))->count());
         $this->assertSame(1, Advertisement::where('is_active', false)->count());
         $this->assertSame(20, Advertisement::active()->orderByDesc('priority')->first()->priority);
         foreach (Advertisement::with('business')->get() as $advertisement) {
@@ -211,7 +214,7 @@ class DemoSeederTest extends TestCase
         $this->assertSame('/storage/advertisements/another-custom.png', $customAd->fresh()->image_path);
         $this->assertSame('https://example.com/custom', $customAd->fresh()->destination);
         $this->assertSame(55, $customAd->fresh()->priority);
-        $this->assertSame(7, Advertisement::count());
+        $this->assertSame(9, Advertisement::count());
         $this->assertSame(1, $business->images()->count());
     }
 }
