@@ -69,8 +69,7 @@ export default function AdminBusinessListPage({ search, navigate, onLogout, onSe
 
   return (
     <AdminLayout title="Menaxhimi i bizneseve" current="businesses" navigate={navigate} onLogout={onLogout}>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-muted">Kërkoni, përditësoni dhe kontrolloni publikimin e bizneseve.</p>
+      <div className="mt-3 flex items-center justify-start">
         <Link href="/admin/businesses/new" navigate={navigate} className="button-primary">Shto biznes</Link>
       </div>
       <form className="mt-8 grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-[minmax(0,1fr)_180px_auto]"

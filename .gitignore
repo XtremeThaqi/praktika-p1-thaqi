@@ -9,3 +9,6 @@
 *.log
 .DS_Store
 Thumbs.db
+
+# Database dumps (contain real data)
+backups/

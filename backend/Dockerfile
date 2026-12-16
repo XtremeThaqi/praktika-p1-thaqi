@@ -3,11 +3,15 @@ FROM php:8.3-apache-bookworm
 # Laravel 12 and the application's MySQL/MariaDB connection.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        git unzip libonig-dev libzip-dev libicu-dev \
+        ca-certificates git unzip libonig-dev libzip-dev libicu-dev \
     && docker-php-ext-install -j"$(nproc)" \
         pdo_mysql mbstring bcmath intl zip opcache \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
+
+# Database TLS trusts the system CA bundle (TiDB Cloud uses a publicly signed certificate).
+# Override MYSQL_ATTR_SSL_CA only for a provider with a private CA.
+ENV MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt
 
 # Serve only Laravel's public directory, with its .htaccess rewrite rules.
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public

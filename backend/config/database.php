@@ -57,9 +57,15 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            // TLS is enabled by pointing MYSQL_ATTR_SSL_CA at a CA bundle: in the Docker image this
+            // defaults to the system bundle, which trusts TiDB Cloud's publicly signed certificate.
+            // When a CA is configured, the server certificate and host name are always verified.
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => env('MYSQL_ATTR_SSL_CA') ? true : null,
+                // Fail fast instead of hanging requests when the database is unreachable.
+                PDO::ATTR_TIMEOUT => (int) env('DB_CONNECT_TIMEOUT', 10),
+            ], fn ($value) => $value !== null && $value !== '') : [],
         ],
 
         'mariadb' => [
