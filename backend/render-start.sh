@@ -8,9 +8,10 @@ set -u
 log() { printf '[render-start] %s\n' "$*"; }
 err() { printf '[render-start] ERROR: %s\n' "$*" >&2; }
 
-# Optional CA certificate, supplied via the environment and never embedded in
-# the image. Providers with publicly trusted certificates (e.g. TiDB Cloud)
-# need neither variable: set MYSQL_ATTR_SSL_CA to the system bundle instead.
+# TLS: the image sets MYSQL_ATTR_SSL_CA to the system CA bundle, which is all a
+# provider with a publicly signed certificate (e.g. TiDB Cloud) needs.
+# Optional, for a provider with a private CA: pass it base64-encoded in
+# AIVEN_CA_CERT_B64 and set MYSQL_ATTR_SSL_CA=/tmp/aiven-ca.pem.
 if [ -n "${AIVEN_CA_CERT_B64:-}" ]; then
     if printf '%s' "$AIVEN_CA_CERT_B64" | base64 -d > /tmp/aiven-ca.pem 2>/dev/null \
         && [ -s /tmp/aiven-ca.pem ]; then

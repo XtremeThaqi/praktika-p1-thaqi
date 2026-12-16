@@ -61,12 +61,16 @@ class DatabaseUnavailableTest extends TestCase
             'SQLSTATE[HY000] [1045] Access denied for user',
             'SQLSTATE[HY000] [2026] SSL connection error: unable to get local issuer certificate',
             'SQLSTATE[HY000] [2006] MySQL server has gone away',
+            'SQLSTATE[HY000] [1105] Connections using insecure transport are prohibited. See https://docs.pingcap.com/tidbcloud/',
         ] as $message) {
             $this->assertTrue(DatabaseUnavailable::causedBy($this->connectionFailure($message)), $message);
         }
 
         $this->assertFalse(DatabaseUnavailable::causedBy(
             $this->connectionFailure("SQLSTATE[42S02]: Base table or view not found: 1146 Table 'x' doesn't exist")
+        ));
+        $this->assertFalse(DatabaseUnavailable::causedBy(
+            $this->connectionFailure('SQLSTATE[HY000]: General error: 1105 some other TiDB error')
         ));
         $this->assertFalse(DatabaseUnavailable::causedBy(new RuntimeException('Something else')));
     }

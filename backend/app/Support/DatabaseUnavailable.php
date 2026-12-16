@@ -30,6 +30,11 @@ class DatabaseUnavailable
                 return true;
             }
 
+            // TiDB Cloud rejects non-TLS connections with its generic error 1105.
+            if (str_contains($message, 'Connections using insecure transport are prohibited')) {
+                return true;
+            }
+
             if ($e instanceof PDOException && str_starts_with((string) $e->getCode(), '08')) {
                 return true;
             }
