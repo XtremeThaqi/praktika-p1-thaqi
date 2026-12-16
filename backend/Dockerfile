@@ -14,6 +14,7 @@ RUN apt-get update \
 ENV MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt
 
 # Serve only Laravel's public directory, with its .htaccess rewrite rules.
+# Responses do not reveal the PHP or Apache version (no X-Powered-By, Server: Apache).
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/*.conf \
     && printf '%s\n' \
@@ -22,8 +23,11 @@ RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-availabl
         '    Require all granted' \
         '</Directory>' > /etc/apache2/conf-available/laravel.conf \
     && a2enconf laravel \
+    && sed -ri -e 's/^ServerTokens .*/ServerTokens Prod/' -e 's/^ServerSignature .*/ServerSignature Off/' \
+        /etc/apache2/conf-available/security.conf \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && printf '%s\n' \
+        'expose_php=Off' \
         'upload_max_filesize=6M' \
         'post_max_size=8M' \
         'memory_limit=256M' > "$PHP_INI_DIR/conf.d/laravel.ini"
