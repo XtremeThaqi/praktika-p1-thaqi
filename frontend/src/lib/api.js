@@ -8,16 +8,16 @@ export async function getJson(path, signal) {
   } catch (error) {
     if (signal?.aborted) throw error
     throw new Error(
-      'Lidhja me katalogun nuk u realizua. Ju lutemi, provoni përsëri.'
+      'Lidhja me katalogun nuk u realizua. Provo përsëri.'
     )
   }
   if (!response.ok) {
     const error = new Error(
       response.status === 422
-        ? 'Filtrat nuk janë të vlefshëm. Pastrojini dhe provoni përsëri.'
+        ? 'Filtrat nuk janë të vlefshëm. Pastroji dhe provo përsëri.'
         : response.status === 404
-          ? 'Biznesi nuk u gjet ose nuk është publikuar.'
-          : 'Të dhënat nuk u ngarkuan. Ju lutemi, provoni përsëri.'
+          ? 'Ky profil nuk ekziston ose nuk është më i publikuar.'
+          : 'Të dhënat nuk u ngarkuan. Provo përsëri.'
     )
     error.status = response.status
     throw error
@@ -26,7 +26,7 @@ export async function getJson(path, signal) {
     return await response.json()
   } catch {
     throw new Error(
-      'Përgjigjja nuk mund të lexohet. Ju lutemi, provoni përsëri.'
+      'Përgjigjja nuk mund të lexohet. Provo përsëri.'
     )
   }
 }

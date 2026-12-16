@@ -5,7 +5,7 @@ import Link from '../components/Link'
 import Icon from '../components/Icon'
 import BusinessCard from '../components/BusinessCard'
 import Advertisement from '../components/Advertisement'
-export default function HomePage({ navigate, onOpen }) {
+export default function HomePage({ navigate }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -173,9 +173,6 @@ export default function HomePage({ navigate, onOpen }) {
           <div>
             <p className="eyebrow">Nga katalogu</p>
             <h2 className="section-title mt-3">Njih bizneset e zonës</h2>
-            <p className="mt-3 text-muted">
-              Një përzgjedhje nga bizneset e publikuara në katalog.
-            </p>
           </div>
           <Link
             href="/bizneset"
@@ -206,10 +203,15 @@ export default function HomePage({ navigate, onOpen }) {
           </div>
         )}
         {error && !data && (
-          <p className="mt-8 rounded-2xl border border-line bg-white p-7 text-muted">
-            Bizneset e përzgjedhura nuk u ngarkuan. Provo përsëri te seksioni i
-            kategorive.
-          </p>
+          <div role="alert" className="mt-8 rounded-2xl border border-line bg-white p-7">
+            <p className="text-muted">Bizneset nuk u ngarkuan.</p>
+            <button
+              className="button-secondary mt-4"
+              onClick={() => setAttempt(attempt + 1)}
+            >
+              Provo përsëri
+            </button>
+          </div>
         )}
         {data && data.businesses.length > 0 && (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -217,7 +219,7 @@ export default function HomePage({ navigate, onOpen }) {
               <BusinessCard
                 key={business.id}
                 business={business}
-                onOpen={onOpen}
+                navigate={navigate}
               />
             ))}
           </div>
@@ -229,7 +231,7 @@ export default function HomePage({ navigate, onOpen }) {
         )}
       </section>
       <div className="container pb-12 sm:pb-16">
-        <Advertisement placement="home_banner" onOpen={onOpen} />
+        <Advertisement placement="home_banner" navigate={navigate} />
       </div>
     </>
   )

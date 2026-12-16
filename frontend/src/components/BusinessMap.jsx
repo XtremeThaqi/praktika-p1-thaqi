@@ -2,16 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { coordinates, directionsUrl } from '../lib/business'
+import { mapSummary } from '../lib/format'
+import Icon from './Icon'
 
 export default function BusinessMap({
   businesses,
   navigate,
   title = 'Vendndodhja',
+  profile = false,
 }) {
   const container = useRef(null)
   const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState('loading')
   const valid = businesses.filter((business) => coordinates(business))
+  const address = profile
+    ? [businesses[0]?.settlement?.name, businesses[0]?.address].filter(Boolean).join(' · ')
+    : ''
 
   useEffect(() => {
     if (!valid.length) return
@@ -97,14 +103,25 @@ export default function BusinessMap({
       aria-label={title}
     >
       <h2 className="section-title text-2xl">{title}</h2>
-      <p className="mt-3 text-sm leading-6 text-muted">
-        {valid.length} vendndodhje nga {businesses.length} biznese. Koordinatat e paverifikuara nuk janë të konfirmuara.
-      </p>
-      {!valid.length ? (
-        <p className="mt-5 text-muted">
-          Vendndodhja nuk është në dispozicion. Nuk është vendosur pin i
-          supozuar.
+      {!profile && (
+        <p className="mt-3 text-sm leading-6 text-muted">
+          {mapSummary(valid.length, businesses.length)}
         </p>
+      )}
+      {!valid.length ? (
+        profile && (
+          <>
+            <p className="mt-4 text-muted">
+              Vendndodhja në hartë nuk është publikuar ende.
+            </p>
+            {address && (
+              <p className="mt-3 flex items-start gap-2 text-sm leading-6">
+                <Icon name="pin" className="mt-1 size-4 shrink-0 text-forest" />
+                <span>{address}</span>
+              </p>
+            )}
+          </>
+        )
       ) : (
         <>
           {status === 'loading' && (

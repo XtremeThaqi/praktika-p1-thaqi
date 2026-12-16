@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { getJson, safeWebsite } from '../lib/api'
 import { remainingAdvertisementTime } from '../lib/adExpiry'
 import Icon from './Icon'
-export default function Advertisement({ placement, onOpen }) {
+import Link from './Link'
+import { profilePath } from '../lib/business'
+export default function Advertisement({ placement, navigate }) {
   const [advertisement, setAdvertisement] = useState(null)
   const [imageFailed, setImageFailed] = useState(false)
   useEffect(() => {
@@ -54,9 +56,12 @@ export default function Advertisement({ placement, onOpen }) {
     }
   }, [placement])
   if (!advertisement) return null
-  const destination = advertisement.destination?.startsWith('/bizneset/')
-    ? advertisement.destination
-    : safeWebsite(advertisement.destination)
+  // Internal destinations and demo businesses open the business profile;
+  // only real businesses may link to an external website.
+  const opensProfile =
+    advertisement.destination?.startsWith('/bizneset/') ||
+    advertisement.business.is_demo
+  const website = opensProfile ? null : safeWebsite(advertisement.destination)
   return (
     <aside
       aria-label="Reklamë"
@@ -75,31 +80,28 @@ export default function Advertisement({ placement, onOpen }) {
         />
       )}
       <p className="mt-4 font-semibold">{advertisement.business.name}</p>
-      <div className="mt-4">
-        {advertisement.destination?.startsWith('/bizneset/') ? (
-          <button className="button-secondary" onClick={() => onOpen(advertisement.business.slug)}>
-            Shiko profilin e biznesit <Icon />
-          </button>
-        ) : advertisement.business.is_demo ? (
-          <button
-            className="button-secondary"
-            onClick={() => onOpen(advertisement.business.slug)}
-          >
-            Shiko profilin e biznesit <Icon />
-          </button>
-        ) : (
-          destination && (
+      {(opensProfile || website) && (
+        <div className="mt-4">
+          {opensProfile ? (
+            <Link
+              href={profilePath(advertisement.business.slug)}
+              navigate={navigate}
+              className="button-secondary"
+            >
+              Shiko profilin e biznesit <Icon />
+            </Link>
+          ) : (
             <a
               className="button-secondary"
-              href={destination}
+              href={website}
               target="_blank"
               rel="noopener noreferrer"
             >
               Hap reklamën <Icon />
             </a>
-          )
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </aside>
   )
 }

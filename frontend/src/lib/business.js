@@ -17,11 +17,24 @@ export function coordinates(business) {
     : null
 }
 
+// Directions to the pin; without a pin, a map search for the published address.
 export function directionsUrl(business) {
   const point = coordinates(business)
-  return point
-    ? `https://www.google.com/maps/dir/?api=1&destination=${point.join(',')}`
-    : null
+  if (point)
+    return `https://www.google.com/maps/dir/?api=1&destination=${point.join(',')}`
+  const address = typeof business.address === 'string' ? business.address.trim() : ''
+  if (!address) return null
+  const query = [address, business.settlement?.name, 'Kosovë'].filter(Boolean).join(', ')
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+}
+
+export function hasContactDetails(business) {
+  return Boolean(
+    phoneUrl(business.phone) ||
+      emailUrl(business.email) ||
+      (typeof business.website === 'string' && business.website.trim()) ||
+      Object.values(business.social_links || {}).some(Boolean)
+  )
 }
 
 export function phoneUrl(phone) {

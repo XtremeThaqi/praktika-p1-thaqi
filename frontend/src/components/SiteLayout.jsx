@@ -65,9 +65,6 @@ export default function SiteLayout({ children, pathname, navigate }) {
           >
             {navigationLinks()}
           </nav>
-          <span className="hidden text-xs font-medium uppercase tracking-widest text-muted lg:block">
-            Lidhje me jetën lokale
-          </span>
           <button
             type="button"
             className="icon-button md:hidden"
@@ -137,7 +134,7 @@ export default function SiteLayout({ children, pathname, navigate }) {
           </div>
         </div>
         <div className="container border-t border-white/15 py-6 text-xs leading-6 text-white/60">
-          Bizneset e Lipjanit · Profile ilustruese, jo regjistër zyrtar.
+          Bizneset e Lipjanit · Profilet “Demo” janë shembuj të simuluar.
         </div>
       </footer>
     </>

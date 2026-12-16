@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import Icon from './Icon'
-export default function BusinessCard({ business, onOpen }) {
+import Link from './Link'
+import DemoBadge from './DemoBadge'
+import { profilePath } from '../lib/business'
+export default function BusinessCard({ business, navigate }) {
   const [failedImage, setFailedImage] = useState(false)
   const image = business.image
   return (
@@ -24,9 +27,12 @@ export default function BusinessCard({ business, onOpen }) {
         )}
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.13em] text-forest">
-          {business.category?.name || 'Pa kategori'}
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.13em] text-forest">
+            {business.category?.name || 'Pa kategori'}
+          </p>
+          {business.is_demo && <DemoBadge className="-mt-0.5 shrink-0" />}
+        </div>
         <h3 className="mt-2 break-words font-display text-2xl leading-tight tracking-tight">
           {business.name}
         </h3>
@@ -44,14 +50,14 @@ export default function BusinessCard({ business, onOpen }) {
           {business.description || 'Përshkrimi nuk është publikuar.'}
         </p>
         <div className="mt-auto pt-5">
-          <button
-            type="button"
-            onClick={() => onOpen(business.slug)}
+          <Link
+            href={profilePath(business.slug)}
+            navigate={navigate}
             aria-label={`Shiko biznesin: ${business.name}`}
             className="flex min-h-12 w-full items-center justify-between gap-3 border-t border-line pt-4 text-sm font-semibold text-forest transition-colors hover:text-forest-hover"
           >
             Shiko biznesin <Icon />
-          </button>
+          </Link>
         </div>
       </div>
     </article>

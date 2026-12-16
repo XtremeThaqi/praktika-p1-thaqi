@@ -14,8 +14,6 @@ function currentLocation() {
 }
 export default function App() {
   const [location, setLocation] = useState(currentLocation)
-  const openBusiness = (slug) =>
-    navigate(`/bizneset/${encodeURIComponent(slug)}`)
   useEffect(() => {
     const titles = {
       '/': 'Ballina',
@@ -62,14 +60,10 @@ export default function App() {
   }
   let page
   if (location.pathname === '/') {
-    page = <HomePage navigate={navigate} onOpen={openBusiness} />
+    page = <HomePage navigate={navigate} />
   } else if (location.pathname === '/bizneset') {
     page = (
-      <DirectoryPage
-        onOpen={openBusiness}
-        search={location.search}
-        navigate={navigate}
-      />
+      <DirectoryPage search={location.search} navigate={navigate} />
     )
   } else if (/^\/bizneset\/[^/]+$/.test(location.pathname)) {
     page = (

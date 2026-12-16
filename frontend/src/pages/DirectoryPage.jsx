@@ -5,7 +5,8 @@ import SearchForm from '../components/SearchForm'
 import Link from '../components/Link'
 import Advertisement from '../components/Advertisement'
 import BusinessMap from '../components/BusinessMap'
-export default function DirectoryPage({ onOpen, search, navigate }) {
+import { countLabel, plural } from '../lib/format'
+export default function DirectoryPage({ search, navigate }) {
   const params = new URLSearchParams(search)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -151,8 +152,8 @@ export default function DirectoryPage({ onOpen, search, navigate }) {
               )}
               <div className="mt-6 space-y-3 border-t border-line pt-5">
                 {[
-                  ['has_website', 'Vetëm me website'],
-                  ['has_hours', 'Me orar të publikuar'],
+                  ['has_website', 'Vetëm biznese me website'],
+                  ['has_hours', 'Vetëm me orar të publikuar'],
                 ].map(([name, label]) => (
                   <label
                     key={name}
@@ -180,7 +181,7 @@ export default function DirectoryPage({ onOpen, search, navigate }) {
             </div>
           </aside>
           <div className="order-3 lg:order-none">
-            <Advertisement placement="results_sidebar" onOpen={onOpen} />
+            <Advertisement placement="results_sidebar" navigate={navigate} />
           </div>
         </div>
         <div className="order-2 min-w-0 lg:order-none">
@@ -188,7 +189,7 @@ export default function DirectoryPage({ onOpen, search, navigate }) {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
             <p role="status" className="font-semibold text-forest">
               {result
-                ? `${result.meta.total} ${result.meta.total === 1 ? 'biznes i gjetur' : 'biznese të gjetura'}`
+                ? countLabel(result.meta.total, 'biznes i gjetur', 'biznese të gjetura')
                 : error
                   ? 'Kërkimi nuk u përfundua'
                   : 'Duke ngarkuar bizneset…'}
@@ -272,7 +273,7 @@ export default function DirectoryPage({ onOpen, search, navigate }) {
                   <BusinessCard
                     key={business.id}
                     business={business}
-                    onOpen={onOpen}
+                    navigate={navigate}
                   />
                 ))}
               </div>
@@ -316,7 +317,7 @@ function Pagination({ meta, search, navigate }) {
       className="mt-10 border-t border-line pt-6"
     >
       <p className="mb-4 text-sm text-muted">
-        {meta.from}–{meta.to} nga {meta.total} {meta.total === 1 ? 'biznes' : 'biznese'} · Faqja{' '}
+        {meta.from}–{meta.to} nga {meta.total} {plural(meta.total, 'biznes', 'biznese')} · Faqja{' '}
         {meta.current_page} nga {meta.last_page}
       </p>
       <div className="flex flex-wrap items-center gap-2">
@@ -326,11 +327,13 @@ function Pagination({ meta, search, navigate }) {
             navigate={navigate}
             className="button-secondary"
           >
-            Prapa
+            <span aria-hidden="true">←</span>
+            <span className="sr-only sm:not-sr-only">Faqja e mëparshme</span>
           </Link>
         ) : (
           <span className="button-secondary opacity-40" aria-disabled="true">
-            Prapa
+            <span aria-hidden="true">←</span>
+            <span className="sr-only sm:not-sr-only">Faqja e mëparshme</span>
           </span>
         )}
         {pages.map((page, index) => (
@@ -359,11 +362,13 @@ function Pagination({ meta, search, navigate }) {
             navigate={navigate}
             className="button-secondary"
           >
-            Para
+            <span className="sr-only sm:not-sr-only">Faqja tjetër</span>
+            <span aria-hidden="true">→</span>
           </Link>
         ) : (
           <span className="button-secondary opacity-40" aria-disabled="true">
-            Para
+            <span className="sr-only sm:not-sr-only">Faqja tjetër</span>
+            <span aria-hidden="true">→</span>
           </span>
         )}
       </div>
