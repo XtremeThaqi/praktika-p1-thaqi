@@ -101,17 +101,19 @@ export default function AdminAdvertisementListPage({ search, navigate, onLogout,
       {result.data.length === 0 ? <p className="mt-4 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë reklamë.</p> :
         <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
           <table className="w-full min-w-[950px] text-left text-sm">
-            <thead className="bg-[#eef2e9] text-forest"><tr>
-              <th className="p-4">Reklama</th><th className="p-4">Pozicioni</th><th className="p-4">Fillimi / Mbarimi</th>
-              <th className="p-4">Prioriteti</th><th className="p-4">Gjendja</th><th className="p-4">Veprimet</th>
-            </tr></thead>
+            <thead className="bg-[#eef2e9] text-forest">
+              <tr>
+                <th className="p-4">Reklama</th><th className="p-4">Pozicioni</th><th className="p-4">Fillimi / Mbarimi</th>
+                <th className="p-4">Prioriteti</th><th className="p-4">Gjendja</th><th className="p-4">Veprimet</th>
+              </tr>
+            </thead>
             <tbody>{result.data.map((ad) => <tr key={ad.id} className="border-t border-line align-top">
               <th scope="row" className="p-4 font-semibold"><div className="flex items-start gap-3">
                 <img src={ad.image_path} alt="" className="h-12 w-16 rounded bg-paper object-contain" onError={(event) => { event.currentTarget.hidden = true }} />
                 <span>#{ad.id} · {ad.business.name}<span className="block text-xs font-normal text-muted">{ad.business.status === 'published' ? 'Biznes i publikuar' : 'Biznes jo i publikuar'}</span></span>
               </div></th>
               <td className="p-4">{placementLabels[ad.placement]}</td>
-              <td className="p-4">{ad.starts_at_local.replace('T', ' ')}<br />{ad.ends_at_local.replace('T', ' ')}<span className="block text-xs text-muted">Europe/Belgrade</span></td>
+              <td className="p-4">{ad.starts_at_local.replace('T', ' ')}<br />{ad.ends_at_local.replace('T', ' ')}</td>
               <td className="p-4">{ad.priority}</td>
               <td className="p-4">{statusLabels[ad.status]}<span className="block text-xs text-muted">{ad.is_active ? 'E aktivizuar' : 'E çaktivizuar'}</span></td>
               <td className="p-4"><div className="flex flex-wrap gap-3">
