@@ -9,21 +9,18 @@ const sections = {
     singular: 'kategori',
     plural: 'kategori',
     definite: 'Kategoria',
-    description: 'Organizoni bizneset sipas llojit të veprimtarisë.',
   },
   settlements: {
     title: 'Vendbanimet',
     singular: 'vendbanim',
     plural: 'vendbanime',
     definite: 'Vendbanimi',
-    description: 'Mbani të përditësuara vendbanimet e bizneseve.',
   },
   services: {
     title: 'Shërbimet',
     singular: 'shërbim',
     plural: 'shërbime',
     definite: 'Shërbimi',
-    description: 'Menaxhoni shërbimet që lidhen me bizneset.',
   },
 }
 
