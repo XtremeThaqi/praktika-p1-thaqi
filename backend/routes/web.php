@@ -12,7 +12,7 @@ Route::get('/', function () {
 });
 
 Route::prefix('api/admin')->group(function () {
-    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:admin-login');
 
     Route::middleware(['auth:sanctum', 'admin'])->group(function () {
         Route::get('/me', [AdminAuthController::class, 'current']);
