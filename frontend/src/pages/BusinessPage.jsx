@@ -163,7 +163,7 @@ export default function BusinessPage({ slug, navigate }) {
                     {business.services.map((service) => (
                       <li
                         key={service.id}
-                        className="break-words rounded-lg border border-forest/10 bg-[#eaf0e6] px-4 py-2 text-sm text-forest"
+                        className="break-words rounded-lg border border-forest/10 bg-sage-light px-4 py-2 text-sm text-forest"
                       >
                         {service.name}
                       </li>
@@ -192,7 +192,7 @@ export default function BusinessPage({ slug, navigate }) {
                 </div>
               </section>
             </div>
-            <section className="rounded-2xl border border-line bg-[#f1f3ea] p-6 sm:p-8">
+            <section className="rounded-2xl border border-line bg-sage-pale p-6 sm:p-8">
               <h2 className="section-title text-2xl">Orari i punës</h2>
               {business.hours.length ? (
                 <>
@@ -236,7 +236,7 @@ export default function BusinessPage({ slug, navigate }) {
 function ProfileImage({ image, name }) {
   const [failed, setFailed] = useState(false)
   return (
-    <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-line bg-[#eaf0e6]">
+    <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-line bg-sage-light">
       {image && !failed ? (
         <img
           src={image.path}

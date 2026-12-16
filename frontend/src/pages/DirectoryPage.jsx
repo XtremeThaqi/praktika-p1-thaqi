@@ -217,11 +217,11 @@ export default function DirectoryPage({ onOpen, search, navigate }) {
                   key={item}
                   className="overflow-hidden rounded-2xl border border-line bg-white"
                 >
-                  <div className="aspect-[16/10] bg-[#e7ecdf]" />
+                  <div className="aspect-[16/10] bg-sage" />
                   <div className="space-y-3 p-5">
-                    <div className="h-3 w-20 rounded bg-[#e7ecdf]" />
-                    <div className="h-6 w-3/4 rounded bg-[#e7ecdf]" />
-                    <div className="h-4 w-1/2 rounded bg-[#e7ecdf]" />
+                    <div className="h-3 w-20 rounded bg-sage" />
+                    <div className="h-6 w-3/4 rounded bg-sage" />
+                    <div className="h-4 w-1/2 rounded bg-sage" />
                   </div>
                 </div>
               ))}

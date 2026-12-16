@@ -54,7 +54,7 @@ export default function HomePage({ navigate, onOpen }) {
           </div>
         </div>
         <div
-          className="relative min-w-0 rounded-[1.75rem] border border-forest/10 bg-[#e7ecdf] px-6 pt-7 pb-6 sm:px-9 sm:pt-9"
+          className="relative min-w-0 rounded-[1.75rem] border border-forest/10 bg-sage px-6 pt-7 pb-6 sm:px-9 sm:pt-9"
           aria-label="Ilustrim i dyqaneve lokale"
           role="img"
         >
@@ -155,7 +155,7 @@ export default function HomePage({ navigate, onOpen }) {
                   key={category.id}
                   href={`/bizneset?category=${encodeURIComponent(category.slug)}`}
                   navigate={navigate}
-                  className="group flex min-h-24 min-w-0 items-center gap-4 rounded-xl border border-line bg-white p-5 transition-[border-color,background-color,transform] hover:border-forest/50 hover:bg-[#eef2e9] focus-visible:border-forest"
+                  className="group flex min-h-24 min-w-0 items-center gap-4 rounded-xl border border-line bg-white p-5 transition-[border-color,background-color,transform] hover:border-forest/50 hover:bg-mist focus-visible:border-forest"
                 >
                   <span className="shrink-0 font-display text-2xl text-muted/70">
                     {String(index + 1).padStart(2, '0')}
@@ -195,11 +195,11 @@ export default function HomePage({ navigate, onOpen }) {
                 key={item}
                 className="overflow-hidden rounded-2xl border border-line bg-white"
               >
-                <div className="aspect-[16/10] bg-[#e7ecdf]" />
+                <div className="aspect-[16/10] bg-sage" />
                 <div className="space-y-3 p-5">
-                  <div className="h-3 w-20 rounded bg-[#e7ecdf]" />
-                  <div className="h-6 w-3/4 rounded bg-[#e7ecdf]" />
-                  <div className="h-4 w-1/2 rounded bg-[#e7ecdf]" />
+                  <div className="h-3 w-20 rounded bg-sage" />
+                  <div className="h-6 w-3/4 rounded bg-sage" />
+                  <div className="h-4 w-1/2 rounded bg-sage" />
                 </div>
               </div>
             ))}

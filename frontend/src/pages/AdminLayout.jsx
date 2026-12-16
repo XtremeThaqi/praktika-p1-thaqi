@@ -50,7 +50,7 @@ export default function AdminLayout({ title, current, navigate, onLogout, confir
             aria-current={current === section ? 'page' : undefined}
             className={current === section
               ? 'block rounded-xl bg-forest px-4 py-3 text-sm font-semibold text-white'
-              : 'block rounded-xl px-4 py-3 text-sm font-semibold text-forest hover:bg-[#eef2e9]'}>
+              : 'block rounded-xl px-4 py-3 text-sm font-semibold text-forest hover:bg-mist'}>
             {label}
           </Link>)}
         </nav>

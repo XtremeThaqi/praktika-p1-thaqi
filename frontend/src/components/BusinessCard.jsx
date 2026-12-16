@@ -4,8 +4,8 @@ export default function BusinessCard({ business, onOpen }) {
   const [failedImage, setFailedImage] = useState(false)
   const image = business.image
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_2px_12px_#173f3508] transition-[border-color,box-shadow] hover:border-forest/30 hover:shadow-[0_12px_28px_#173f3514] focus-within:border-forest/50">
-      <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden border-b border-line bg-[#eaf0e6]">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-[border-color,box-shadow] hover:border-forest/30 hover:shadow-card-hover focus-within:border-forest/50">
+      <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden border-b border-line bg-sage-light">
         {image && !failedImage ? (
           <img
             src={image.path}
@@ -48,7 +48,7 @@ export default function BusinessCard({ business, onOpen }) {
             type="button"
             onClick={() => onOpen(business.slug)}
             aria-label={`Shiko biznesin: ${business.name}`}
-            className="flex min-h-12 w-full items-center justify-between gap-3 border-t border-line pt-4 text-sm font-semibold text-forest transition-colors hover:text-[#285a49]"
+            className="flex min-h-12 w-full items-center justify-between gap-3 border-t border-line pt-4 text-sm font-semibold text-forest transition-colors hover:text-forest-hover"
           >
             Shiko biznesin <Icon />
           </button>

@@ -101,7 +101,7 @@ export default function AdminAdvertisementListPage({ search, navigate, onLogout,
       {result.data.length === 0 ? <p className="mt-4 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë reklamë.</p> :
         <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
           <table className="w-full min-w-[950px] text-left text-sm">
-            <thead className="bg-[#eef2e9] text-forest">
+            <thead className="bg-mist text-forest">
               <tr>
                 <th className="p-4">Reklama</th><th className="p-4">Pozicioni</th><th className="p-4">Fillimi / Mbarimi</th>
                 <th className="p-4">Prioriteti</th><th className="p-4">Gjendja</th><th className="p-4">Veprimet</th>

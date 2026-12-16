@@ -60,9 +60,9 @@ export default function Advertisement({ placement, onOpen }) {
   return (
     <aside
       aria-label="Reklamë"
-      className="rounded-2xl border border-[#d6c6a3] bg-[#f2ead9] p-5 sm:p-6"
+      className="rounded-2xl border border-sponsor-line bg-sponsor p-5 sm:p-6"
     >
-      <p className="eyebrow text-[#765016]">
+      <p className="eyebrow text-sponsor-ink">
         Reklamë
       </p>
       {!imageFailed && (

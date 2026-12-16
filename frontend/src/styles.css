@@ -9,6 +9,20 @@
   --color-paper: #f8f7f2;
   --color-line: #dedfd5;
   --color-amber: #eec461;
+  --color-forest-hover: #285a49;
+  /* Pale greens: skeletons and the home illustration, image placeholders and
+     service chips, the opening-hours panel, hover backgrounds. */
+  --color-sage: #e7ecdf;
+  --color-sage-light: #eaf0e6;
+  --color-sage-pale: #f1f3ea;
+  --color-mist: #eef2e9;
+  /* Sponsored slot. */
+  --color-sponsor: #f2ead9;
+  --color-sponsor-line: #d6c6a3;
+  --color-sponsor-ink: #765016;
+  --color-focus: #9b620d;
+  --shadow-card: 0 2px 12px #173f3508;
+  --shadow-card-hover: 0 12px 28px #173f3514;
 }
 
 @layer base {
@@ -33,15 +47,15 @@
     font: inherit;
   }
   :focus-visible {
-    outline: 3px solid #9b620d;
+    outline: 3px solid var(--color-focus);
     outline-offset: 4px;
   }
   #main:focus {
     outline: none;
   }
   ::selection {
-    background: #eec461;
-    color: #173f35;
+    background: var(--color-amber);
+    color: var(--color-forest);
   }
   dialog::backdrop {
     background: #152e28aa;
@@ -62,10 +76,10 @@
     @apply font-display text-3xl leading-tight tracking-tight sm:text-4xl;
   }
   .button-primary {
-    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-forest px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#285a49] disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-forest px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-forest-hover disabled:cursor-not-allowed disabled:opacity-40;
   }
   .button-secondary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold transition-colors hover:border-forest hover:bg-[#eef2e9] disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold transition-colors hover:border-forest hover:bg-mist disabled:cursor-not-allowed disabled:opacity-40;
   }
   .icon-button {
     @apply inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-line bg-white;
@@ -98,8 +112,8 @@
 }
 
 .business-marker {
-  background: #173f35;
-  color: #eec461;
+  background: var(--color-forest);
+  color: var(--color-amber);
   border: 3px solid white;
   border-radius: 50%;
   display: grid;

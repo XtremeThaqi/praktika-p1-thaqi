@@ -94,7 +94,7 @@ export default function AdminBusinessListPage({ search, navigate, onLogout, onSe
         {result.data.length === 0 ? <p className="mt-5 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë biznes.</p> :
           <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-[#eef2e9] text-forest"><tr>
+              <thead className="bg-mist text-forest"><tr>
                 <th className="p-4">Biznesi</th><th className="p-4">Kategoria</th>
                 <th className="p-4">Vendbanimi</th><th className="p-4">Statusi</th><th className="p-4">Veprimet</th>
               </tr></thead>
