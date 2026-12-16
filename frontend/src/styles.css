@@ -26,6 +26,10 @@
 }
 
 @layer base {
+  /* Reserve the scrollbar's width so pages don't shift when it appears. */
+  html {
+    scrollbar-gutter: stable;
+  }
   body {
     @apply m-0 bg-paper text-ink antialiased;
   }
@@ -75,6 +79,10 @@
   .section-title {
     @apply font-display text-3xl leading-tight tracking-tight sm:text-4xl;
   }
+  /* Headings of the cards on a business profile. */
+  .card-title {
+    @apply font-display text-2xl leading-tight tracking-tight sm:text-3xl;
+  }
   .button-primary {
     @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-forest px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-forest-hover disabled:cursor-not-allowed disabled:opacity-40;
   }
@@ -85,13 +93,13 @@
     @apply inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-line bg-white;
   }
   .nav-link {
-    @apply rounded-lg px-3 py-3 text-sm font-medium text-muted transition-colors hover:bg-[#edf0e8] hover:text-forest;
+    @apply rounded-lg px-3 py-3 text-sm font-medium text-muted transition-colors hover:bg-mist hover:text-forest;
   }
   .nav-link-active {
     @apply text-forest underline decoration-2 underline-offset-8;
   }
   .footer-link {
-    @apply rounded py-1 text-white/85 underline-offset-4 hover:underline;
+    @apply inline-flex min-h-11 items-center rounded text-white/85 underline-offset-4 hover:underline;
   }
   .field {
     @apply min-h-12 w-full min-w-0 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink;

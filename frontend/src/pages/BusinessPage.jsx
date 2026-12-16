@@ -93,7 +93,7 @@ export default function BusinessPage({ slug, navigate }) {
       )}
       {business && (
         <>
-          <header className="rounded-2xl border border-line bg-white p-6 sm:p-9 lg:p-10">
+          <header className="rounded-2xl border border-line bg-white p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
               <p className="eyebrow">{business.category?.name || 'Biznes lokal'}</p>
               {business.is_demo && <DemoBadge />}
@@ -115,8 +115,8 @@ export default function BusinessPage({ slug, navigate }) {
           <div className="mt-7 grid items-start gap-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <div className="contents lg:block lg:min-w-0 lg:space-y-7">
               <section className="order-2 min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8 lg:order-none">
-                <h2 className="section-title">Rreth biznesit</h2>
-                <p className="mt-5 max-w-prose whitespace-pre-line break-words leading-8 text-muted">
+                <h2 className="card-title">Rreth biznesit</h2>
+                <p className="mt-4 max-w-prose whitespace-pre-line break-words leading-8 text-muted">
                   {business.description || 'Përshkrimi nuk është publikuar.'}
                 </p>
                 <h3 className="mt-8 text-xl font-semibold">Shërbimet</h3>
@@ -138,7 +138,7 @@ export default function BusinessPage({ slug, navigate }) {
                 )}
               </section>
               <section className="order-4 min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8 lg:order-none">
-                <h2 className="section-title mb-5">Fotografi</h2>
+                <h2 className="card-title mb-4">Fotografi</h2>
                 <div className={`grid gap-4 ${business.images.length > 1 ? 'sm:grid-cols-2' : ''}`}>
                   {business.images.length ? (
                     business.images.map((image) => (
@@ -157,9 +157,9 @@ export default function BusinessPage({ slug, navigate }) {
             <div className="contents lg:block lg:min-w-0 lg:space-y-7">
               <ContactCard business={business} navigate={navigate} />
               <section className="order-3 min-w-0 rounded-2xl border border-line bg-sage-pale p-6 sm:p-8 lg:order-none">
-                <h2 className="section-title text-2xl">Orari i punës</h2>
+                <h2 className="card-title">Orari i punës</h2>
                 {business.hours.length ? (
-                  <dl className="mt-5 divide-y divide-line">
+                  <dl className="mt-1 divide-y divide-line">
                     {[...business.hours]
                       .sort(
                         (a, b) =>
@@ -180,7 +180,7 @@ export default function BusinessPage({ slug, navigate }) {
                       ))}
                   </dl>
                 ) : (
-                  <p className="mt-5 text-muted">Orari nuk është publikuar.</p>
+                  <p className="mt-4 text-muted">Orari nuk është publikuar.</p>
                 )}
               </section>
             </div>
@@ -202,9 +202,9 @@ function ContactCard({ business, navigate }) {
     .filter(([, url]) => url)
   return (
     <section className="order-1 min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8 lg:order-none">
-      <h2 className="section-title text-2xl">Kontakti</h2>
+      <h2 className="card-title">Kontakti</h2>
       {hasContactDetails(business) ? (
-        <dl className="mt-5 space-y-3 break-words text-sm">
+        <dl className="mt-4 space-y-3 break-words text-sm">
           {business.phone && (
             <div>
               <dt className="font-semibold">Telefoni</dt>
@@ -237,7 +237,7 @@ function ContactCard({ business, navigate }) {
           )}
         </dl>
       ) : (
-        <p className="mt-5 text-muted">
+        <p className="mt-4 text-muted">
           Kontakti i këtij biznesi nuk është publikuar ende.
         </p>
       )}

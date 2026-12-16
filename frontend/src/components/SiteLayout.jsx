@@ -106,7 +106,7 @@ export default function SiteLayout({ children, pathname, navigate }) {
             </p>
           </div>
           <nav
-            className="flex flex-col items-start gap-3 text-sm"
+            className="flex flex-col items-start gap-1 text-sm"
             aria-label="Navigimi në fund të faqes"
           >
             <p className="mb-1 text-xs uppercase tracking-widest text-white/60">
@@ -133,8 +133,10 @@ export default function SiteLayout({ children, pathname, navigate }) {
             </p>
           </div>
         </div>
-        <div className="container border-t border-white/15 py-6 text-xs leading-6 text-white/60">
-          Bizneset e Lipjanit · Profilet “Demo” janë shembuj të simuluar.
+        <div className="container">
+          <p className="border-t border-white/15 py-6 text-xs leading-6 text-white/60">
+            Bizneset e Lipjanit · Profilet “Demo” janë shembuj të simuluar.
+          </p>
         </div>
       </footer>
     </>

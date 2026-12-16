@@ -99,12 +99,12 @@ export default function BusinessMap({
 
   return (
     <section
-      className="mt-8 rounded-2xl border border-line bg-white p-5 sm:p-8"
+      className="mt-7 rounded-2xl border border-line bg-white p-6 sm:p-8"
       aria-label={title}
     >
-      <h2 className="section-title text-2xl">{title}</h2>
+      <h2 className="card-title">{title}</h2>
       {!profile && (
-        <p className="mt-3 text-sm leading-6 text-muted">
+        <p className="mt-4 text-sm leading-6 text-muted">
           {mapSummary(valid.length, businesses.length)}
         </p>
       )}
@@ -148,7 +148,7 @@ export default function BusinessMap({
             role="region"
             aria-label="Hartë interaktive e bizneseve"
             tabIndex="0"
-            className="relative z-0 mt-5 h-80 w-full rounded-xl border border-line"
+            className="relative z-0 mt-4 h-80 w-full rounded-xl border border-line"
           />
         </>
       )}
