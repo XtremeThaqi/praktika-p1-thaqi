@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BusinessIndexRequest;
 use App\Http\Resources\BusinessResource;
 use App\Models\Business;
+use App\Models\BusinessSlugRedirect;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class BusinessController extends Controller
@@ -57,11 +59,23 @@ class BusinessController extends Controller
         return BusinessResource::collection($businesses);
     }
 
-    public function show(string $slug): BusinessResource
+    public function show(string $slug): BusinessResource|JsonResponse
     {
         $business = Business::published()
             ->with(['category', 'settlement', 'services', 'hours', 'images'])
-            ->where('slug', $slug)->firstOrFail();
+            ->where('slug', $slug)->first();
+
+        if (! $business) {
+            // An old slug moves permanently to the current one. Relative Location, so the
+            // browser stays on the site's own origin behind the Vercel rewrite.
+            $current = BusinessSlugRedirect::where('old_slug', $slug)
+                ->whereHas('business', fn (Builder $businesses) => $businesses->published())
+                ->with('business:id,slug')->firstOrFail()->business;
+
+            return response()->json(['slug' => $current->slug], 301, [
+                'Location' => '/api/businesses/'.rawurlencode($current->slug),
+            ]);
+        }
 
         return new BusinessResource($business);
     }

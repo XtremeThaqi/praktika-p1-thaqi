@@ -37,3 +37,14 @@ export function emailUrl(email) {
     ? `mailto:${encodeURIComponent(email).replace('%40', '@')}`
     : null
 }
+
+export function profilePath(slug) {
+  return `/bizneset/${encodeURIComponent(slug)}`
+}
+
+// The API follows an old slug to the current profile; the address bar should too.
+export function renamedProfilePath(requestedSlug, business) {
+  return business?.slug && business.slug !== requestedSlug
+    ? profilePath(business.slug)
+    : null
+}

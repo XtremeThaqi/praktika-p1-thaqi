@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getJson, safeWebsite } from '../lib/api'
-import { phoneUrl, emailUrl, directionsUrl } from '../lib/business'
+import { phoneUrl, emailUrl, directionsUrl, renamedProfilePath } from '../lib/business'
 import Link from '../components/Link'
 import Icon from '../components/Icon'
 import BusinessMap from '../components/BusinessMap'
@@ -26,6 +26,8 @@ export default function BusinessPage({ slug, navigate }) {
     getJson(`/api/businesses/${encodeURIComponent(slug)}`, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) {
+          const renamed = renamedProfilePath(slug, result.data)
+          if (renamed) window.history.replaceState(null, '', renamed)
           setBusiness(result.data)
           document.title = `${result.data.name} · Bizneset e Lipjanit`
         }

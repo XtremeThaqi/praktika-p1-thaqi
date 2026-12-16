@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { coordinates, directionsUrl, phoneUrl, emailUrl } from './business.js'
+import { coordinates, directionsUrl, phoneUrl, emailUrl, profilePath, renamedProfilePath } from './business.js'
 
 test('coordinates preserve stored numeric values including zero', () => {
   assert.deepEqual(
@@ -46,4 +46,15 @@ test('email links use the stored address without injected headers', () => {
     'a@example.com\r\nBcc:x@y.com',
   ])
     assert.equal(emailUrl(value), null)
+})
+
+test('an old profile URL is replaced with the current slug', () => {
+  assert.equal(profilePath('kafja-te-bliri'), '/bizneset/kafja-te-bliri')
+  assert.equal(
+    renamedProfilePath('demo-biznes-01', { slug: 'kafja-te-bliri' }),
+    '/bizneset/kafja-te-bliri'
+  )
+  assert.equal(renamedProfilePath('kafja-te-bliri', { slug: 'kafja-te-bliri' }), null)
+  assert.equal(renamedProfilePath('x', {}), null)
+  assert.equal(renamedProfilePath('x', null), null)
 })

@@ -57,7 +57,7 @@ class AdminBusinessController extends Controller
             $base = Str::slug($business->name) ?: 'biznes';
             $slug = $base;
             $number = 2;
-            while (Business::where('slug', $slug)->exists()) {
+            while (! Business::slugIsFree($slug)) {
                 $slug = $base.'-'.$number++;
             }
             $business->slug = $slug;
