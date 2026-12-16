@@ -59,6 +59,27 @@ class BusinessController extends Controller
         return BusinessResource::collection($businesses);
     }
 
+    /**
+     * Home page selection: up to six published businesses marked "I veçuar", newest
+     * first, topped up with the newest other published businesses when fewer are marked.
+     */
+    public function featured(): AnonymousResourceCollection
+    {
+        $limit = 6;
+        $newest = fn (bool $featured, int $count) => Business::published()
+            ->where('is_featured', $featured)
+            ->with(['category', 'settlement', 'images'])
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->limit($count)->get();
+
+        $businesses = $newest(true, $limit);
+        if ($businesses->count() < $limit) {
+            $businesses = $businesses->concat($newest(false, $limit - $businesses->count()));
+        }
+
+        return BusinessResource::collection($businesses);
+    }
+
     public function show(string $slug): BusinessResource|JsonResponse
     {
         $business = Business::published()

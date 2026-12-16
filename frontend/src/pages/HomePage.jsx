@@ -14,13 +14,13 @@ export default function HomePage({ navigate, onOpen }) {
     setError('')
     Promise.all([
       getJson('/api/categories', controller.signal),
-      getJson('/api/businesses', controller.signal),
+      getJson('/api/featured-businesses', controller.signal),
     ])
       .then(([categories, businesses]) => {
         if (!controller.signal.aborted)
           setData({
             categories: categories.data,
-            businesses: businesses.data.slice(0, 6),
+            businesses: businesses.data,
           })
       })
       .catch((error) => {

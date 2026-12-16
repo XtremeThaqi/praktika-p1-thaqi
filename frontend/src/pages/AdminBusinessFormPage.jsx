@@ -6,14 +6,14 @@ import { activeHours, applyWeekdayHours, blankHours, confirmArchiveAction, confi
 import AdminLayout from './AdminLayout'
 
 const empty = { name: '', description: '', category_id: '', settlement_id: '', phone: '', address: '',
-  latitude: '', longitude: '', location_verified: false, is_demo: false, email: '', website: '',
+  latitude: '', longitude: '', location_verified: false, is_demo: false, is_featured: false, email: '', website: '',
   social_links: { facebook: '', instagram: '', linkedin: '' }, services: [], status: 'draft' }
 const headings = { basic: '01 — Informacioni bazë', location: '02 — Vendndodhja',
   schedule: '03 — Shërbimet dhe orari', media: '04 — Media dhe lidhje shtesë' }
 const labels = { name: 'Emri', description: 'Përshkrimi', category_id: 'Kategoria',
   settlement_id: 'Vendbanimi', phone: 'Telefoni', address: 'Adresa', latitude: 'Gjerësia gjeografike',
   longitude: 'Gjatësia gjeografike', location_verified: 'Konfirmimi i vendndodhjes',
-  services: 'Shërbimet', image: 'Imazhi', alt_text: 'Përshkrimi alternativ', email: 'Emaili', website: 'Website' }
+  services: 'Shërbimet', is_featured: 'I veçuar', image: 'Imazhi', alt_text: 'Përshkrimi alternativ', email: 'Emaili', website: 'Website' }
 
 export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessionExpired }) {
   const [form, setForm] = useState(empty)
@@ -271,6 +271,10 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
           <label className="sm:col-span-2 text-sm font-semibold">Përshkrimi {publishing ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">(për publikim)</span>}
             <textarea {...props('description')} aria-required={publishing} className={`${props('description').className} min-h-28`} value={form.description || ''} onChange={(event) => change('description', event.target.value)} />{error('description')}
           </label>
+          <div className="sm:col-span-2">
+            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input id="business-is_featured" type="checkbox" checked={!!form.is_featured} aria-describedby="is-featured-help" onChange={(event) => change('is_featured', event.target.checked)} />I veçuar</label>
+            <p id="is-featured-help" className="text-xs text-muted">Shfaqet në ballinë (deri në 6 biznese). Nëse janë më pak, ballina plotësohet me bizneset më të reja të publikuara.</p>{error('is_featured')}
+          </div>
         </div>)}
         {section('location', <>
           <BusinessLocationPicker latitude={form.latitude} longitude={form.longitude} onChange={(latitude, longitude) => {

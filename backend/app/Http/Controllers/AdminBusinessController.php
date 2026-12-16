@@ -178,6 +178,7 @@ class AdminBusinessController extends Controller
             'longitude' => ['sometimes', 'nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'location_verified' => ['sometimes', 'boolean'],
             'is_demo' => ['sometimes', 'boolean'],
+            'is_featured' => ['sometimes', 'boolean'],
             'status' => [$updating ? 'prohibited' : 'sometimes', Rule::in(['draft', 'published'])],
             'services' => ['sometimes', 'array'],
             'services.*' => ['integer', 'distinct', 'exists:services,id'],

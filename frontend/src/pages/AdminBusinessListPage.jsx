@@ -99,7 +99,7 @@ export default function AdminBusinessListPage({ search, navigate, onLogout, onSe
                 <th className="p-4">Vendbanimi</th><th className="p-4">Statusi</th><th className="p-4">Veprimet</th>
               </tr></thead>
               <tbody>{result.data.map((business) => <tr key={business.id} className="border-t border-line">
-                <th scope="row" className="p-4 font-semibold">{business.name}{business.is_demo && <span className="block text-xs font-normal text-muted">Demo</span>}</th>
+                <th scope="row" className="p-4 font-semibold">{business.name}{(business.is_demo || business.is_featured) && <span className="block text-xs font-normal text-muted">{[business.is_featured && 'I veçuar', business.is_demo && 'Demo'].filter(Boolean).join(' · ')}</span>}</th>
                 <td className="p-4">{business.category?.name || '—'}</td>
                 <td className="p-4">{business.settlement?.name || '—'}</td>
                 <td className="p-4"><span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${badgeStyles[business.status]}`}>{statusLabels[business.status]}</span></td>
