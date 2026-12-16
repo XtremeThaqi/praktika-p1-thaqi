@@ -173,10 +173,7 @@ class AdminAdvertisementController extends Controller
             'ends_at_local' => ['required', 'date_format:Y-m-d\TH:i'],
             'priority' => ['required', 'integer', 'between:0,65535'],
             'is_active' => ['sometimes', 'boolean'],
-        ], [
-            'required' => ':attribute kërkohet.',
-            'url' => 'Destinacioni duhet të jetë lidhje HTTP ose HTTPS.',
-        ], [
+        ], [], [
             'business_id' => 'Biznesi', 'placement' => 'Pozicioni', 'alt_text' => 'Teksti alternativ',
             'destination' => 'Destinacioni', 'starts_at_local' => 'Fillimi', 'ends_at_local' => 'Mbarimi',
             'priority' => 'Prioriteti',

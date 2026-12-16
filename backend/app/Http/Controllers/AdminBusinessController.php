@@ -161,10 +161,11 @@ class AdminBusinessController extends Controller
 
     private function validatedBusiness(Request $request, bool $updating): array
     {
-        $requiredName = $updating ? 'sometimes' : 'required';
+        // On update the name may be omitted, but when it is sent it must not be empty.
+        $requiredName = $updating ? ['sometimes', 'required'] : ['required'];
 
         return $request->validate([
-            'name' => [$requiredName, 'string', 'min:1', 'max:255'],
+            'name' => [...$requiredName, 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string', 'max:10000'],
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
             'settlement_id' => ['sometimes', 'nullable', 'integer', 'exists:settlements,id'],
@@ -187,9 +188,6 @@ class AdminBusinessController extends Controller
             'hours.*.opens_at' => ['nullable', 'date_format:H:i'],
             'hours.*.closes_at' => ['nullable', 'date_format:H:i'],
         ], [
-            'required' => ':attribute kërkohet.',
-            'exists' => ':attribute nuk është i vlefshëm.',
-            'url' => ':attribute duhet të jetë lidhje HTTP ose HTTPS.',
             'phone.regex' => 'Shkruani një numër telefoni të vlefshëm.',
         ], [
             'name' => 'Emri', 'description' => 'Përshkrimi', 'category_id' => 'Kategoria',
@@ -214,7 +212,6 @@ class AdminBusinessController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
         ], [
             'required' => ':attribute kërkohet për publikim.',
-            'exists' => ':attribute nuk është i vlefshëm.',
             'phone.regex' => 'Shkruani një numër telefoni të vlefshëm.',
         ], [
             'name' => 'Emri', 'description' => 'Përshkrimi', 'category_id' => 'Kategoria',

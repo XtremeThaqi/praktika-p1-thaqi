@@ -25,4 +25,13 @@ class BusinessIndexRequest extends FormRequest
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'category.exists' => 'Kategoria e zgjedhur nuk ekziston.',
+            'settlement.exists' => 'Vendbanimi i zgjedhur nuk ekziston.',
+            'service.exists' => 'Shërbimi i zgjedhur nuk ekziston.',
+        ];
+    }
 }
