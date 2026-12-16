@@ -17,6 +17,19 @@ export function coordinates(business) {
     : null
 }
 
+function mentions(text, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(^|[^\\p{L}])${escaped}($|[^\\p{L}])`, 'iu').test(text)
+}
+
+// "Janjevë · Rruga X", but only the address when it already names the settlement.
+export function placeLine(business) {
+  const settlement = business.settlement?.name?.trim() || ''
+  const address = typeof business.address === 'string' ? business.address.trim() : ''
+  if (settlement && address && mentions(address, settlement)) return address
+  return [settlement, address].filter(Boolean).join(' · ')
+}
+
 // Directions to the pin; without a pin, a map search for the published address.
 export function directionsUrl(business) {
   const point = coordinates(business)
@@ -24,7 +37,9 @@ export function directionsUrl(business) {
     return `https://www.google.com/maps/dir/?api=1&destination=${point.join(',')}`
   const address = typeof business.address === 'string' ? business.address.trim() : ''
   if (!address) return null
-  const query = [address, business.settlement?.name, 'Kosovë'].filter(Boolean).join(', ')
+  const settlement = business.settlement?.name?.trim() || ''
+  const place = settlement && !mentions(address, settlement) ? settlement : ''
+  const query = [address, place, 'Kosovë'].filter(Boolean).join(', ')
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
 }
 

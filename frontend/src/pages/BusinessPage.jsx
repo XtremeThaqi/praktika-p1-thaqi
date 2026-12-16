@@ -5,6 +5,7 @@ import {
   emailUrl,
   directionsUrl,
   hasContactDetails,
+  placeLine,
   renamedProfilePath,
 } from '../lib/business'
 import { hoursRange, socialLabel } from '../lib/format'
@@ -113,10 +114,7 @@ export default function BusinessPage({ slug, navigate }) {
             <p className="mt-5 flex items-start gap-2 break-words text-sm leading-6 text-muted sm:text-base">
               <Icon name="pin" className="mt-1 size-5 shrink-0 text-forest" />
               <span>
-                {[business.settlement?.name, business.address]
-                  .filter(Boolean)
-                  .join(' · ') ||
-                  'Adresa nuk është publikuar.'}
+                {placeLine(business) || 'Adresa nuk është publikuar.'}
               </span>
             </p>
           </header>

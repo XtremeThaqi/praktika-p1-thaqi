@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo } from 'react'
-import { coordinates } from '../lib/business'
+import { coordinates, placeLine } from '../lib/business'
 import { mapSummary } from '../lib/format'
 import Icon from './Icon'
 
@@ -16,9 +16,7 @@ export default function BusinessMap({
     () => businesses.filter((business) => coordinates(business)),
     [businesses]
   )
-  const address = profile
-    ? [businesses[0]?.settlement?.name, businesses[0]?.address].filter(Boolean).join(' · ')
-    : ''
+  const address = profile && businesses[0] ? placeLine(businesses[0]) : ''
   return (
     <section
       className="mt-7 rounded-2xl border border-line bg-white p-6 sm:p-8"

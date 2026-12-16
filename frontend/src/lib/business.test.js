@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { coordinates, directionsUrl, hasContactDetails, phoneUrl, emailUrl, profilePath, renamedProfilePath } from './business.js'
+import { coordinates, directionsUrl, hasContactDetails, placeLine, phoneUrl, emailUrl, profilePath, renamedProfilePath } from './business.js'
 
 test('coordinates preserve stored numeric values including zero', () => {
   assert.deepEqual(
@@ -77,4 +77,20 @@ test('a business has contact details only with something to contact', () => {
   assert.equal(hasContactDetails({ phone: 'abc', email: 'jo', website: ' ', social_links: { facebook: '' } }), false)
   assert.equal(hasContactDetails({ phone: '+383 44 123 456' }), true)
   assert.equal(hasContactDetails({ social_links: { instagram: 'https://instagram.com/x' } }), true)
+})
+
+test('the place line names the settlement once', () => {
+  const janjeve = { name: 'Janjevë' }
+  assert.equal(placeLine({ settlement: janjeve, address: 'Nallban Qeshme' }), 'Janjevë · Nallban Qeshme')
+  assert.equal(
+    placeLine({ settlement: janjeve, address: 'Nallban Qeshme, Janjevë, Lipjan' }),
+    'Nallban Qeshme, Janjevë, Lipjan'
+  )
+  assert.equal(placeLine({ settlement: { name: 'Lipjan' }, address: 'Rr. Lipjani 4' }), 'Lipjan · Rr. Lipjani 4')
+  assert.equal(placeLine({ settlement: janjeve, address: null }), 'Janjevë')
+  assert.equal(placeLine({ settlement: null, address: '' }), '')
+  assert.equal(
+    directionsUrl({ settlement: janjeve, address: 'Nallban Qeshme, Janjevë' }),
+    'https://www.google.com/maps/search/?api=1&query=Nallban%20Qeshme%2C%20Janjev%C3%AB%2C%20Kosov%C3%AB'
+  )
 })

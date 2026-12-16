@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Icon from './Icon'
 import Link from './Link'
 import DemoBadge from './DemoBadge'
-import { profilePath } from '../lib/business'
+import { placeLine, profilePath } from '../lib/business'
 export default function BusinessCard({ business, navigate }) {
   const [failedImage, setFailedImage] = useState(false)
   const image = business.image
@@ -40,9 +40,7 @@ export default function BusinessCard({ business, navigate }) {
           <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-muted">
             <Icon name="pin" className="mt-1 size-4 shrink-0 text-forest" />
             <span className="line-clamp-2">
-              {[business.settlement?.name, business.address]
-                .filter(Boolean)
-                .join(' · ')}
+              {placeLine(business)}
             </span>
           </p>
         )}
