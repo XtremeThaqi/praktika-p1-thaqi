@@ -100,7 +100,7 @@ class AdminBusinessController extends Controller
     public function publish(Business $business): JsonResponse
     {
         if ($business->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Vetëm një biznes në përgatitje mund të publikohet.']);
+            throw ValidationException::withMessages(['status' => 'Vetëm një biznes në draft mund të publikohet.']);
         }
         $this->checkPublication($business->toArray(), 'published');
         $business->update(['status' => 'published']);

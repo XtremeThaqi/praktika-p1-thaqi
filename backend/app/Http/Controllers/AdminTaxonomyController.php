@@ -133,19 +133,30 @@ class AdminTaxonomyController extends Controller
     private function deleteUnused(Model $item): JsonResponse
     {
         if ($item->businesses()->exists()) {
-            return response()->json(['message' => 'Ky zë nuk mund të fshihet sepse përdoret nga biznese.'], 409);
+            return $this->inUse($item);
         }
 
         try {
             $item->delete();
         } catch (QueryException $exception) {
             if ($item->businesses()->exists()) {
-                return response()->json(['message' => 'Ky zë nuk mund të fshihet sepse përdoret nga biznese.'], 409);
+                return $this->inUse($item);
             }
             throw $exception;
         }
 
-        return response()->json(['message' => 'Zëri u fshi.'])->header('Cache-Control', 'no-store');
+        $deleted = $item instanceof Category ? 'Kategoria u fshi.' : 'Vendbanimi u fshi.';
+
+        return response()->json(['message' => $deleted])->header('Cache-Control', 'no-store');
+    }
+
+    private function inUse(Model $item): JsonResponse
+    {
+        $count = $item->businesses()->count();
+        $businesses = $count === 1 ? '1 biznes' : $count.' biznese';
+        $subject = $item instanceof Category ? 'Kjo kategori' : 'Ky vendbanim';
+
+        return response()->json(['message' => "$subject përdoret nga $businesses dhe nuk mund të fshihet."], 409);
     }
 
     private function validatedName(Request $request, string $model, ?int $exceptId = null): string

@@ -4,6 +4,7 @@ import BusinessLocationPicker from '../components/BusinessLocationPicker'
 import { adminRequest } from '../lib/admin'
 import { activeHours, applyWeekdayHours, blankHours, confirmArchiveAction, confirmLogoutAction, days, fieldForError, firstInvalidField, focusInvalidField, guardUnsavedHistory, hasNewImage, isRequired, sectionForField } from '../lib/businessForm'
 import AdminLayout from './AdminLayout'
+import { socialLabel } from '../lib/format'
 
 const empty = { name: '', description: '', category_id: '', settlement_id: '', phone: '', address: '',
   latitude: '', longitude: '', location_verified: false, is_demo: false, is_featured: false, email: '', website: '',
@@ -241,7 +242,7 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
 
   return <AdminLayout title={id ? 'Ndrysho biznesin' : 'Shto biznes'} current="businesses" navigate={leave} onLogout={onLogout}
     confirmLogout={() => confirmLogoutAction(dirty, (question) => window.confirm(question))}>
-    <Link href="/admin/businesses" navigate={leave} className="mt-5 inline-block text-sm font-semibold underline">← Kthehu te lista</Link>
+    <Link href="/admin/businesses" navigate={leave} className="inline-flex min-h-11 items-center text-sm font-semibold underline">← Kthehu te lista</Link>
     {loadError && <div role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">{loadError} <button type="button" className="underline" onClick={() => setRetry((value) => value + 1)}>Provo përsëri</button></div>}
     {!loaded && !loadError && <p role="status" className="mt-6">Duke ngarkuar formularin…</p>}
     {loaded && lookups && <>
@@ -251,18 +252,18 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">{Object.entries(errors).map(([key, messages]) => {
           const field = fieldForError(key, hours)
           return <li key={key}><button type="button" className="text-left underline" onClick={() => goTo(field)}>
-            {labels[field] || (field.startsWith('hours-') ? `${days[Number(field.split('-')[1])]} — orari` : field.replaceAll('-', ' '))}: {messages[0]}
+            {labels[field] || (field.startsWith('hours-') ? `${days[Number(field.split('-')[1])]} — orari` : field.startsWith('social_links-') ? socialLabel(field.slice('social_links-'.length)) : field.replaceAll('-', ' '))}: {messages[0]}
           </button></li>
         })}</ul>
       </div>}
       {savedId && !id && <Link href={`/admin/businesses/${savedId}`} navigate={leave} className="mt-3 inline-block underline">Hap biznesin e ruajtur</Link>}
       <form onSubmit={save} noValidate className="mt-5 space-y-4 pb-20">
         {form.status === 'draft' && <fieldset className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-          <legend className="px-1 text-sm font-semibold text-forest">Synimi i ruajtjes</legend>
+          <legend className="px-1 text-sm font-semibold text-forest">Statusi pas ruajtjes</legend>
           <div className="flex flex-wrap gap-5 text-sm">
             <label className="flex min-h-11 items-center gap-2"><input type="radio" name="save-intent" checked={intent === 'draft'} onChange={() => setIntent('draft')} />{savedId ? 'Ruaj ndryshimet' : 'Ruaj si draft'}</label>
             <label className="flex min-h-11 items-center gap-2"><input type="radio" name="save-intent" checked={intent === 'publish'} onChange={() => setIntent('publish')} />Publiko biznesin</label>
-          </div><p className="text-xs text-muted">Drafti kërkon vetëm emrin. Publikimi kërkon edhe përshkrimin, kategorinë, vendbanimin, telefonin, adresën dhe vendndodhjen e konfirmuar.</p>
+          </div><p className="text-xs text-muted">Për draft mjafton emri. Publikimi kërkon edhe përshkrimin, kategorinë, vendbanimin, telefonin, adresën dhe vendndodhjen e konfirmuar.</p>
         </fieldset>}
         {section('basic', <div className="grid gap-4 sm:grid-cols-2">
           {input('name', 'Emri i biznesit')}{select('category_id', 'Kategoria', lookups.categories)}
@@ -317,7 +318,7 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
             <label className="sm:col-span-2 text-sm font-semibold">Përshkrimi alternativ {file ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">(kur ngarkohet imazh)</span>}<input {...props('alt_text')} aria-required={!!file} value={imageAlt} onChange={(event) => { setImageAlt(event.target.value); setDirty(true) }} />{error('alt_text')}</label>
             {input('website', 'Website', 'url')}{input('email', 'Emaili', 'email')}</div>
           <button type="button" className="mt-4 min-h-11 font-semibold text-forest underline" aria-expanded={social} aria-controls="social-links" onClick={() => setSocial(!social)}>Rrjetet sociale (opsionale) {social ? '−' : '+'}</button>
-          {social && <div id="social-links" className="mt-3 grid gap-4 sm:grid-cols-2">{Object.keys(empty.social_links).map((network) => <label key={network} className="text-sm font-semibold">{network}<input {...props(`social_links-${network}`, `social_links.${network}`)} type="url" value={form.social_links[network] || ''} onChange={(event) => change('social_links', { ...form.social_links, [network]: event.target.value })} />{error(`social_links.${network}`, `social_links-${network}`)}</label>)}</div>}
+          {social && <div id="social-links" className="mt-3 grid gap-4 sm:grid-cols-2">{Object.keys(empty.social_links).map((network) => <label key={network} className="text-sm font-semibold">{socialLabel(network)}<input {...props(`social_links-${network}`, `social_links.${network}`)} type="url" value={form.social_links[network] || ''} onChange={(event) => change('social_links', { ...form.social_links, [network]: event.target.value })} />{error(`social_links.${network}`, `social_links-${network}`)}</label>)}</div>}
         </>)}
         <div className="sticky bottom-0 z-20 -mx-2 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white/95 p-3 shadow-lg backdrop-blur sm:mx-0"><button type="submit" disabled={saving} className="button-primary">{saving ? 'Duke ruajtur…' : form.status === 'draft' && intent === 'publish' ? 'Publiko biznesin' : savedId ? 'Ruaj ndryshimet' : 'Ruaj si draft'}</button><Link href="/admin/businesses" navigate={leave} className="button-secondary">Anulo</Link>{savedId && form.status !== 'archived' && <button type="button" disabled={saving} onClick={archive} className="button-secondary">Arkivo</button>}{saving && <span role="status" className="text-sm">Duke ruajtur biznesin…</span>}</div>
       </form>

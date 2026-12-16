@@ -65,7 +65,7 @@ export default function BusinessLocationPicker({ latitude, longitude, onChange }
   }, [latitude, longitude, hasPoint, lat, lng, attempt])
 
   return <div>
-    <p className="mb-3 text-sm text-muted">Klikoni hartën për pin-in e biznesit; tërhiqeni pin-in për ta korrigjuar. Zgjedhja nuk e verifikon adresën.</p>
+    <p className="mb-3 text-sm text-muted">Klikoni hartën për të vendosur pinin e biznesit; tërhiqeni pinin për ta korrigjuar. Zgjedhja nuk e verifikon adresën.</p>
     {tileError && <div role="alert" className="mb-3 rounded-xl bg-amber/20 p-3 text-sm">
       Harta nuk u ngarkua plotësisht. Koordinatat manuale mbeten të përdorshme.
       <button type="button" className="ml-2 font-semibold underline" onClick={() => { setTileError(false); setAttempt((value) => value + 1) }}>Riprovo hartën</button>

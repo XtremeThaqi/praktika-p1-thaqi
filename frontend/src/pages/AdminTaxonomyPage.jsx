@@ -1,21 +1,28 @@
 import { useEffect, useState } from 'react'
 import AdminLayout from './AdminLayout'
 import { adminRequest } from '../lib/admin'
+import { countLabel } from '../lib/format'
 
 const sections = {
   categories: {
     title: 'Kategoritë',
     singular: 'kategori',
+    plural: 'kategori',
+    definite: 'Kategoria',
     description: 'Organizoni bizneset sipas llojit të veprimtarisë.',
   },
   settlements: {
     title: 'Vendbanimet',
     singular: 'vendbanim',
+    plural: 'vendbanime',
+    definite: 'Vendbanimi',
     description: 'Mbani të përditësuara vendbanimet e bizneseve.',
   },
   services: {
     title: 'Shërbimet',
     singular: 'shërbim',
+    plural: 'shërbime',
+    definite: 'Shërbimi',
     description: 'Menaxhoni shërbimet që lidhen me bizneset.',
   },
 }
@@ -71,7 +78,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
       setName('')
       setSearchText('')
       setSearch('')
-      setFeedback(`U shtua ${section.singular}.`)
+      setFeedback(`${section.definite} u shtua.`)
       setRetry((count) => count + 1)
     } catch (problem) {
       reportError(problem)
@@ -92,7 +99,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
         body: JSON.stringify({ name: editName }),
       })
       setEditingId(null)
-      setFeedback('Emri u përditësua. Adresa URL mbetet e njëjtë.')
+      setFeedback('Emri u përditësua.')
       setRetry((count) => count + 1)
     } catch (problem) {
       reportError(problem)
@@ -120,7 +127,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
     setFeedback('')
     try {
       await adminRequest(`${path}/${item.id}`, { method: 'DELETE', body })
-      setFeedback('Zëri u fshi.')
+      setFeedback(`${section.definite} u fshi.`)
       setRetry((count) => count + 1)
     } catch (problem) {
       reportError(problem)
@@ -131,7 +138,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
 
   return (
     <AdminLayout title={section.title} current={kind} navigate={navigate} onLogout={onLogout}>
-      <form onSubmit={createItem} className="mt-5 rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <form onSubmit={createItem} className="rounded-2xl border border-line bg-white p-5 sm:p-6">
         <h2 className="font-display text-xl font-semibold text-forest">Shto {section.singular}</h2>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="min-w-0 flex-1 text-sm font-semibold">
@@ -164,8 +171,8 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
       </div>}
       {items === null && !error && <p role="status" className="mt-6">Duke ngarkuar {section.title.toLowerCase()}…</p>}
       {items && <>
-        <p className="mt-6 text-sm text-muted">{items.length} rezultate</p>
-        {items.length === 0 && <p className="mt-4 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë zë.</p>}
+        <p className="mt-6 text-sm text-muted">{countLabel(items.length, section.singular, section.plural)}{search ? ' të gjetura' : ' gjithsej'}</p>
+        {items.length === 0 && <p className="mt-4 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë {section.singular}.</p>}
         <ul className="mt-4 space-y-3">
           {items.map((item) => <li key={item.id} className="rounded-2xl border border-line bg-white p-5">
             {editingId === item.id ? (
@@ -183,12 +190,12 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="break-words font-display text-lg font-semibold text-forest">{item.name}</h2>
-                  <p className="mt-1 text-sm text-muted">{item.businesses_count} {item.businesses_count === 1 ? 'biznes' : 'biznese'} · /{item.slug}</p>
+                  <p className="mt-1 text-sm text-muted">{countLabel(item.businesses_count, 'biznes', 'biznese')}</p>
                 </div>
-                <div className="flex flex-wrap gap-3">
-                  <button type="button" className="font-semibold text-forest underline" disabled={busy}
+                <div className="flex flex-wrap gap-x-4">
+                  <button type="button" className="inline-flex min-h-11 items-center font-semibold text-forest underline" disabled={busy}
                     onClick={() => { setEditingId(item.id); setEditName(item.name); setErrors({}); setError(''); setFeedback('') }}>Ndrysho</button>
-                  <button type="button" className="font-semibold text-red-900 underline" disabled={busy}
+                  <button type="button" className="inline-flex min-h-11 items-center font-semibold text-red-900 underline" disabled={busy}
                     onClick={() => deleteItem(item)}>Fshi</button>
                 </div>
               </div>

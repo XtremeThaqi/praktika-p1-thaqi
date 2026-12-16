@@ -56,58 +56,74 @@ export default function Advertisement({ placement, navigate }) {
     }
   }, [placement])
   if (!advertisement) return null
+  return (
+    <AdvertisementCard
+      advertisement={advertisement}
+      placement={placement}
+      navigate={navigate}
+      onImageError={() => setImageFailed(true)}
+      imageFailed={imageFailed}
+    />
+  )
+}
+
+// What visitors see; the admin form renders the same card as its preview.
+export function AdvertisementCard({ advertisement, placement, navigate, imageFailed = false, onImageError }) {
   // Internal destinations and demo businesses open the business profile;
   // only real businesses may link to an external website.
   const opensProfile =
     advertisement.destination?.startsWith('/bizneset/') ||
     advertisement.business.is_demo
   const website = opensProfile ? null : safeWebsite(advertisement.destination)
-  // The home banner is a compact row on wider screens (image 40% wide, 256 px
-  // tall) so it doesn't outweigh the page; the sidebar slot stays stacked.
+  // The home banner is a compact row when there is room (image 40% wide,
+  // 256 px tall) so it doesn't outweigh the page; the sidebar slot stays stacked.
   const banner = placement === 'home_banner'
+  const showImage = advertisement.image_path && !imageFailed
   return (
-    <aside
-      aria-label="Reklamë"
-      className={`rounded-2xl border border-sponsor-line bg-sponsor p-5 sm:p-6 ${banner ? 'sm:flex sm:items-center sm:gap-8' : ''}`}
-    >
-      {!banner && <p className="eyebrow text-sponsor-ink">Reklamë</p>}
-      {!imageFailed && (
-        <img
-          src={advertisement.image_path}
-          alt={advertisement.alt_text || 'Reklamë e biznesit'}
-          className={`w-full rounded-lg object-cover ${banner ? 'aspect-video sm:aspect-auto sm:h-64 sm:w-2/5 sm:shrink-0' : 'mt-4 aspect-[16/7]'}`}
-          loading="lazy"
-          onError={() => setImageFailed(true)}
-        />
-      )}
-      <div className={banner ? 'mt-4 min-w-0 sm:mt-0' : ''}>
-        {banner && <p className="eyebrow text-sponsor-ink">Reklamë</p>}
-        <p className={`${banner ? 'mt-3 font-display text-2xl leading-tight' : 'mt-4 font-semibold'}`}>
-          {advertisement.business.name}
-        </p>
-        {(opensProfile || website) && (
-          <div className="mt-4">
-            {opensProfile ? (
-              <Link
-                href={profilePath(advertisement.business.slug)}
-                navigate={navigate}
-                className="button-secondary"
-              >
-                Shiko profilin e biznesit <Icon />
-              </Link>
-            ) : (
-              <a
-                className="button-secondary"
-                href={website}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Hap reklamën <Icon />
-              </a>
-            )}
-          </div>
+    <div className="@container">
+      <aside
+        aria-label="Reklamë"
+        className={`rounded-2xl border border-sponsor-line bg-sponsor p-5 sm:p-6 ${banner ? '@xl:flex @xl:items-center @xl:gap-8' : ''}`}
+      >
+        {!banner && <p className="eyebrow text-sponsor-ink">Reklamë</p>}
+        {showImage && (
+          <img
+            src={advertisement.image_path}
+            alt={advertisement.alt_text || 'Reklamë e biznesit'}
+            className={`w-full rounded-lg object-cover ${banner ? 'aspect-video @xl:aspect-auto @xl:h-64 @xl:w-2/5 @xl:shrink-0' : 'mt-4 aspect-[16/7]'}`}
+            loading="lazy"
+            onError={onImageError}
+          />
         )}
-      </div>
-    </aside>
+        <div className={banner ? `min-w-0 ${showImage ? 'mt-4 @xl:mt-0' : ''}` : ''}>
+          {banner && <p className="eyebrow text-sponsor-ink">Reklamë</p>}
+          <p className={banner ? 'mt-3 font-display text-2xl leading-tight' : 'mt-4 font-semibold'}>
+            {advertisement.business.name}
+          </p>
+          {(opensProfile || website) && (
+            <div className="mt-4">
+              {opensProfile ? (
+                <Link
+                  href={profilePath(advertisement.business.slug)}
+                  navigate={navigate}
+                  className="button-secondary"
+                >
+                  Shiko profilin e biznesit <Icon />
+                </Link>
+              ) : (
+                <a
+                  className="button-secondary"
+                  href={website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Hap reklamën <Icon />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
   )
 }

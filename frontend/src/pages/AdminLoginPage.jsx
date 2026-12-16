@@ -36,7 +36,7 @@ export default function AdminLoginPage({ navigate, onLogin }) {
         <Link
           href="/"
           navigate={navigate}
-          className="text-sm font-semibold text-forest underline underline-offset-4"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-forest underline underline-offset-4"
         >
           ← Kthehu te faqja publike
         </Link>

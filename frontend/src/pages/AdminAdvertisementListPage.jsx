@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import Link from '../components/Link'
 import { adminRequest } from '../lib/admin'
 import AdminLayout from './AdminLayout'
+import { countLabel } from '../lib/format'
 
 export const placementLabels = {
   home_banner: 'Banner në ballinë',
   results_sidebar: 'Pranë rezultateve',
 }
 export const statusLabels = {
-  active_now: 'Aktive tani',
+  active_now: 'Aktive',
   scheduled: 'E planifikuar',
   expired: 'E skaduar',
   disabled: 'E çaktivizuar',
@@ -73,12 +74,9 @@ export default function AdminAdvertisementListPage({ search, navigate, onLogout,
     }
   }
 
-  return <AdminLayout title="Menaxhimi i reklamave" current="advertisements" navigate={navigate} onLogout={onLogout}>
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-      <p className="text-sm text-muted">Gjendja “Aktive tani” përfshin orarin dhe publikimin e biznesit.</p>
-      <Link href="/admin/advertisements/new" navigate={navigate} className="button-primary">Shto reklamë</Link>
-    </div>
-    <form className="mt-7 grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_170px_170px_auto]"
+  return <AdminLayout title="Reklamat" current="advertisements" navigate={navigate} onLogout={onLogout}
+    action={<Link href="/admin/advertisements/new" navigate={navigate} className="button-primary">Shto reklamë</Link>}>
+    <form className="grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_170px_170px_auto]"
       onSubmit={(event) => { event.preventDefault(); changeFilters(query, placement, status) }}>
       <label className="min-w-0 text-sm font-semibold">Kërko biznesin
         <input className="field mt-2" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
@@ -97,7 +95,7 @@ export default function AdminAdvertisementListPage({ search, navigate, onLogout,
     </div>}
     {!result && !error && <p role="status" className="mt-6">Duke ngarkuar reklamat…</p>}
     {result && <>
-      <p className="mt-6 text-sm text-muted">{result.total} reklama gjithsej</p>
+      <p className="mt-6 text-sm text-muted">{countLabel(result.total, 'reklamë', 'reklama')} gjithsej</p>
       {result.data.length === 0 ? <p className="mt-4 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë reklamë.</p> :
         <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
           <table className="w-full min-w-[950px] text-left text-sm">
@@ -110,25 +108,25 @@ export default function AdminAdvertisementListPage({ search, navigate, onLogout,
             <tbody>{result.data.map((ad) => <tr key={ad.id} className="border-t border-line align-top">
               <th scope="row" className="p-4 font-semibold"><div className="flex items-start gap-3">
                 <img src={ad.image_path} alt="" className="h-12 w-16 rounded bg-paper object-contain" onError={(event) => { event.currentTarget.hidden = true }} />
-                <span>#{ad.id} · {ad.business.name}<span className="block text-xs font-normal text-muted">{ad.business.status === 'published' ? 'Biznes i publikuar' : 'Biznes jo i publikuar'}</span></span>
+                <span>{ad.business.name}{ad.business.status !== 'published' && <span className="block text-xs font-normal text-red-900">Biznesi nuk është i publikuar</span>}</span>
               </div></th>
               <td className="p-4">{placementLabels[ad.placement]}</td>
               <td className="p-4">{ad.starts_at_local.replace('T', ' ')}<br />{ad.ends_at_local.replace('T', ' ')}</td>
               <td className="p-4">{ad.priority}</td>
-              <td className="p-4">{statusLabels[ad.status]}<span className="block text-xs text-muted">{ad.is_active ? 'E aktivizuar' : 'E çaktivizuar'}</span></td>
-              <td className="p-4"><div className="flex flex-wrap gap-3">
-                <Link href={`/admin/advertisements/${ad.id}`} navigate={navigate} className="font-semibold text-forest underline">Ndrysho</Link>
-                <button type="button" disabled={busyId !== null} className="font-semibold text-forest underline" onClick={() => changeState(ad, 'toggle')}>{ad.is_active ? 'Çaktivizo' : 'Aktivizo'}</button>
-                <button type="button" disabled={busyId !== null} className="font-semibold text-red-900 underline" onClick={() => changeState(ad, 'delete')}>Fshi</button>
+              <td className="p-4">{statusLabels[ad.status]}</td>
+              <td className="px-4 py-1.5"><div className="flex flex-wrap gap-x-4">
+                <Link href={`/admin/advertisements/${ad.id}`} navigate={navigate} className="inline-flex min-h-11 items-center font-semibold text-forest underline">Ndrysho</Link>
+                <button type="button" disabled={busyId !== null} className="inline-flex min-h-11 items-center font-semibold text-forest underline" onClick={() => changeState(ad, 'toggle')}>{ad.is_active ? 'Çaktivizo' : 'Aktivizo'}</button>
+                <button type="button" disabled={busyId !== null} className="inline-flex min-h-11 items-center font-semibold text-red-900 underline" onClick={() => changeState(ad, 'delete')}>Fshi</button>
               </div></td>
             </tr>)}</tbody>
           </table>
         </div>}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      {result.last_page > 1 && <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <button type="button" className="button-secondary" disabled={page <= 1} onClick={() => changeFilters(q, placement, status, page - 1)}>Faqja e mëparshme</button>
         <span className="text-sm">Faqja {result.current_page} nga {result.last_page}</span>
         <button type="button" className="button-secondary" disabled={page >= result.last_page} onClick={() => changeFilters(q, placement, status, page + 1)}>Faqja tjetër</button>
-      </div>
+      </div>}
     </>}
   </AdminLayout>
 }

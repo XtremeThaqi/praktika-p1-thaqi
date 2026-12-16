@@ -37,7 +37,7 @@ class AdminAccessTest extends TestCase
         $this->assertTrue(Auth::check());
 
         $this->getJson('/api/admin/me')->assertOk()->assertJsonPath('user.name', $admin->name);
-        $this->postJson('/api/admin/logout')->assertOk();
+        $this->postJson('/api/admin/logout')->assertOk()->assertExactJson(['message' => 'Dolët nga paneli.']);
         $this->assertFalse(Auth::guard('web')->check());
         $this->getJson('/api/admin/me')->assertUnauthorized();
         $this->getJson('/api/admin/dashboard')->assertUnauthorized();
@@ -89,6 +89,20 @@ class AdminAccessTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $user->id, 'is_admin' => false]);
     }
 
+    public function test_dashboard_counts_one_shown_advertisement_per_placement(): void
+    {
+        $this->seed();
+        $this->actingAs($this->administrator());
+        $this->getJson('/api/admin/dashboard')->assertJsonPath('data.shown_advertisements', 2);
+
+        Advertisement::where('placement', 'results_sidebar')->update(['is_active' => false]);
+        $this->getJson('/api/admin/dashboard')->assertJsonPath('data.shown_advertisements', 1);
+
+        Advertisement::query()->update(['is_active' => false]);
+        $this->getJson('/api/admin/dashboard')->assertJsonPath('data.shown_advertisements', 0)
+            ->assertJsonPath('data.active_advertisements', 0);
+    }
+
     public function test_dashboard_reports_stored_statuses_and_eligible_advertisements(): void
     {
         $this->seed();
@@ -98,7 +112,8 @@ class AdminAccessTest extends TestCase
             ->assertJsonPath('data.published_businesses', 26)
             ->assertJsonPath('data.draft_businesses', 2)
             ->assertJsonPath('data.archived_businesses', 2)
-            ->assertJsonPath('data.active_advertisements', 3);
+            ->assertJsonPath('data.active_advertisements', 3)
+            ->assertJsonPath('data.shown_advertisements', 2);
 
         $activeAd = Advertisement::active()->firstOrFail();
         $activeAd->update(['is_active' => false]);
