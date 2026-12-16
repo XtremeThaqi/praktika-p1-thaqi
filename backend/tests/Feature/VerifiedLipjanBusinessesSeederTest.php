@@ -35,6 +35,10 @@ class VerifiedLipjanBusinessesSeederTest extends TestCase
             $this->assertNotNull($business->longitude);
             $this->assertNotEmpty($business->phone);
             $this->assertNotEmpty($business->address);
+            // The public description describes the business; sources live in the seeder comments.
+            foreach (['publikuar', 'OpenStreetMap', 'burim', 'faqen zyrtare'] as $sourceNote) {
+                $this->assertStringNotContainsStringIgnoringCase($sourceNote, $business->description);
+            }
             $this->getJson('/api/businesses/'.$slug)->assertOk()
                 ->assertJsonPath('data.id', $business->id);
         }

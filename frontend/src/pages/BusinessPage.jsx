@@ -145,20 +145,20 @@ export default function BusinessPage({ slug, navigate }) {
                 )}
               </section>
               <section className="order-4 min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8 lg:order-none">
-                <h2 className="card-title mb-4">Fotografi</h2>
-                <div className={`grid gap-4 ${business.images.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-                  {business.images.length ? (
-                    business.images.map((image) => (
+                <h2 className="card-title">Fotografi</h2>
+                {business.images.length ? (
+                  <div className={`mt-4 grid gap-4 ${business.images.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+                    {business.images.map((image) => (
                       <ProfileImage
                         key={image.id}
                         image={image}
                         name={business.name}
                       />
-                    ))
-                  ) : (
-                    <ProfileImage name={business.name} />
-                  )}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-4 text-muted">Fotografitë nuk janë publikuar ende.</p>
+                )}
               </section>
             </div>
             <div className="contents lg:block lg:min-w-0 lg:space-y-7">

@@ -26,13 +26,14 @@ class VerifiedLipjanBusinessesSeeder extends Seeder
         $records = [
             [
                 // Sources: https://mangall-restaurant.com/ and /contact-us/ (address, phone, email,
-                // hours "Hënë – Diel: 12:00 – 23:00"); OpenStreetMap way 1077497580 (location).
+                // hours "Hënë – Diel: 12:00 – 23:00", "panoramik mbi kodrinat e Janjevës", private events);
+                // location compared with the building of OpenStreetMap way 1077497580.
                 'slug' => 'restaurant-mangall-janjeve',
                 'name' => 'Restaurant Mangall',
                 'category' => 'gastronomi',
                 'settlement' => 'janjeve',
                 'settlement_name' => 'Janjevë',
-                'description' => 'Restorant në Janjevë me kuzhinë tradicionale dhe bashkëkohore. Adresa, kontakti dhe orari janë publikuar nga vetë restoranti; vendndodhja është krahasuar me pikën e ndërtesës në OpenStreetMap.',
+                'description' => 'Restorant panoramik mbi kodrinat e Janjevës, me kuzhinë tradicionale dhe bashkëkohore. Organizon edhe evente private.',
                 'address' => 'Nallban Qeshme, Janjevë, Lipjan',
                 'phone' => '+383 48 777 285',
                 'email' => 'mangallrestaurant@gmail.com',
@@ -42,14 +43,15 @@ class VerifiedLipjanBusinessesSeeder extends Seeder
                 'hours' => ['12:00:00', '23:00:00'],
             ],
             [
-                // Sources: https://www.neptun-ks.com/dyqane.nspx, "NEPTUN LIPJAN" (address, branch phone,
-                // hours 9:00–21:00 every day; the list is loaded by JavaScript); OpenStreetMap node 5984891118.
+                // Sources: https://www.neptun-ks.com/dyqane.nspx, "NEPTUN LIPJAN" (address "Rr. Avdi Kelmendi
+                // (Ngjitur me Interex)", branch phone, hours 9:00–21:00 every day; the list is loaded by
+                // JavaScript); shop location from OpenStreetMap node 5984891118.
                 'slug' => 'neptun-lipjan',
                 'name' => 'Neptun Lipjan',
                 'category' => 'teknologji',
                 'settlement' => 'lipjan',
                 'settlement_name' => 'Lipjan',
-                'description' => 'Dyqan i pajisjeve elektronike në rrugën Avdi Kelmendi në Lipjan. Adresa, numri i telefonit dhe orari i degës janë publikuar nga Neptun; pika e dyqanit është identifikuar në OpenStreetMap.',
+                'description' => 'Dega e Neptun në Lipjan: dyqan i pajisjeve elektronike në rrugën Avdi Kelmendi, ngjitur me Interex.',
                 'address' => 'Rr. Avdi Kelmendi, Lipjan',
                 'phone' => '+383 45 999 520',
                 'email' => null,
@@ -60,13 +62,13 @@ class VerifiedLipjanBusinessesSeeder extends Seeder
             ],
             [
                 // Sources: https://ramjani.com/ and /contact-us/ (address, phone listed for products, email,
-                // map pin). No hours: the two pages disagree about Saturday.
+                // map pin, products, "since 1993"). No hours: the two pages disagree about Saturday.
                 'slug' => 'ramjani-babush',
                 'name' => 'Ramjani SH.P.K.',
                 'category' => 'tregti',
                 'settlement' => 'babush-i-muhaxhereve',
                 'settlement_name' => 'Babush i Muhaxherëve',
-                'description' => 'Biznes në Babush i Muhaxherëve që shet pirunë ngritës, makineri dhe pajisje elektrike, mjete transporti dhe pjesë industriale. Kontakti, adresa dhe koordinatat janë publikuar në faqen zyrtare të kompanisë.',
+                'description' => 'Kompani në Babush i Muhaxherëve që shet pirunë ngritës, makineri dhe pajisje elektrike, mjete transporti dhe pjesë industriale. Vepron që nga viti 1993.',
                 'address' => 'Babush i Muhaxherëve, Lipjan',
                 'phone' => '+383 44 111 006',
                 'email' => 'info@ramjani.com',
