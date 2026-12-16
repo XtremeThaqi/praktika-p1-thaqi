@@ -6,6 +6,10 @@ Bizneset e Lipjanit është një katalog për të zbuluar biznese dhe shërbime 
 
 Projekt studentor me profile ilustruese dhe të dhëna të dokumentuara nga burime publike.
 
+## Profilet demo
+
+Profilet demonstruese shënohen “Demo” në katalog dhe publikohen pa telefon, adresë dhe pin në hartë. Kjo është zgjedhje e qëllimshme: të dhënat e shpikura nuk lejohen, dhe një telefon ose pin i shpikur mund t’i përkasë një personi a biznesi real. Bizneset reale kalojnë kontrollin e plotë para publikimit, me telefon, adresë dhe vendndodhje të konfirmuar.
+
 ## Pamje e faqes
 
 ![Ballina publike e Bizneseve të Lipjanit](docs/presentation-screenshots/after-home-1440.webp)
