@@ -169,9 +169,6 @@ export default function DirectoryPage({ onOpen, search, navigate }) {
                     {label}
                   </label>
                 ))}
-                <p className="text-xs leading-5 text-muted">
-                  Orari i publikuar nuk tregon nëse biznesi është i hapur tani.
-                </p>
               </div>
               <button
                 type="button"

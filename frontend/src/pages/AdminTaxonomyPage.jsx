@@ -131,9 +131,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
 
   return (
     <AdminLayout title={section.title} current={kind} navigate={navigate} onLogout={onLogout}>
-      <p className="mt-5 text-sm text-muted">{section.description}</p>
-
-      <form onSubmit={createItem} className="mt-7 rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <form onSubmit={createItem} className="mt-5 rounded-2xl border border-line bg-white p-5 sm:p-6">
         <h2 className="font-display text-xl font-semibold text-forest">Shto {section.singular}</h2>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="min-w-0 flex-1 text-sm font-semibold">

@@ -171,11 +171,12 @@ export default function AdminAdvertisementFormPage({ id, navigate, onLogout, onS
     </div>}
     {feedback && <p role="status" className="mt-5 rounded-xl bg-emerald-50 p-4 text-emerald-900">{feedback}</p>}
     {loading ? <p role="status" className="mt-6">Duke ngarkuar reklamën…</p> : <>
-      <p className="mt-5 max-w-3xl text-sm text-muted">Orari vendoset sipas zonës së Lipjanit (Europe/Belgrade). Zgjidhni intervalin kur reklama duhet të jetë aktive.</p>
       <form onSubmit={save} className="mt-6 grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(320px,390px)] lg:items-start">
         <div className="grid gap-5 rounded-2xl border border-line bg-white p-5 sm:p-7">
           <section aria-labelledby="business-section-title" className="grid gap-4">
-            <div><p id="business-section-title" className="eyebrow text-forest">01 · Zgjedhja e biznesit</p><p className="mt-1 text-sm text-muted">Lidhni reklamën me një biznes nga katalogu.</p></div>
+            <div>
+              <p id="business-section-title" className="eyebrow text-forest text-sm">01 · Zgjedhja e biznesit</p>
+            </div>
             <div>
               <label htmlFor="business-search" className="text-sm font-semibold">Kërko biznesin</label>
               <input id="business-search" className="field mt-2" value={businessQuery} onChange={(event) => setBusinessQuery(event.target.value)} placeholder="Kërko sipas emrit…" />
@@ -199,7 +200,7 @@ export default function AdminAdvertisementFormPage({ id, navigate, onLogout, onS
           </section>
 
           <fieldset className="grid gap-4 border-t border-line pt-6" aria-labelledby="placement-section-title">
-            <legend id="placement-section-title" className="eyebrow text-forest">02 · Vendosja</legend><p className="-mt-2 text-sm text-muted">Zgjidhni hapësirën ku do të shfaqet reklama.</p>
+            <legend id="placement-section-title" className="eyebrow text-forest text-sm">02 · Vendosja</legend><p className="-mt-2 text-sm text-muted">Zgjidhni hapësirën ku do të shfaqet reklama.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {Object.entries(placementLabels).map(([value, label]) => <button key={value} type="button" className={`rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-forest ${form.placement === value ? 'border-forest bg-[#edf2e9] shadow-sm' : 'border-line bg-cream'}`} aria-pressed={form.placement === value} onClick={() => change('placement', value)}>
                 <span className="flex size-10 items-center justify-center rounded-xl bg-forest text-xl text-[#eec461]" aria-hidden="true">{value === 'home_banner' ? '▰' : '▤'}</span>
@@ -210,7 +211,7 @@ export default function AdminAdvertisementFormPage({ id, navigate, onLogout, onS
           </fieldset>
 
           <section aria-labelledby="image-section-title" className="grid gap-4 border-t border-line pt-6">
-            <div><p id="image-section-title" className="eyebrow text-forest">03 · Imazhi i reklamës</p><p className="mt-1 text-sm text-muted">Ngarkoni një imazh JPG, PNG ose WebP deri në 5 MB.</p></div>
+            <div><p id="image-section-title" className="eyebrow text-forest text-sm">03 · Imazhi i reklamës</p><p className="mt-1 text-sm text-muted">Ngarkoni një imazh JPG, PNG ose WebP deri në 5 MB.</p></div>
             <label htmlFor="ad-image" className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#b8c6b8] bg-[#f5f7f1] px-5 py-6 text-center transition hover:border-forest hover:bg-[#edf2e9] focus-within:ring-2 focus-within:ring-forest">
               <span className="flex size-11 items-center justify-center rounded-full bg-forest text-xl text-[#eec461]" aria-hidden="true">↑</span>
               <span className="mt-3 font-semibold text-forest">{image ? image.name : id ? 'Zgjidhni imazh të ri' : 'Zgjidhni imazhin e reklamës'}</span>

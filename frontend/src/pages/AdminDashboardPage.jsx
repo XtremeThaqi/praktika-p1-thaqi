@@ -31,7 +31,7 @@ export default function AdminDashboardPage({ user, navigate, onLogout, onSession
   return (
     <AdminLayout title="Paneli administrues" current="dashboard" navigate={navigate} onLogout={onLogout}>
       <p className="mt-4 text-sm text-muted">
-        Mirë se erdhët, {user.name}. Këto shifra merren nga databaza.
+        Mirë se erdhët, {user.name}.
       </p>
       {error && <div role="alert" className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900">
         <p>{error}</p>

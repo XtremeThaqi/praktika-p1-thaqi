@@ -26,16 +26,6 @@ export default function ContactPage({ navigate }) {
             </a>.
           </p>
         </section>
-        <section className="rounded-2xl border border-line bg-[#eaf0e6] p-6 sm:p-8">
-          <p className="eyebrow">Rreth katalogut</p>
-          <h2 className="mt-3 font-display text-2xl leading-tight text-forest">
-            Një projekt për të zbuluar afër.
-          </h2>
-          <p className="mt-4 leading-7 text-muted">
-            Kjo platformë është projekt studentor për të eksploruar kategori,
-            vendbanime dhe shërbime në një katalog të thjeshtë.
-          </p>
-        </section>
       </div>
       <Link
         href="/bizneset"
