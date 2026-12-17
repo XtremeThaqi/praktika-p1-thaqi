@@ -41,6 +41,35 @@ class Business extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Remember the previous slug so /bizneset/{old} can redirect to the new profile URL.
+        // Mass updates (Business::query()->update()) skip model events: change slugs through save().
+        static::updated(function (Business $business) {
+            if (! $business->wasChanged('slug')) {
+                return;
+            }
+            BusinessSlugRedirect::where('old_slug', $business->slug)->delete();
+            BusinessSlugRedirect::updateOrCreate(
+                ['old_slug' => $business->getOriginal('slug')],
+                ['business_id' => $business->id],
+            );
+        });
+    }
+
+    /** A slug is free when no business uses it now and no old link points to it. */
+    public static function slugIsFree(string $slug, ?int $exceptId = null): bool
+    {
+        return ! static::where('slug', $slug)->when($exceptId, fn (Builder $query) => $query->whereKeyNot($exceptId))->exists()
+            && ! BusinessSlugRedirect::where('old_slug', $slug)
+                ->when($exceptId, fn ($query) => $query->where('business_id', '!=', $exceptId))->exists();
+    }
+
+    public function slugRedirects(): HasMany
+    {
+        return $this->hasMany(BusinessSlugRedirect::class);
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

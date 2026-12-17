@@ -69,12 +69,14 @@ class AdminTaxonomyTest extends TestCase
         $business = Business::where('status', 'archived')->firstOrFail();
         $business->update(['category_id' => $used->id]);
 
-        $this->deleteJson("/api/admin/categories/$used->id")->assertStatus(409);
+        $this->deleteJson("/api/admin/categories/$used->id")->assertStatus(409)
+            ->assertExactJson(['message' => 'Kjo kategori përdoret nga 1 biznes dhe nuk mund të fshihet.']);
         $this->assertDatabaseHas('categories', ['id' => $used->id]);
         $this->assertDatabaseHas('businesses', ['id' => $business->id, 'category_id' => $used->id]);
 
         $unused = Category::create(['name' => 'Unused category', 'slug' => 'unused-category']);
-        $this->deleteJson("/api/admin/categories/$unused->id")->assertOk();
+        $this->deleteJson("/api/admin/categories/$unused->id")->assertOk()
+            ->assertExactJson(['message' => 'Kategoria u fshi.']);
         $this->assertDatabaseMissing('categories', ['id' => $unused->id]);
     }
 
@@ -91,12 +93,15 @@ class AdminTaxonomyTest extends TestCase
             ->assertOk()->assertJsonPath('data.slug', 'vendbanim-i-ri');
         $this->postJson('/api/admin/settlements', ['name' => 'LIPJAN'])
             ->assertUnprocessable()->assertJsonValidationErrors('name');
-        $this->deleteJson("/api/admin/settlements/$id")->assertOk();
+        $this->deleteJson("/api/admin/settlements/$id")->assertOk()
+            ->assertExactJson(['message' => 'Vendbanimi u fshi.']);
 
         $used = Settlement::create(['name' => 'Draft only', 'slug' => 'draft-only']);
         $business = Business::where('status', 'draft')->firstOrFail();
         $business->update(['settlement_id' => $used->id]);
-        $this->deleteJson("/api/admin/settlements/$used->id")->assertStatus(409);
+        Business::where('status', 'archived')->firstOrFail()->update(['settlement_id' => $used->id]);
+        $this->deleteJson("/api/admin/settlements/$used->id")->assertStatus(409)
+            ->assertExactJson(['message' => 'Ky vendbanim përdoret nga 2 biznese dhe nuk mund të fshihet.']);
         $this->assertDatabaseHas('businesses', ['id' => $business->id, 'settlement_id' => $used->id]);
     }
 

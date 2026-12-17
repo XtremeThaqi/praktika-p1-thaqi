@@ -4,16 +4,17 @@ import BusinessLocationPicker from '../components/BusinessLocationPicker'
 import { adminRequest } from '../lib/admin'
 import { activeHours, applyWeekdayHours, blankHours, confirmArchiveAction, confirmLogoutAction, days, fieldForError, firstInvalidField, focusInvalidField, guardUnsavedHistory, hasNewImage, isRequired, sectionForField } from '../lib/businessForm'
 import AdminLayout from './AdminLayout'
+import { socialLabel } from '../lib/format'
 
 const empty = { name: '', description: '', category_id: '', settlement_id: '', phone: '', address: '',
-  latitude: '', longitude: '', location_verified: false, is_demo: false, email: '', website: '',
+  latitude: '', longitude: '', location_verified: false, is_demo: false, is_featured: false, email: '', website: '',
   social_links: { facebook: '', instagram: '', linkedin: '' }, services: [], status: 'draft' }
 const headings = { basic: '01 — Informacioni bazë', location: '02 — Vendndodhja',
   schedule: '03 — Shërbimet dhe orari', media: '04 — Media dhe lidhje shtesë' }
 const labels = { name: 'Emri', description: 'Përshkrimi', category_id: 'Kategoria',
   settlement_id: 'Vendbanimi', phone: 'Telefoni', address: 'Adresa', latitude: 'Gjerësia gjeografike',
   longitude: 'Gjatësia gjeografike', location_verified: 'Konfirmimi i vendndodhjes',
-  services: 'Shërbimet', image: 'Imazhi', alt_text: 'Përshkrimi alternativ', email: 'Emaili', website: 'Website' }
+  services: 'Shërbimet', is_featured: 'I veçuar', image: 'Imazhi', alt_text: 'Përshkrimi alternativ', email: 'Emaili', website: 'Website' }
 
 export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessionExpired }) {
   const [form, setForm] = useState(empty)
@@ -137,7 +138,7 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
   const publishing = intent === 'publish' || form.status === 'published'
   function input(field, label, type = 'text', publishRequired = false) {
     const required = isRequired(field, intent, form.status, form.is_demo)
-    return <label className="block min-w-0 text-sm font-semibold">{label} {required ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">{publishRequired ? '(për publikim)' : '(opsionale)'}</span>}
+    return <label className="block min-w-0 text-sm font-semibold">{label} {required ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">{publishRequired && isRequired(field, 'publish', 'draft', form.is_demo) ? '(për publikim)' : '(opsionale)'}</span>}
       <input {...props(field)} type={type} min={type === 'number' ? (field === 'latitude' ? -90 : -180) : undefined}
         max={type === 'number' ? (field === 'latitude' ? 90 : 180) : undefined} step={type === 'number' ? 'any' : undefined}
         aria-required={required} value={form[field] ?? ''} onChange={(event) => change(field, event.target.value)} />{error(field)}
@@ -241,7 +242,7 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
 
   return <AdminLayout title={id ? 'Ndrysho biznesin' : 'Shto biznes'} current="businesses" navigate={leave} onLogout={onLogout}
     confirmLogout={() => confirmLogoutAction(dirty, (question) => window.confirm(question))}>
-    <Link href="/admin/businesses" navigate={leave} className="mt-5 inline-block text-sm font-semibold underline">← Kthehu te lista</Link>
+    <Link href="/admin/businesses" navigate={leave} className="inline-flex min-h-11 items-center text-sm font-semibold underline">← Kthehu te lista</Link>
     {loadError && <div role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">{loadError} <button type="button" className="underline" onClick={() => setRetry((value) => value + 1)}>Provo përsëri</button></div>}
     {!loaded && !loadError && <p role="status" className="mt-6">Duke ngarkuar formularin…</p>}
     {loaded && lookups && <>
@@ -251,19 +252,20 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">{Object.entries(errors).map(([key, messages]) => {
           const field = fieldForError(key, hours)
           return <li key={key}><button type="button" className="text-left underline" onClick={() => goTo(field)}>
-            {labels[field] || (field.startsWith('hours-') ? `${days[Number(field.split('-')[1])]} — orari` : field.replaceAll('-', ' '))}: {messages[0]}
+            {labels[field] || (field.startsWith('hours-') ? `${days[Number(field.split('-')[1])]} — orari` : field.startsWith('social_links-') ? socialLabel(field.slice('social_links-'.length)) : field.replaceAll('-', ' '))}: {messages[0]}
           </button></li>
         })}</ul>
       </div>}
       {savedId && !id && <Link href={`/admin/businesses/${savedId}`} navigate={leave} className="mt-3 inline-block underline">Hap biznesin e ruajtur</Link>}
       <form onSubmit={save} noValidate className="mt-5 space-y-4 pb-20">
         {form.status === 'draft' && <fieldset className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-          <legend className="px-1 text-sm font-semibold text-forest">Synimi i ruajtjes</legend>
+          <legend className="px-1 text-sm font-semibold text-forest">Statusi pas ruajtjes</legend>
           <div className="flex flex-wrap gap-5 text-sm">
             <label className="flex min-h-11 items-center gap-2"><input type="radio" name="save-intent" checked={intent === 'draft'} onChange={() => setIntent('draft')} />{savedId ? 'Ruaj ndryshimet' : 'Ruaj si draft'}</label>
             <label className="flex min-h-11 items-center gap-2"><input type="radio" name="save-intent" checked={intent === 'publish'} onChange={() => setIntent('publish')} />Publiko biznesin</label>
-          </div><p className="text-xs text-muted">Drafti kërkon vetëm emrin. Publikimi kërkon edhe përshkrimin, kategorinë, vendbanimin, telefonin, adresën dhe vendndodhjen e konfirmuar.</p>
+          </div><p className="text-xs text-muted">Për draft mjafton emri. Publikimi kërkon edhe përshkrimin, kategorinë, vendbanimin, telefonin, adresën dhe vendndodhjen e konfirmuar.</p>
         </fieldset>}
+        {form.is_demo && <p className="rounded-2xl border border-line bg-mist px-4 py-3 text-sm">Profil demo: telefoni, adresa dhe pini nuk kërkohen.</p>}
         {section('basic', <div className="grid gap-4 sm:grid-cols-2">
           {input('name', 'Emri i biznesit')}{select('category_id', 'Kategoria', lookups.categories)}
           {select('settlement_id', 'Vendbanimi', lookups.settlements)}{input('phone', 'Telefoni', 'tel', true)}
@@ -271,6 +273,10 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
           <label className="sm:col-span-2 text-sm font-semibold">Përshkrimi {publishing ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">(për publikim)</span>}
             <textarea {...props('description')} aria-required={publishing} className={`${props('description').className} min-h-28`} value={form.description || ''} onChange={(event) => change('description', event.target.value)} />{error('description')}
           </label>
+          <div className="sm:col-span-2">
+            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input id="business-is_featured" type="checkbox" checked={!!form.is_featured} aria-describedby="is-featured-help" onChange={(event) => change('is_featured', event.target.checked)} />I veçuar</label>
+            <p id="is-featured-help" className="text-xs text-muted">Shfaqet në ballinë (deri në 6 biznese). Nëse janë më pak, ballina plotësohet me bizneset më të reja të publikuara.</p>{error('is_featured')}
+          </div>
         </div>)}
         {section('location', <>
           <BusinessLocationPicker latitude={form.latitude} longitude={form.longitude} onChange={(latitude, longitude) => {
@@ -313,7 +319,7 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
             <label className="sm:col-span-2 text-sm font-semibold">Përshkrimi alternativ {file ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">(kur ngarkohet imazh)</span>}<input {...props('alt_text')} aria-required={!!file} value={imageAlt} onChange={(event) => { setImageAlt(event.target.value); setDirty(true) }} />{error('alt_text')}</label>
             {input('website', 'Website', 'url')}{input('email', 'Emaili', 'email')}</div>
           <button type="button" className="mt-4 min-h-11 font-semibold text-forest underline" aria-expanded={social} aria-controls="social-links" onClick={() => setSocial(!social)}>Rrjetet sociale (opsionale) {social ? '−' : '+'}</button>
-          {social && <div id="social-links" className="mt-3 grid gap-4 sm:grid-cols-2">{Object.keys(empty.social_links).map((network) => <label key={network} className="text-sm font-semibold">{network}<input {...props(`social_links-${network}`, `social_links.${network}`)} type="url" value={form.social_links[network] || ''} onChange={(event) => change('social_links', { ...form.social_links, [network]: event.target.value })} />{error(`social_links.${network}`, `social_links-${network}`)}</label>)}</div>}
+          {social && <div id="social-links" className="mt-3 grid gap-4 sm:grid-cols-2">{Object.keys(empty.social_links).map((network) => <label key={network} className="text-sm font-semibold">{socialLabel(network)}<input {...props(`social_links-${network}`, `social_links.${network}`)} type="url" value={form.social_links[network] || ''} onChange={(event) => change('social_links', { ...form.social_links, [network]: event.target.value })} />{error(`social_links.${network}`, `social_links-${network}`)}</label>)}</div>}
         </>)}
         <div className="sticky bottom-0 z-20 -mx-2 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white/95 p-3 shadow-lg backdrop-blur sm:mx-0"><button type="submit" disabled={saving} className="button-primary">{saving ? 'Duke ruajtur…' : form.status === 'draft' && intent === 'publish' ? 'Publiko biznesin' : savedId ? 'Ruaj ndryshimet' : 'Ruaj si draft'}</button><Link href="/admin/businesses" navigate={leave} className="button-secondary">Anulo</Link>{savedId && form.status !== 'archived' && <button type="button" disabled={saving} onClick={archive} className="button-secondary">Arkivo</button>}{saving && <span role="status" className="text-sm">Duke ruajtur biznesin…</span>}</div>
       </form>

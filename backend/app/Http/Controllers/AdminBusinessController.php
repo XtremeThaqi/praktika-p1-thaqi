@@ -57,7 +57,7 @@ class AdminBusinessController extends Controller
             $base = Str::slug($business->name) ?: 'biznes';
             $slug = $base;
             $number = 2;
-            while (Business::where('slug', $slug)->exists()) {
+            while (! Business::slugIsFree($slug)) {
                 $slug = $base.'-'.$number++;
             }
             $business->slug = $slug;
@@ -100,7 +100,7 @@ class AdminBusinessController extends Controller
     public function publish(Business $business): JsonResponse
     {
         if ($business->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Vetëm një biznes në përgatitje mund të publikohet.']);
+            throw ValidationException::withMessages(['status' => 'Vetëm një biznes në draft mund të publikohet.']);
         }
         $this->checkPublication($business->toArray(), 'published');
         $business->update(['status' => 'published']);
@@ -179,6 +179,7 @@ class AdminBusinessController extends Controller
             'longitude' => ['sometimes', 'nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'location_verified' => ['sometimes', 'boolean'],
             'is_demo' => ['sometimes', 'boolean'],
+            'is_featured' => ['sometimes', 'boolean'],
             'status' => [$updating ? 'prohibited' : 'sometimes', Rule::in(['draft', 'published'])],
             'services' => ['sometimes', 'array'],
             'services.*' => ['integer', 'distinct', 'exists:services,id'],
@@ -201,18 +202,22 @@ class AdminBusinessController extends Controller
         if ($status !== 'published') {
             return;
         }
+        // Demo profiles carry no invented contact data: phone, address and pin are optional for
+        // them (still checked when given, and the pin only as a pair). Every other rule applies.
+        $demo = ! empty($data['is_demo']);
         $validator = Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'settlement_id' => ['required', 'integer', 'exists:settlements,id'],
-            'address' => ['required', 'string'],
-            'phone' => ['required', 'string', 'regex:/^[+0-9() .\/-]{6,40}$/'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'address' => [$demo ? 'nullable' : 'required', 'string'],
+            'phone' => [$demo ? 'nullable' : 'required', 'string', 'regex:/^[+0-9() .\/-]{6,40}$/'],
+            'latitude' => [$demo ? 'required_with:longitude' : 'required', 'nullable', 'numeric', 'between:-90,90'],
+            'longitude' => [$demo ? 'required_with:latitude' : 'required', 'nullable', 'numeric', 'between:-180,180'],
         ], [
             'required' => ':attribute kërkohet për publikim.',
             'phone.regex' => 'Shkruani një numër telefoni të vlefshëm.',
+            'required_with' => ':attribute kërkohet bashkë me :values.',
         ], [
             'name' => 'Emri', 'description' => 'Përshkrimi', 'category_id' => 'Kategoria',
             'settlement_id' => 'Vendbanimi', 'address' => 'Adresa', 'phone' => 'Telefoni',

@@ -5,7 +5,7 @@ import Link from '../components/Link'
 import Icon from '../components/Icon'
 import BusinessCard from '../components/BusinessCard'
 import Advertisement from '../components/Advertisement'
-export default function HomePage({ navigate, onOpen }) {
+export default function HomePage({ navigate }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -14,13 +14,13 @@ export default function HomePage({ navigate, onOpen }) {
     setError('')
     Promise.all([
       getJson('/api/categories', controller.signal),
-      getJson('/api/businesses', controller.signal),
+      getJson('/api/featured-businesses', controller.signal),
     ])
       .then(([categories, businesses]) => {
         if (!controller.signal.aborted)
           setData({
             categories: categories.data,
-            businesses: businesses.data.slice(0, 6),
+            businesses: businesses.data,
           })
       })
       .catch((error) => {
@@ -54,7 +54,7 @@ export default function HomePage({ navigate, onOpen }) {
           </div>
         </div>
         <div
-          className="relative min-w-0 rounded-[1.75rem] border border-forest/10 bg-[#e7ecdf] px-6 pt-7 pb-6 sm:px-9 sm:pt-9"
+          className="relative min-w-0 rounded-[1.75rem] border border-forest/10 bg-sage px-6 pt-7 pb-6 sm:px-9 sm:pt-9"
           aria-label="Ilustrim i dyqaneve lokale"
           role="img"
         >
@@ -155,7 +155,7 @@ export default function HomePage({ navigate, onOpen }) {
                   key={category.id}
                   href={`/bizneset?category=${encodeURIComponent(category.slug)}`}
                   navigate={navigate}
-                  className="group flex min-h-24 min-w-0 items-center gap-4 rounded-xl border border-line bg-white p-5 transition-[border-color,background-color,transform] hover:border-forest/50 hover:bg-[#eef2e9] focus-visible:border-forest"
+                  className="group flex min-h-24 min-w-0 items-center gap-4 rounded-xl border border-line bg-white p-5 transition-[border-color,background-color,transform] hover:border-forest/50 hover:bg-mist focus-visible:border-forest"
                 >
                   <span className="shrink-0 font-display text-2xl text-muted/70">
                     {String(index + 1).padStart(2, '0')}
@@ -173,9 +173,6 @@ export default function HomePage({ navigate, onOpen }) {
           <div>
             <p className="eyebrow">Nga katalogu</p>
             <h2 className="section-title mt-3">Njih bizneset e zonës</h2>
-            <p className="mt-3 text-muted">
-              Një përzgjedhje nga bizneset e publikuara në katalog.
-            </p>
           </div>
           <Link
             href="/bizneset"
@@ -195,21 +192,26 @@ export default function HomePage({ navigate, onOpen }) {
                 key={item}
                 className="overflow-hidden rounded-2xl border border-line bg-white"
               >
-                <div className="aspect-[16/10] bg-[#e7ecdf]" />
+                <div className="aspect-[16/10] bg-sage" />
                 <div className="space-y-3 p-5">
-                  <div className="h-3 w-20 rounded bg-[#e7ecdf]" />
-                  <div className="h-6 w-3/4 rounded bg-[#e7ecdf]" />
-                  <div className="h-4 w-1/2 rounded bg-[#e7ecdf]" />
+                  <div className="h-3 w-20 rounded bg-sage" />
+                  <div className="h-6 w-3/4 rounded bg-sage" />
+                  <div className="h-4 w-1/2 rounded bg-sage" />
                 </div>
               </div>
             ))}
           </div>
         )}
         {error && !data && (
-          <p className="mt-8 rounded-2xl border border-line bg-white p-7 text-muted">
-            Bizneset e përzgjedhura nuk u ngarkuan. Provo përsëri te seksioni i
-            kategorive.
-          </p>
+          <div role="alert" className="mt-8 rounded-2xl border border-line bg-white p-7">
+            <p className="text-muted">Bizneset nuk u ngarkuan.</p>
+            <button
+              className="button-secondary mt-4"
+              onClick={() => setAttempt(attempt + 1)}
+            >
+              Provo përsëri
+            </button>
+          </div>
         )}
         {data && data.businesses.length > 0 && (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -217,7 +219,7 @@ export default function HomePage({ navigate, onOpen }) {
               <BusinessCard
                 key={business.id}
                 business={business}
-                onOpen={onOpen}
+                navigate={navigate}
               />
             ))}
           </div>
@@ -229,7 +231,7 @@ export default function HomePage({ navigate, onOpen }) {
         )}
       </section>
       <div className="container pb-12 sm:pb-16">
-        <Advertisement placement="home_banner" onOpen={onOpen} />
+        <Advertisement placement="home_banner" navigate={navigate} />
       </div>
     </>
   )

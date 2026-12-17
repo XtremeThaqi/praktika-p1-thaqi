@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import SiteLayout from './components/SiteLayout'
 import Link from './components/Link'
 import ContactPage from './pages/ContactPage'
 import DirectoryPage from './pages/DirectoryPage'
 import BusinessPage from './pages/BusinessPage'
 import HomePage from './pages/HomePage'
-import AdminArea from './pages/AdminArea'
+import { describePage } from './lib/meta'
+
+// The admin panel (and its map picker) loads only when someone opens /admin.
+const AdminArea = lazy(() => import('./pages/AdminArea'))
 function currentLocation() {
   return {
     pathname: window.location.pathname,
@@ -14,8 +17,6 @@ function currentLocation() {
 }
 export default function App() {
   const [location, setLocation] = useState(currentLocation)
-  const openBusiness = (slug) =>
-    navigate(`/bizneset/${encodeURIComponent(slug)}`)
   useEffect(() => {
     const titles = {
       '/': 'Ballina',
@@ -32,6 +33,7 @@ export default function App() {
       '/admin/advertisements/new': 'Shto reklamë',
     }
     document.title = `${titles[location.pathname] || (location.pathname.startsWith('/admin/businesses/') ? 'Ndrysho biznesin' : location.pathname.startsWith('/admin/advertisements/') ? 'Ndrysho reklamën' : location.pathname.startsWith('/bizneset/') ? 'Profili i biznesit' : 'Faqja nuk u gjet')} · Bizneset e Lipjanit`
+    describePage(location.pathname)
     document.getElementById('main')?.focus({
       preventScroll: true,
     })
@@ -58,18 +60,18 @@ export default function App() {
     /^\/admin\/businesses\/\d+$/.test(location.pathname) ||
     /^\/admin\/advertisements\/\d+$/.test(location.pathname)
   ) {
-    return <AdminArea pathname={location.pathname} search={location.search} navigate={navigate} />
+    return (
+      <Suspense fallback={<p role="status" className="container py-10">Duke ngarkuar panelin…</p>}>
+        <AdminArea pathname={location.pathname} search={location.search} navigate={navigate} />
+      </Suspense>
+    )
   }
   let page
   if (location.pathname === '/') {
-    page = <HomePage navigate={navigate} onOpen={openBusiness} />
+    page = <HomePage navigate={navigate} />
   } else if (location.pathname === '/bizneset') {
     page = (
-      <DirectoryPage
-        onOpen={openBusiness}
-        search={location.search}
-        navigate={navigate}
-      />
+      <DirectoryPage search={location.search} navigate={navigate} />
     )
   } else if (/^\/bizneset\/[^/]+$/.test(location.pathname)) {
     page = (
@@ -83,7 +85,7 @@ export default function App() {
     page = <ContactPage navigate={navigate} />
   } else {
     page = (
-      <section className="container py-20">
+      <section className="container py-10 sm:py-14">
         <p className="eyebrow">404</p>
         <h1 className="page-title mt-4">Faqja nuk u gjet.</h1>
         <Link href="/" navigate={navigate} className="button-primary mt-8">

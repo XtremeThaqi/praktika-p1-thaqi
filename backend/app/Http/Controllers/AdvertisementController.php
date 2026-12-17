@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Advertisement;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdvertisementController extends Controller
@@ -19,7 +20,7 @@ class AdvertisementController extends Controller
 
         foreach ($placements as $placement) {
             $advertisement = Advertisement::active()->where('placement', $placement)
-                ->with('business:id,name,slug,is_demo')
+                ->with(['business:id,name,slug,is_demo,description,category_id', 'business.category:id,name'])
                 ->orderByDesc('priority')->orderBy('created_at')->orderBy('id')->first();
 
             if ($advertisement) {
@@ -30,7 +31,13 @@ class AdvertisementController extends Controller
                     'destination' => $advertisement->destination ?: '/bizneset/'.$advertisement->business->slug,
                     'placement' => $advertisement->placement,
                     'expires_at' => $advertisement->ends_at->toIso8601String(),
-                    'business' => $advertisement->business->only(['id', 'name', 'slug', 'is_demo']),
+                    'business' => [
+                        ...$advertisement->business->only(['id', 'name', 'slug', 'is_demo']),
+                        // For the home banner's text column (the card clamps it to two lines).
+                        'category' => $advertisement->business->category?->name,
+                        'summary' => $advertisement->business->description
+                            ? Str::limit($advertisement->business->description, 160) : null,
+                    ],
                 ];
             }
         }

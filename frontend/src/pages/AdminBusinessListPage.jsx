@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import Link from '../components/Link'
 import { adminRequest } from '../lib/admin'
 import AdminLayout from './AdminLayout'
+import { countLabel } from '../lib/format'
 
 const statusLabels = {
-  draft: 'Në përgatitje',
+  draft: 'Draft',
   published: 'I publikuar',
   archived: 'I arkivuar',
 }
@@ -68,11 +69,9 @@ export default function AdminBusinessListPage({ search, navigate, onLogout, onSe
   }
 
   return (
-    <AdminLayout title="Menaxhimi i bizneseve" current="businesses" navigate={navigate} onLogout={onLogout}>
-      <div className="mt-3 flex items-center justify-start">
-        <Link href="/admin/businesses/new" navigate={navigate} className="button-primary">Shto biznes</Link>
-      </div>
-      <form className="mt-8 grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-[minmax(0,1fr)_180px_auto]"
+    <AdminLayout title="Bizneset" current="businesses" navigate={navigate} onLogout={onLogout}
+      action={<Link href="/admin/businesses/new" navigate={navigate} className="button-primary">Shto biznes</Link>}>
+      <form className="grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-[minmax(0,1fr)_180px_auto]"
         onSubmit={(event) => { event.preventDefault(); changeFilters(query, status) }}>
         <label className="text-sm font-semibold">Kërko sipas emrit
           <input className="field mt-2" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -90,33 +89,33 @@ export default function AdminBusinessListPage({ search, navigate, onLogout, onSe
       </div>}
       {!result && !error && <p role="status" className="mt-6">Duke ngarkuar bizneset…</p>}
       {result && <>
-        <p className="mt-6 text-sm text-muted">{result.total} biznese gjithsej</p>
+        <p className="mt-6 text-sm text-muted">{countLabel(result.total, 'biznes', 'biznese')} gjithsej</p>
         {result.data.length === 0 ? <p className="mt-5 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë biznes.</p> :
           <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-[#eef2e9] text-forest"><tr>
+              <thead className="bg-mist text-forest"><tr>
                 <th className="p-4">Biznesi</th><th className="p-4">Kategoria</th>
                 <th className="p-4">Vendbanimi</th><th className="p-4">Statusi</th><th className="p-4">Veprimet</th>
               </tr></thead>
               <tbody>{result.data.map((business) => <tr key={business.id} className="border-t border-line">
-                <th scope="row" className="p-4 font-semibold">{business.name}{business.is_demo && <span className="block text-xs font-normal text-muted">Demo</span>}</th>
+                <th scope="row" className="p-4 font-semibold">{business.name}{(business.is_demo || business.is_featured) && <span className="block text-xs font-normal text-muted">{[business.is_featured && 'I veçuar', business.is_demo && 'Demo'].filter(Boolean).join(' · ')}</span>}</th>
                 <td className="p-4">{business.category?.name || '—'}</td>
                 <td className="p-4">{business.settlement?.name || '—'}</td>
                 <td className="p-4"><span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${badgeStyles[business.status]}`}>{statusLabels[business.status]}</span></td>
-                <td className="p-4"><div className="flex flex-wrap gap-3">
-                  <Link href={`/admin/businesses/${business.id}`} navigate={navigate} className="font-semibold underline">Shiko / ndrysho</Link>
-                  {business.status === 'published' && <Link href={`/bizneset/${business.slug}`} navigate={navigate} className="underline">Profili publik</Link>}
-                  {business.status === 'draft' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'publish')} className="font-semibold text-forest underline">Publiko</button>}
-                  {business.status !== 'archived' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'archive')} className="font-semibold text-red-900 underline">Arkivo</button>}
+                <td className="px-4 py-1.5"><div className="flex flex-wrap gap-x-4">
+                  <Link href={`/admin/businesses/${business.id}`} navigate={navigate} className="inline-flex min-h-11 items-center font-semibold underline">Shiko / ndrysho</Link>
+                  {business.status === 'published' && <Link href={`/bizneset/${business.slug}`} navigate={navigate} className="inline-flex min-h-11 items-center underline">Profili publik</Link>}
+                  {business.status === 'draft' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'publish')} className="inline-flex min-h-11 items-center font-semibold text-forest underline">Publiko</button>}
+                  {business.status !== 'archived' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'archive')} className="inline-flex min-h-11 items-center font-semibold text-red-900 underline">Arkivo</button>}
                 </div></td>
               </tr>)}</tbody>
             </table>
           </div>}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        {result.last_page > 1 && <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <button type="button" className="button-secondary" disabled={page <= 1} onClick={() => changeFilters(q, status, page - 1)}>Faqja e mëparshme</button>
           <span className="text-sm">Faqja {result.current_page} nga {result.last_page}</span>
           <button type="button" className="button-secondary" disabled={page >= result.last_page} onClick={() => changeFilters(q, status, page + 1)}>Faqja tjetër</button>
-        </div>
+        </div>}
       </>}
     </AdminLayout>
   )

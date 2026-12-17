@@ -38,7 +38,7 @@ class AdminAuthController extends Controller
         $request->session()->regenerateToken();
         Auth::guard('sanctum')->forgetUser();
 
-        return response()->json(['message' => 'Dola nga paneli.'])
+        return response()->json(['message' => 'Dolët nga paneli.'])
             ->header('Cache-Control', 'no-store');
     }
 }
