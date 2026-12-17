@@ -12,7 +12,27 @@ Profilet demonstruese shënohen “Demo” në katalog dhe publikohen pa telefon
 
 ## Pamje e faqes
 
-![Ballina publike e Bizneseve të Lipjanit](docs/presentation-screenshots/after-home-1440.webp)
+Pamjet publike janë nga faqja live, ndërsa pamjet e administrimit nga një kopje lokale e të dhënave (17 dhjetor 2026, 1440 px).
+
+### Ballina
+
+![Ballina publike e Bizneseve të Lipjanit](docs/presentation-screenshots/home-1440.webp)
+
+### Katalogu i bizneseve
+
+![Katalogu me filtrat, kartat e bizneseve dhe reklamën anësore](docs/presentation-screenshots/directory-1440.webp)
+
+### Profili i një biznesi real
+
+![Profili i biznesit Neptun Lipjan me kontaktin, orarin dhe vendndodhjen në hartë](docs/presentation-screenshots/profile-1440.webp)
+
+### Paneli administrues: përmbledhja
+
+![Përmbledhja e panelit administrues me numrin e bizneseve dhe reklamave](docs/presentation-screenshots/admin-dashboard-1440.webp)
+
+### Paneli administrues: bizneset
+
+![Lista e bizneseve në panelin administrues me statusin dhe veprimet](docs/presentation-screenshots/admin-businesses-1440.webp)
 
 ## Teknologjitë
 
