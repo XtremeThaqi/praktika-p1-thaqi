@@ -49,7 +49,7 @@ class AdminAdvertisementTest extends TestCase
         $this->seed();
         $this->admin();
         Storage::fake('public');
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
         $photo = $business->images()->where('kind', 'gallery')->firstOrFail();
 
         $response = $this->postJson('/api/admin/advertisements', $this->fields($business, [
@@ -74,8 +74,8 @@ class AdminAdvertisementTest extends TestCase
         $this->seed();
         $this->admin();
         Storage::fake('public');
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
-        $other = Business::where('slug', 'demo-biznes-03')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
+        $other = Business::where('slug', 'punetoria-rrota')->firstOrFail();
         $otherPhoto = $other->images()->firstOrFail();
 
         $this->postJson('/api/admin/advertisements', $this->fields($business, [
@@ -83,7 +83,7 @@ class AdminAdvertisementTest extends TestCase
         ]))->assertUnprocessable()->assertJsonValidationErrors('business_image_id');
         $this->postJson('/api/admin/advertisements', $this->fields($business))
             ->assertUnprocessable()->assertJsonValidationErrors('image');
-        $withoutPhoto = Business::where('slug', 'demo-biznes-30')->firstOrFail();
+        $withoutPhoto = Business::where('slug', 'kendi-i-kujdesit')->firstOrFail();
         $this->assertSame(0, $withoutPhoto->images()->count());
         $this->postJson('/api/admin/advertisements', $this->fields($withoutPhoto))
             ->assertUnprocessable()->assertJsonValidationErrors('image');
@@ -98,7 +98,7 @@ class AdminAdvertisementTest extends TestCase
         $this->seed();
         $this->admin();
         Storage::fake('public');
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
         $source = 'businesses/'.$business->id.'/gallery.jpg';
         Storage::disk('public')->put($source, file_get_contents(public_path('demo/photos/02.jpg')));
         $photo = $business->images()->create([
@@ -120,8 +120,8 @@ class AdminAdvertisementTest extends TestCase
         $this->seed();
         $this->admin();
         Storage::fake('public');
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
-        $other = Business::where('slug', 'demo-biznes-03')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
+        $other = Business::where('slug', 'punetoria-rrota')->firstOrFail();
         $created = $this->post('/api/admin/advertisements', $this->fields($business) + ['image' => $this->image()],
             ['Accept' => 'application/json'])->assertCreated();
         $ad = Advertisement::findOrFail($created->json('data.id'));
@@ -160,8 +160,8 @@ class AdminAdvertisementTest extends TestCase
         $this->seed();
         $this->admin();
         Storage::fake('public');
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
-        $other = Business::where('slug', 'demo-biznes-03')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
+        $other = Business::where('slug', 'punetoria-rrota')->firstOrFail();
         $photo = $other->images()->where('kind', 'gallery')->firstOrFail();
         $created = $this->post('/api/admin/advertisements', $this->fields($business) + ['image' => $this->image()],
             ['Accept' => 'application/json'])->assertCreated();
@@ -186,7 +186,7 @@ class AdminAdvertisementTest extends TestCase
         $this->seed();
         $this->admin();
         Storage::fake('public');
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
         $this->getJson('/api/admin/advertisements?q=Shporta&placement=home_banner&status=active_now')
             ->assertOk()->assertJsonPath('total', 1)->assertJsonPath('data.0.business.id', $business->id);
 
@@ -221,7 +221,7 @@ class AdminAdvertisementTest extends TestCase
         $this->seed();
         $this->admin();
         Storage::fake('public');
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
         $count = Advertisement::count();
         $this->post('/api/admin/advertisements', $this->fields($business) + ['image' => UploadedFile::fake()->create('bad.php', 1, 'text/plain')],
             ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('image');
@@ -272,22 +272,22 @@ class AdminAdvertisementTest extends TestCase
         $this->seed();
         $this->admin();
         Storage::fake('public');
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
         $beforeTotal = $this->getJson('/api/businesses')->json('meta.total');
         $ad = $this->post('/api/admin/advertisements', $this->fields($business, [
             'starts_at_local' => '2026-10-27T13:01', 'ends_at_local' => '2026-10-27T13:02',
         ]) + ['image' => $this->image()], ['Accept' => 'application/json'])->assertCreated();
         $id = $ad->json('data.id');
-        $this->getJson('/api/advertisements?placement=home_banner')->assertJsonPath('data.0.business.slug', 'demo-biznes-02');
-        $this->getJson('/api/admin/advertisements?status=scheduled')->assertJsonPath('total', 2);
+        $this->getJson('/api/advertisements?placement=home_banner')->assertJsonPath('data.0.business.slug', 'shporta-e-lagjes');
+        $this->getJson('/api/admin/advertisements?status=scheduled')->assertJsonPath('total', 3);
         $this->travelTo(CarbonImmutable::parse('2026-10-27T12:01:00Z'));
         $this->getJson('/api/advertisements?placement=home_banner')->assertJsonPath('data.0.id', $id);
         $this->travelTo(CarbonImmutable::parse('2026-10-27T12:01:59Z'));
         $this->getJson('/api/advertisements?placement=home_banner')->assertJsonPath('data.0.id', $id);
         $this->travelTo(CarbonImmutable::parse('2026-10-27T12:02:00Z'));
         $this->getJson('/api/advertisements?placement=home_banner')->assertJsonMissing(['id' => $id]);
-        $this->getJson('/api/advertisements?placement=home_banner')->assertJsonPath('data.0.business.slug', 'demo-biznes-02');
-        $this->getJson('/api/admin/advertisements?status=expired')->assertJsonPath('total', 2);
+        $this->getJson('/api/advertisements?placement=home_banner')->assertJsonPath('data.0.business.slug', 'shporta-e-lagjes');
+        $this->getJson('/api/admin/advertisements?status=expired')->assertJsonPath('total', 3);
         $this->getJson('/api/admin/dashboard')->assertJsonPath('data.active_advertisements', 3);
         $this->getJson('/api/businesses')->assertJsonPath('meta.total', $beforeTotal);
         $this->getJson('/api/businesses?category=gastronomi')->assertJsonPath('meta.total', 5);
@@ -358,7 +358,7 @@ class AdminAdvertisementTest extends TestCase
             $this->post('/api/admin/advertisements', $this->fields($business) + ['image' => $upload], ['Accept' => 'application/json'])
                 ->assertUnprocessable()->assertJsonValidationErrors('image');
         }
-        $this->assertSame(6, Advertisement::count());
+        $this->assertSame(8, Advertisement::count());
     }
 
     public function test_valid_image_content_with_a_different_allowed_extension_is_rejected(): void
@@ -374,6 +374,6 @@ class AdminAdvertisementTest extends TestCase
                 'image' => UploadedFile::fake()->createWithContent($name, $png),
             ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('image');
         }
-        $this->assertSame(6, Advertisement::count());
+        $this->assertSame(8, Advertisement::count());
     }
 }

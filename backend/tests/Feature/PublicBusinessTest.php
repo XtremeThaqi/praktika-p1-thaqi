@@ -29,7 +29,7 @@ class PublicBusinessTest extends TestCase
     public function test_profile_returns_public_relationships_and_full_description(): void
     {
         $this->seed();
-        $business = Business::where('slug', 'demo-biznes-02')->firstOrFail();
+        $business = Business::where('slug', 'shporta-e-lagjes')->firstOrFail();
         $description = str_repeat('Përshkrim i plotë. ', 40);
         $business->update(['description' => $description]);
         $response = $this->getJson('/api/businesses/'.$business->slug)->assertOk()
@@ -60,7 +60,7 @@ class PublicBusinessTest extends TestCase
     public function test_missing_draft_and_archived_profiles_return_the_same_safe_404(): void
     {
         $this->seed();
-        foreach (['missing', 'demo-biznes-27', 'demo-biznes-29'] as $slug) {
+        foreach (['missing', 'filxhani', 'pike-servisi'] as $slug) {
             $this->get('/api/businesses/'.$slug)->assertNotFound()
                 ->assertExactJson(['message' => 'Burimi nuk u gjet.']);
         }
