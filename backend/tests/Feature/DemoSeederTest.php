@@ -161,7 +161,7 @@ class DemoSeederTest extends TestCase
         // Planned and expired examples: #4 and #7 start later, #5 and #8 have ended.
         $this->assertSame(2, Advertisement::where('starts_at', '>', now())->count());
         $this->assertSame(2, Advertisement::where('ends_at', '<=', now())->count());
-        $this->assertSame(1, Advertisement::where('starts_at', '>=', now()->addDays(30))->count());
+        $this->assertSame(1, Advertisement::where('starts_at', '>=', now()->addDays(180))->count());
         $this->assertSame(1, Advertisement::where('ends_at', '<=', now()->subDays(30))->count());
         $this->assertSame(1, Advertisement::where('is_active', false)->count());
         $this->assertSame(20, Advertisement::active()->orderByDesc('priority')->first()->priority);

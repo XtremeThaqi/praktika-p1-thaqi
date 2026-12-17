@@ -54,7 +54,8 @@ class FixDemoCatalogueTest extends TestCase
 
         // One planned and one expired example ad, dated from the run.
         $planned = Advertisement::where('business_id', Business::where('slug', 'furra-pranvera')->value('id'))->firstOrFail();
-        $this->assertTrue($planned->starts_at->greaterThanOrEqualTo(now()->addDays(29)));
+        $this->assertTrue($planned->starts_at->greaterThanOrEqualTo(now()->addDays(179)));
+        $this->assertTrue($planned->ends_at->equalTo($planned->starts_at->copy()->addDays(30)));
         $this->assertTrue($planned->is_active);
         $expired = Advertisement::where('business_id', Business::where('slug', 'veshje-mimoza')->value('id'))->firstOrFail();
         $this->assertTrue($expired->ends_at->lessThanOrEqualTo(now()->subDays(29)));

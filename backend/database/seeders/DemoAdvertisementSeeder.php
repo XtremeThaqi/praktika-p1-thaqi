@@ -18,9 +18,9 @@ class DemoAdvertisementSeeder extends Seeder
         ['business' => 4, 'placement' => 'home_banner', 'start_days' => 3, 'end_days' => 10, 'priority' => 30, 'active' => true],
         ['business' => 5, 'placement' => 'results_sidebar', 'start_days' => -10, 'end_days' => -1, 'priority' => 10, 'active' => true],
         ['business' => 6, 'placement' => 'home_banner', 'start_days' => -2, 'end_days' => 7, 'priority' => 40, 'active' => false],
-        // One planned and one expired example that stay so for 30 days after seeding, even in a
-        // catalogue where administrators have re-dated the ads above.
-        ['business' => 7, 'placement' => 'home_banner', 'start_days' => 30, 'end_days' => 60, 'priority' => 15, 'active' => true],
+        // A planned example that stays planned for 180 days after seeding and an expired one, even
+        // in a catalogue where administrators have re-dated the ads above.
+        ['business' => 7, 'placement' => 'home_banner', 'start_days' => 180, 'end_days' => 210, 'priority' => 15, 'active' => true],
         ['business' => 8, 'placement' => 'results_sidebar', 'start_days' => -60, 'end_days' => -30, 'priority' => 15, 'active' => true],
     ];
 
