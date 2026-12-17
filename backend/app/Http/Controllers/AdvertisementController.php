@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Advertisement;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdvertisementController extends Controller
@@ -36,7 +35,7 @@ class AdvertisementController extends Controller
                         // For the home banner's text column (the card clamps it to two lines).
                         'category' => $advertisement->business->category?->name,
                         'summary' => $advertisement->business->description
-                            ? Str::limit($advertisement->business->description, 160) : null,
+                            ? self::summary($advertisement->business->description) : null,
                     ],
                 ];
             }
@@ -48,5 +47,20 @@ class AdvertisementController extends Controller
         }
 
         return response()->json(['data' => $advertisements])->header('Cache-Control', 'no-store');
+    }
+
+    /** The description up to the last whole word within the limit, then "…". */
+    public static function summary(string $text, int $limit = 160): string
+    {
+        $text = trim(preg_replace('/\s+/u', ' ', $text));
+        if (mb_strlen($text) <= $limit) {
+            return $text;
+        }
+
+        $cut = mb_substr($text, 0, $limit + 1);
+        $space = mb_strrpos($cut, ' ');
+        $cut = $space ? mb_substr($cut, 0, $space) : mb_substr($text, 0, $limit);
+
+        return rtrim($cut, " \t,;:.!?–—-").'…';
     }
 }
