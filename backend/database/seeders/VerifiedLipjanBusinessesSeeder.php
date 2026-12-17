@@ -53,7 +53,7 @@ class VerifiedLipjanBusinessesSeeder extends Seeder
                 'category' => 'teknologji',
                 'settlement' => 'lipjan',
                 'settlement_name' => 'Lipjan',
-                'description' => 'Dega e Neptun në Lipjan: dyqan i pajisjeve elektronike në rrugën Avdi Kelmendi, ngjitur me Interex.',
+                'description' => 'Dega e Neptunit në Lipjan: dyqan i pajisjeve elektronike në rrugën Avdi Kelmendi, ngjitur me Interex.',
                 'address' => 'Rr. Avdi Kelmendi, Lipjan',
                 'phone' => '+383 45 999 520',
                 'email' => null,

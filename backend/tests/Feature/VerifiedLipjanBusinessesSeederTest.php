@@ -42,6 +42,8 @@ class VerifiedLipjanBusinessesSeederTest extends TestCase
             $this->getJson('/api/businesses/'.$slug)->assertOk()
                 ->assertJsonPath('data.id', $business->id);
         }
+        // Albanian genitive: "e Neptunit", not "e Neptun".
+        $this->assertStringStartsWith('Dega e Neptunit në Lipjan:', Business::where('slug', 'neptun-lipjan')->value('description'));
 
         $this->getJson('/api/businesses?has_website=1')->assertOk()
             ->assertJsonPath('meta.total', 3);
