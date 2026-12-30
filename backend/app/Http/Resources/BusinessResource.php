@@ -11,7 +11,6 @@ class BusinessResource extends JsonResource
     public function toArray(Request $request): array
     {
         $profile = $request->routeIs('businesses.show');
-        $image = $this->images->firstWhere('kind', 'logo') ?? $this->images->first();
 
         return [
             'id' => $this->id,
@@ -30,7 +29,7 @@ class BusinessResource extends JsonResource
             'location_verified' => $this->location_verified,
             'is_demo' => $this->is_demo,
             'is_featured' => $this->is_featured,
-            'image' => $image?->only(['id', 'path', 'alt_text', 'kind']),
+            'image' => $this->mainImage()?->only(['id', 'path', 'alt_text', 'kind']),
             'services' => $this->whenLoaded('services', fn () => $this->services->map->only(['id', 'name', 'slug'])),
             'hours' => $this->whenLoaded('hours', fn () => $this->hours->map->only(['day_of_week', 'opens_at', 'closes_at', 'is_closed'])),
             'images' => $this->when($profile, fn () => $this->images->map->only(['id', 'path', 'alt_text', 'kind', 'sort_order'])),

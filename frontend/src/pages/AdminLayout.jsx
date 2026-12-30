@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from '../components/Link'
+import Logo from '../components/Logo'
 
 const sections = [
   ['dashboard', 'Përmbledhje'],
@@ -54,41 +55,42 @@ export default function AdminLayout({ title, current, navigate, onLogout, confir
   return (
     <div className="min-h-screen bg-sky-light">
       <a className="skip-link" href="#main">Kalo te përmbajtja</a>
-      <header className="border-b border-line bg-white">
-        <div className="container flex min-h-20 flex-wrap items-center justify-between gap-3 py-3">
-          <div>
-            <p className="text-xl font-semibold text-navy">Bizneset e Lipjanit</p>
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted">Paneli administrues</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href="/" navigate={navigate} className="button-secondary">Faqja publike</Link>
-            <button type="button" onClick={signOut} disabled={signingOut} className="button-primary">
-              {signingOut ? 'Duke dalë…' : 'Dil nga paneli'}
+      <header className="border-b-8 border-ground bg-sky">
+        <div className="container flex min-h-20 items-center justify-between gap-3 py-3.5">
+          <Logo navigate={navigate} note="Paneli administrues" />
+          <div className="flex shrink-0 items-center gap-2.5">
+            <Link href="/" navigate={navigate} className="button-secondary min-h-11.5 border-transparent text-base max-md:hidden">Faqja publike</Link>
+            <button type="button" onClick={signOut} disabled={signingOut} className="button-secondary min-h-11.5 border-transparent text-base">
+              {signingOut ? 'Duke dalë…' : 'Dil'}
             </button>
           </div>
         </div>
       </header>
-      <div className="container grid gap-6 py-6 md:grid-cols-[210px_minmax(0,1fr)] md:gap-8 md:py-12">
-        <div className="relative h-fit min-w-0">
-          <nav ref={nav} aria-label="Navigimi i administrimit" className="flex gap-1 overflow-x-auto [scrollbar-width:thin] rounded-2xl border border-line bg-white p-1.5 md:block md:p-3">
+      <div className="container grid gap-5 pt-4.5 pb-18 md:grid-cols-[200px_minmax(0,1fr)] md:gap-8 md:pt-10 lg:gap-12">
+        <div className="relative h-fit min-w-0 max-md:-mx-5">
+          <nav ref={nav} aria-label="Navigimi i administrimit" className="flex gap-1 overflow-x-auto p-1.5 [scrollbar-width:none] max-md:px-5 md:flex-col md:p-0">
             {sections.map(([section, label]) => <Link key={section} href={`/admin/${section}`} navigate={navigate}
               aria-current={current === section ? 'page' : undefined}
-              className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${current === section
+              className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[14px] px-4 font-semibold md:min-h-12.5 md:px-4.5 md:text-lg ${current === section
                 ? 'bg-navy text-white'
-                : 'text-navy hover:bg-sky-light'}`}>
+                : 'hover:bg-sky-soft'}`}>
               {label}
             </Link>)}
+            {/* On phones the header has no room for this link. */}
+            <Link href="/" navigate={navigate} className="flex min-h-11 shrink-0 items-center rounded-[14px] px-4 font-semibold whitespace-nowrap underline underline-offset-4 md:hidden">
+              Faqja publike
+            </Link>
           </nav>
-          {more.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-px left-px w-12 rounded-l-2xl bg-linear-to-r from-white to-transparent md:hidden" />}
-          {more.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-px right-px w-12 rounded-r-2xl bg-linear-to-l from-white to-transparent md:hidden" />}
+          {more.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-linear-to-r from-sky-light to-transparent md:hidden" />}
+          {more.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-linear-to-l from-sky-light to-transparent md:hidden" />}
         </div>
         <main id="main" tabIndex="-1" className="min-w-0">
-          {error && <p role="alert" className="mb-5 text-red-900">{error}</p>}
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h1 className="section-title min-w-0">{title}</h1>
+          {error && <p role="alert" className="alert-error mb-5">{error}</p>}
+          <div className="flex min-h-13 flex-wrap items-center justify-between gap-3.5">
+            <h1 className="min-w-0 text-4xl leading-none font-bold tracking-[-0.02em] sm:text-[2.75rem]">{title}</h1>
             {action && <div className="w-full sm:w-auto [&>*]:w-full sm:[&>*]:w-auto">{action}</div>}
           </div>
-          <div className="mt-6">{children}</div>
+          <div className="mt-4.5 md:mt-6.5">{children}</div>
         </main>
       </div>
     </div>

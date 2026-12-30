@@ -1,10 +1,10 @@
 import Icon from './Icon'
 import Link from './Link'
 
-export default function Logo({ navigate, href = '/', note }) {
+export default function Logo({ navigate, note }) {
   return (
     <Link
-      href={href}
+      href="/"
       navigate={navigate}
       className="flex min-h-11 min-w-0 items-center gap-3 rounded-lg text-[1.1875rem] leading-[1.1] font-bold"
     >

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import AdminLayout from './AdminLayout'
+import CategoryDot from '../components/CategoryDot'
+import ListSearch from '../components/ListSearch'
 import { adminRequest } from '../lib/admin'
 import { countLabel } from '../lib/format'
 
@@ -9,18 +11,21 @@ const sections = {
     singular: 'kategori',
     plural: 'kategori',
     definite: 'Kategoria',
+    newName: 'Emri i kategorisë së re',
   },
   settlements: {
     title: 'Vendbanimet',
     singular: 'vendbanim',
     plural: 'vendbanime',
     definite: 'Vendbanimi',
+    newName: 'Emri i vendbanimit të ri',
   },
   services: {
     title: 'Shërbimet',
     singular: 'shërbim',
     plural: 'shërbime',
     definite: 'Shërbimi',
+    newName: 'Emri i shërbimit të ri',
   },
 }
 
@@ -135,70 +140,69 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
 
   return (
     <AdminLayout title={section.title} current={kind} navigate={navigate} onLogout={onLogout}>
-      <form onSubmit={createItem} className="rounded-2xl border border-line bg-white p-5 sm:p-6">
-        <h2 className="text-xl font-semibold text-navy">Shto {section.singular}</h2>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-          <label className="min-w-0 flex-1 text-sm font-semibold">
-            Emri
-            <input className="field mt-2" value={name} onChange={(event) => setName(event.target.value)}
-              aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'create-name-error' : undefined}
+      <form onSubmit={createItem}>
+        <div className="flex gap-3">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">{section.newName}</span>
+            <input className={`field ${errors.name && !editingId ? 'border-danger' : ''}`} placeholder={section.newName} value={name} onChange={(event) => setName(event.target.value)}
+              aria-invalid={Boolean(errors.name && !editingId)} aria-describedby={errors.name && !editingId ? 'create-name-error' : undefined}
               maxLength="120" required />
           </label>
           <button type="submit" className="button-primary" disabled={busy}>Shto</button>
         </div>
-        {errors.name && !editingId && <p id="create-name-error" className="mt-2 text-sm text-red-900">{errors.name[0]}</p>}
+        {errors.name && !editingId && <p id="create-name-error" className="mt-1.5 font-medium text-danger">{errors.name[0]}</p>}
       </form>
 
       <form onSubmit={(event) => { event.preventDefault(); setSearch(searchText.trim()) }}
-        className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-end">
-        <label className="min-w-0 flex-1 text-sm font-semibold">
-          Kërko sipas emrit
-          <input className="field mt-2" value={searchText} onChange={(event) => setSearchText(event.target.value)} />
-        </label>
-        <button type="submit" className="button-secondary">Kërko</button>
+        className="mt-4 flex gap-3">
+        <ListSearch label="Kërko sipas emrit" value={searchText} onChange={setSearchText} />
+        <button type="submit" className="button-secondary min-h-12.5">Kërko</button>
       </form>
 
-      {feedback && <p role="status" className="mt-5 rounded-xl bg-emerald-50 p-4 text-emerald-900">{feedback}</p>}
-      {errors.confirm_name && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
+      {feedback && <p role="status" className="alert-success mt-5">{feedback}</p>}
+      {errors.confirm_name && <p role="alert" className="alert-error mt-5">
         {errors.confirm_name[0]}
       </p>}
-      {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
+      {error && <div role="alert" className="alert-error mt-5">
         <p>{error}</p>
-        {items === null && <button type="button" className="mt-2 underline" onClick={() => setRetry((count) => count + 1)}>Provo përsëri</button>}
+        {items === null && <button type="button" className="mt-2 font-semibold underline" onClick={() => setRetry((count) => count + 1)}>Provo përsëri</button>}
       </div>}
       {items === null && !error && <p role="status" className="mt-6">Duke ngarkuar {section.title.toLowerCase()}…</p>}
       {items && <>
-        <p className="mt-6 text-sm text-muted">{countLabel(items.length, section.singular, section.plural)}{search ? ' të gjetura' : ' gjithsej'}</p>
-        {items.length === 0 && <p className="mt-4 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë {section.singular}.</p>}
-        <ul className="mt-4 space-y-3">
-          {items.map((item) => <li key={item.id} className="rounded-2xl border border-line bg-white p-5">
+        <p className="mt-4 text-sm text-muted">{countLabel(items.length, section.singular, section.plural)}{search ? ' të gjetura' : ' gjithsej'}</p>
+        {items.length === 0 && <p className="panel mt-3 p-6">Nuk u gjet asnjë {section.singular}.</p>}
+        {items.length > 0 && <ul className="panel mt-3 divide-y divide-line px-4.5 py-1 sm:px-6.5">
+          {items.map((item) => <li key={item.id} className="py-2.5">
             {editingId === item.id ? (
-              <form onSubmit={updateItem} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                <label className="min-w-0 flex-1 text-sm font-semibold">Emri
-                  <input className="field mt-2" value={editName} onChange={(event) => setEditName(event.target.value)}
+              <form onSubmit={updateItem} className="flex flex-wrap items-start gap-3 py-1.5">
+                <label className="w-full min-w-0 sm:w-auto sm:flex-1">
+                  <span className="sr-only">Emri</span>
+                  <input autoFocus className={`field ${errors.name ? 'border-danger' : ''}`} value={editName} onChange={(event) => setEditName(event.target.value)}
                     aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'edit-name-error' : undefined}
                     maxLength="120" required />
-                  {errors.name && <span id="edit-name-error" className="mt-2 block text-red-900">{errors.name[0]}</span>}
+                  {errors.name && <span id="edit-name-error" className="mt-1.5 block font-medium text-danger">{errors.name[0]}</span>}
                 </label>
-                <button type="submit" className="button-primary" disabled={busy}>Ruaj</button>
+                <button type="submit" className="button-dark" disabled={busy}>Ruaj</button>
                 <button type="button" className="button-secondary" disabled={busy} onClick={() => { setEditingId(null); setErrors({}); setError('') }}>Anulo</button>
               </form>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <h2 className="break-words text-lg font-semibold text-navy">{item.name}</h2>
-                  <p className="mt-1 text-sm text-muted">{countLabel(item.businesses_count, 'biznes', 'biznese')}</p>
+                  <h2 className="text-[1.1875rem] leading-tight font-semibold wrap-anywhere">
+                    {kind === 'categories' && <CategoryDot category={item} />}{item.name}
+                  </h2>
+                  <p className="text-sm text-muted">{countLabel(item.businesses_count, 'biznes', 'biznese')}</p>
                 </div>
-                <div className="flex flex-wrap gap-x-4">
-                  <button type="button" className="inline-flex min-h-11 items-center font-semibold text-navy underline" disabled={busy}
+                <div className="flex shrink-0 gap-x-5">
+                  <button type="button" className="text-link" disabled={busy} aria-label={`Ndrysho: ${item.name}`}
                     onClick={() => { setEditingId(item.id); setEditName(item.name); setErrors({}); setError(''); setFeedback('') }}>Ndrysho</button>
-                  <button type="button" className="inline-flex min-h-11 items-center font-semibold text-red-900 underline" disabled={busy}
+                  <button type="button" className="row-action" disabled={busy} aria-label={`Fshi: ${item.name}`}
                     onClick={() => deleteItem(item)}>Fshi</button>
                 </div>
               </div>
             )}
           </li>)}
-        </ul>
+        </ul>}
       </>}
     </AdminLayout>
   )

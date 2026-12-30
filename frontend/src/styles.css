@@ -143,6 +143,22 @@
     background-position: right 14px center;
     background-size: 14px;
   }
+  /* White boxes, quiet actions and messages of the admin. */
+  .panel {
+    @apply rounded-[22px] bg-white;
+  }
+  .form-title {
+    @apply text-[1.375rem] leading-tight font-[650] sm:text-[1.625rem];
+  }
+  .row-action {
+    @apply inline-flex min-h-11 items-center rounded font-medium text-muted underline-offset-4 hover:text-navy hover:underline disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .alert-error {
+    @apply rounded-2xl bg-danger-light p-4 text-danger;
+  }
+  .alert-success {
+    @apply rounded-2xl bg-success-light p-4 text-success;
+  }
   .skip-link {
     @apply fixed top-2 left-2 z-50 -translate-y-20 rounded-full bg-navy px-5 py-3 text-white focus:translate-y-0;
   }

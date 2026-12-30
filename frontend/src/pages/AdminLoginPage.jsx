@@ -1,12 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import CategoryStreet from '../components/CategoryStreet'
 import Link from '../components/Link'
+import Logo from '../components/Logo'
 import { loginAdmin } from '../lib/admin'
+import { getJson } from '../lib/api'
 
 export default function AdminLoginPage({ navigate, onLogin }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [categories, setCategories] = useState([])
+
+  // The street is only decoration: without the categories just the road shows.
+  useEffect(() => {
+    const controller = new AbortController()
+    getJson('/api/categories', controller.signal)
+      .then((result) => setCategories(result.data.slice(0, 6)))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
 
   async function submit(event) {
     event.preventDefault()
@@ -27,84 +40,62 @@ export default function AdminLoginPage({ navigate, onLogin }) {
   }
 
   return (
-    <main
-      id="main"
-      tabIndex="-1"
-      className="container min-h-screen py-8 sm:py-14"
-    >
-      <div className="mx-auto max-w-md">
-        <Link
-          href="/"
-          navigate={navigate}
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4"
-        >
-          ← Kthehu te faqja publike
+    <div className="flex min-h-screen flex-col bg-sky">
+      <header className="container flex min-h-20 items-center justify-between gap-3">
+        <Logo navigate={navigate} />
+        <Link href="/" navigate={navigate} className="text-link shrink-0">
+          Faqja publike
         </Link>
-        <div className="mt-10 rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-9">
-          <h1 className="text-4xl leading-tight">
+      </header>
+      <main id="main" tabIndex="-1" className="px-5 pt-3 pb-10 sm:pt-7">
+        <div className="mx-auto max-w-[440px] rounded-[28px] bg-white p-7 sm:px-9.5 sm:py-9">
+          <h1 className="text-[2.125rem] leading-none font-bold tracking-[-0.02em] sm:text-[2.5rem]">
             Hyr në panel
           </h1>
-          <p className="mt-3 text-sm leading-6 text-muted">
-            Përdorni llogarinë e autorizuar për të parë gjendjen e katalogut.
-          </p>
-
-          <form className="mt-8 space-y-5" onSubmit={submit}>
-            <div>
-              <label
-                htmlFor="admin-email"
-                className="mb-2 block text-sm font-semibold"
-              >
-                Emaili
-              </label>
+          <form className="mt-5.5 space-y-4" onSubmit={submit}>
+            <label className="block font-semibold" htmlFor="admin-email">
+              Emaili
               <input
                 id="admin-email"
                 type="email"
                 autoComplete="username"
                 required
-                className="field"
+                className="field mt-1.5"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
               />
-            </div>
-            <div>
-              <label
-                htmlFor="admin-password"
-                className="mb-2 block text-sm font-semibold"
-              >
-                Fjalëkalimi
-              </label>
+            </label>
+            <label className="block font-semibold" htmlFor="admin-password">
+              Fjalëkalimi
               <input
                 id="admin-password"
                 type="password"
                 autoComplete="current-password"
                 required
-                className="field"
+                className="field mt-1.5"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
-            </div>
-            {error && (
-              <p
-                role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
-              >
-                {error}
-              </p>
-            )}
+            </label>
+            {error && <p role="alert" className="alert-error">{error}</p>}
             <button
               type="submit"
               disabled={busy}
-              className="button-primary w-full"
+              className="button-primary mt-1.5 w-full"
             >
               {busy ? 'Duke hyrë…' : 'Hyr në panel'}
             </button>
           </form>
         </div>
-        <p className="mt-6 text-center text-xs leading-5 text-muted">
-          Projekt studentor i praktikës profesionale · Nuk është regjistër
-          zyrtar.
-        </p>
+      </main>
+      <div className="mt-auto">
+        {categories.length > 0 && (
+          <div className="hidden lg:block">
+            <CategoryStreet categories={categories} />
+          </div>
+        )}
+        <div className={`road ${categories.length > 0 ? 'lg:hidden' : ''}`} />
       </div>
-    </main>
+    </div>
   )
 }
