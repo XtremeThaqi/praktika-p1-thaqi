@@ -13,7 +13,7 @@ const cards = [
   },
 ]
 
-export default function AdminDashboardPage({ user, navigate, onLogout, onSessionExpired }) {
+export default function AdminDashboardPage({ navigate, onLogout, onSessionExpired }) {
   const [stats, setStats] = useState(null)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -34,17 +34,14 @@ export default function AdminDashboardPage({ user, navigate, onLogout, onSession
 
   return (
     <AdminLayout title="Përmbledhje" current="dashboard" navigate={navigate} onLogout={onLogout}>
-      <p className="text-sm text-muted">
-        Mirë se erdhët, {user.name}.
-      </p>
-      {error && <div role="alert" className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900">
+      {error && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900">
         <p>{error}</p>
         <button type="button" onClick={() => setRetry((count) => count + 1)} className="button-secondary mt-4">
           Provo përsëri
         </button>
       </div>}
-      {!stats && !error && <p role="status" className="mt-8 text-muted">Duke ngarkuar statistikat…</p>}
-      {stats && <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      {!stats && !error && <p role="status" className="text-muted">Duke ngarkuar statistikat…</p>}
+      {stats && <div className="grid gap-4 sm:grid-cols-2">
         {cards.map((card) => <section key={card.key} className="rounded-2xl border border-line bg-white p-6 shadow-sm">
           <p className="text-sm font-semibold text-muted">{card.label}</p>
           <p className="mt-4 font-display text-5xl text-forest">{stats[card.key]}</p>

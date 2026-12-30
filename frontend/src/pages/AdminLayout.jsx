@@ -85,10 +85,7 @@ export default function AdminLayout({ title, current, navigate, onLogout, confir
         <main id="main" tabIndex="-1" className="min-w-0">
           {error && <p role="alert" className="mb-5 text-red-900">{error}</p>}
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="min-w-0">
-              <p className="eyebrow">Administrimi</p>
-              <h1 className="section-title mt-3">{title}</h1>
-            </div>
+            <h1 className="section-title min-w-0">{title}</h1>
             {action && <div className="w-full sm:w-auto [&>*]:w-full sm:[&>*]:w-auto">{action}</div>}
           </div>
           <div className="mt-6">{children}</div>
