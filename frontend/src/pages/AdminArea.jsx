@@ -103,7 +103,6 @@ export default function AdminArea({ pathname, search, navigate }) {
   }
   return (
     <AdminDashboardPage
-      user={user}
       navigate={navigate}
       onLogout={signOut}
       onSessionExpired={sessionExpired}

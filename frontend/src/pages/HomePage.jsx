@@ -32,11 +32,7 @@ export default function HomePage({ navigate }) {
     <>
       <section className="container grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:py-20">
         <div className="min-w-0">
-          <p className="eyebrow flex items-center gap-2">
-            <span className="size-2 rounded-full bg-forest" />
-            Pranë teje, në Lipjan
-          </p>
-          <h1 className="page-title mt-5 text-[clamp(2.7rem,6vw,4.5rem)]">
+          <h1 className="page-title text-[clamp(2.7rem,6vw,4.5rem)]">
             Gjeje pranë.
             <br />
             <span className="text-forest">Gjeje në Lipjan.</span>
@@ -125,8 +121,7 @@ export default function HomePage({ navigate }) {
       </section>
       <section className="border-y border-line bg-white/65 py-12 sm:py-16">
         <div className="container">
-          <p className="eyebrow">Nis nga ajo që të duhet</p>
-          <h2 className="section-title mt-3">Eksploro sipas kategorisë</h2>
+          <h2 className="section-title">Eksploro sipas kategorisë</h2>
           {!data && !error && (
             <p role="status" className="mt-8">
               Duke ngarkuar katalogun…
@@ -170,10 +165,7 @@ export default function HomePage({ navigate }) {
       </section>
       <section className="container py-12 sm:py-16">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="eyebrow">Nga katalogu</p>
-            <h2 className="section-title mt-3">Njih bizneset e zonës</h2>
-          </div>
+          <h2 className="section-title">Njih bizneset e zonës</h2>
           <Link
             href="/bizneset"
             navigate={navigate}

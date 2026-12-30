@@ -41,8 +41,7 @@ export default function AdminLoginPage({ navigate, onLogin }) {
           ← Kthehu te faqja publike
         </Link>
         <div className="mt-10 rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-9">
-          <p className="eyebrow">Administrimi</p>
-          <h1 className="mt-3 font-display text-4xl leading-tight">
+          <h1 className="font-display text-4xl leading-tight">
             Hyr në panel
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted">

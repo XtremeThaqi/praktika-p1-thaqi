@@ -13,8 +13,7 @@ export default function ContactPage({ navigate }) {
     <section className="container py-10 sm:py-14">
       <div className="grid gap-8 md:grid-cols-2 md:items-start lg:gap-14">
         <div className="min-w-0">
-          <p className="eyebrow">Kontakt</p>
-          <h1 className="page-title mt-4">
+          <h1 className="page-title">
             Një katalog më i dobishëm, së bashku.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-8 text-muted sm:text-lg">

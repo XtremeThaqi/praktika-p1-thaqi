@@ -86,8 +86,7 @@ export default function App() {
   } else {
     page = (
       <section className="container py-10 sm:py-14">
-        <p className="eyebrow">404</p>
-        <h1 className="page-title mt-4">Faqja nuk u gjet.</h1>
+        <h1 className="page-title">Faqja nuk u gjet.</h1>
         <Link href="/" navigate={navigate} className="button-primary mt-8">
           Kthehu në ballinë
         </Link>
