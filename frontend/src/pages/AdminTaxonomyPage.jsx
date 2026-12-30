@@ -136,7 +136,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
   return (
     <AdminLayout title={section.title} current={kind} navigate={navigate} onLogout={onLogout}>
       <form onSubmit={createItem} className="rounded-2xl border border-line bg-white p-5 sm:p-6">
-        <h2 className="font-display text-xl font-semibold text-forest">Shto {section.singular}</h2>
+        <h2 className="text-xl font-semibold text-navy">Shto {section.singular}</h2>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="min-w-0 flex-1 text-sm font-semibold">
             Emri
@@ -186,11 +186,11 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <h2 className="break-words font-display text-lg font-semibold text-forest">{item.name}</h2>
+                  <h2 className="break-words text-lg font-semibold text-navy">{item.name}</h2>
                   <p className="mt-1 text-sm text-muted">{countLabel(item.businesses_count, 'biznes', 'biznese')}</p>
                 </div>
                 <div className="flex flex-wrap gap-x-4">
-                  <button type="button" className="inline-flex min-h-11 items-center font-semibold text-forest underline" disabled={busy}
+                  <button type="button" className="inline-flex min-h-11 items-center font-semibold text-navy underline" disabled={busy}
                     onClick={() => { setEditingId(item.id); setEditName(item.name); setErrors({}); setError(''); setFeedback('') }}>Ndrysho</button>
                   <button type="button" className="inline-flex min-h-11 items-center font-semibold text-red-900 underline" disabled={busy}
                     onClick={() => deleteItem(item)}>Fshi</button>

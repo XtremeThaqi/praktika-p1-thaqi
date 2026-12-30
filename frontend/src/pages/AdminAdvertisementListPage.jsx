@@ -99,7 +99,7 @@ export default function AdminAdvertisementListPage({ search, navigate, onLogout,
       {result.data.length === 0 ? <p className="mt-4 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë reklamë.</p> :
         <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
           <table className="w-full min-w-[950px] text-left text-sm">
-            <thead className="bg-mist text-forest">
+            <thead className="bg-sky-light text-navy">
               <tr>
                 <th className="p-4">Reklama</th><th className="p-4">Pozicioni</th><th className="p-4">Fillimi / Mbarimi</th>
                 <th className="p-4">Prioriteti</th><th className="p-4">Gjendja</th><th className="p-4">Veprimet</th>
@@ -107,7 +107,7 @@ export default function AdminAdvertisementListPage({ search, navigate, onLogout,
             </thead>
             <tbody>{result.data.map((ad) => <tr key={ad.id} className="border-t border-line align-top">
               <th scope="row" className="p-4 font-semibold"><div className="flex items-start gap-3">
-                <img src={ad.image_path} alt="" className="h-12 w-16 rounded bg-paper object-contain" onError={(event) => { event.currentTarget.hidden = true }} />
+                <img src={ad.image_path} alt="" className="h-12 w-16 rounded bg-sky-light object-contain" onError={(event) => { event.currentTarget.hidden = true }} />
                 <span>{ad.business.name}{ad.business.status !== 'published' && <span className="block text-xs font-normal text-red-900">Biznesi nuk është i publikuar</span>}</span>
               </div></th>
               <td className="p-4">{placementLabels[ad.placement]}</td>
@@ -115,8 +115,8 @@ export default function AdminAdvertisementListPage({ search, navigate, onLogout,
               <td className="p-4">{ad.priority}</td>
               <td className="p-4">{statusLabels[ad.status]}</td>
               <td className="px-4 py-1.5"><div className="flex flex-wrap gap-x-4">
-                <Link href={`/admin/advertisements/${ad.id}`} navigate={navigate} className="inline-flex min-h-11 items-center font-semibold text-forest underline">Ndrysho</Link>
-                <button type="button" disabled={busyId !== null} className="inline-flex min-h-11 items-center font-semibold text-forest underline" onClick={() => changeState(ad, 'toggle')}>{ad.is_active ? 'Çaktivizo' : 'Aktivizo'}</button>
+                <Link href={`/admin/advertisements/${ad.id}`} navigate={navigate} className="inline-flex min-h-11 items-center font-semibold text-navy underline">Ndrysho</Link>
+                <button type="button" disabled={busyId !== null} className="inline-flex min-h-11 items-center font-semibold text-navy underline" onClick={() => changeState(ad, 'toggle')}>{ad.is_active ? 'Çaktivizo' : 'Aktivizo'}</button>
                 <button type="button" disabled={busyId !== null} className="inline-flex min-h-11 items-center font-semibold text-red-900 underline" onClick={() => changeState(ad, 'delete')}>Fshi</button>
               </div></td>
             </tr>)}</tbody>

@@ -52,12 +52,12 @@ export default function AdminLayout({ title, current, navigate, onLogout, confir
   }
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen bg-sky-light">
       <a className="skip-link" href="#main">Kalo te përmbajtja</a>
       <header className="border-b border-line bg-white">
         <div className="container flex min-h-20 flex-wrap items-center justify-between gap-3 py-3">
           <div>
-            <p className="font-display text-xl font-semibold text-forest">Bizneset e Lipjanit</p>
+            <p className="text-xl font-semibold text-navy">Bizneset e Lipjanit</p>
             <p className="text-xs font-semibold uppercase tracking-widest text-muted">Paneli administrues</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -74,8 +74,8 @@ export default function AdminLayout({ title, current, navigate, onLogout, confir
             {sections.map(([section, label]) => <Link key={section} href={`/admin/${section}`} navigate={navigate}
               aria-current={current === section ? 'page' : undefined}
               className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${current === section
-                ? 'bg-forest text-white'
-                : 'text-forest hover:bg-mist'}`}>
+                ? 'bg-navy text-white'
+                : 'text-navy hover:bg-sky-light'}`}>
               {label}
             </Link>)}
           </nav>

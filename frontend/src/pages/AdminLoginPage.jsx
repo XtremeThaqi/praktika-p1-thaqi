@@ -36,12 +36,12 @@ export default function AdminLoginPage({ navigate, onLogin }) {
         <Link
           href="/"
           navigate={navigate}
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-forest underline underline-offset-4"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4"
         >
           ← Kthehu te faqja publike
         </Link>
         <div className="mt-10 rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-9">
-          <h1 className="font-display text-4xl leading-tight">
+          <h1 className="text-4xl leading-tight">
             Hyr në panel
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted">

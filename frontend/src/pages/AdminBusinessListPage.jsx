@@ -93,7 +93,7 @@ export default function AdminBusinessListPage({ search, navigate, onLogout, onSe
         {result.data.length === 0 ? <p className="mt-5 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë biznes.</p> :
           <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-mist text-forest"><tr>
+              <thead className="bg-sky-light text-navy"><tr>
                 <th className="p-4">Biznesi</th><th className="p-4">Kategoria</th>
                 <th className="p-4">Vendbanimi</th><th className="p-4">Statusi</th><th className="p-4">Veprimet</th>
               </tr></thead>
@@ -105,7 +105,7 @@ export default function AdminBusinessListPage({ search, navigate, onLogout, onSe
                 <td className="px-4 py-1.5"><div className="flex flex-wrap gap-x-4">
                   <Link href={`/admin/businesses/${business.id}`} navigate={navigate} className="inline-flex min-h-11 items-center font-semibold underline">Shiko / ndrysho</Link>
                   {business.status === 'published' && <Link href={`/bizneset/${business.slug}`} navigate={navigate} className="inline-flex min-h-11 items-center underline">Profili publik</Link>}
-                  {business.status === 'draft' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'publish')} className="inline-flex min-h-11 items-center font-semibold text-forest underline">Publiko</button>}
+                  {business.status === 'draft' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'publish')} className="inline-flex min-h-11 items-center font-semibold text-navy underline">Publiko</button>}
                   {business.status !== 'archived' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'archive')} className="inline-flex min-h-11 items-center font-semibold text-red-900 underline">Arkivo</button>}
                 </div></td>
               </tr>)}</tbody>

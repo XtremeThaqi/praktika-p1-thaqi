@@ -44,7 +44,7 @@ export default function AdminDashboardPage({ navigate, onLogout, onSessionExpire
       {stats && <div className="grid gap-4 sm:grid-cols-2">
         {cards.map((card) => <section key={card.key} className="rounded-2xl border border-line bg-white p-6 shadow-sm">
           <p className="text-sm font-semibold text-muted">{card.label}</p>
-          <p className="mt-4 font-display text-5xl text-forest">{stats[card.key]}</p>
+          <p className="mt-4 text-5xl text-navy">{stats[card.key]}</p>
           <p className="mt-3 text-xs leading-5 text-muted">{typeof card.note === 'function' ? card.note(stats) : card.note}</p>
         </section>)}
       </div>}
