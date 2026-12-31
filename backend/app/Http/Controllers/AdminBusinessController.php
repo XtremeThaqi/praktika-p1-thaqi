@@ -24,7 +24,7 @@ class AdminBusinessController extends Controller
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
         ]);
 
-        $query = Business::with(['category:id,name', 'settlement:id,name']);
+        $query = Business::with(['category:id,name,slug', 'settlement:id,name', 'images']);
         if (filled($filters['q'] ?? null)) {
             $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($filters['q']))).'%';
             $query->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$term]);
@@ -35,6 +35,12 @@ class AdminBusinessController extends Controller
 
         $page = $query->orderByDesc('updated_at')->orderByDesc('id')
             ->paginate(12)->withPath('/api/admin/businesses')->withQueryString();
+        // The list shows one small picture, so only that one is sent.
+        $page->through(function (Business $business) {
+            $business->setAttribute('image', $business->mainImage()?->only(['id', 'path', 'alt_text', 'kind']));
+
+            return $business->unsetRelation('images');
+        });
 
         return response()->json($page)->header('Cache-Control', 'no-store');
     }

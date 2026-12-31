@@ -1,144 +1,114 @@
 import { useEffect, useState } from 'react'
 import Link from './Link'
 import Icon from './Icon'
+import Logo from './Logo'
+
+const navigation = [
+  { href: '/', label: 'Ballina' },
+  { href: '/bizneset', label: 'Bizneset' },
+  { href: '/kontakt', label: 'Kontakt' },
+]
+const footerLinks = [
+  { href: '/bizneset', label: 'Bizneset' },
+  { href: '/kontakt', label: 'Reklamo biznesin tënd' },
+  { href: '/kontakt', label: 'Kontakt' },
+]
+
 export default function SiteLayout({ children, pathname, navigate }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const navigation = [
-    {
-      href: '/',
-      label: 'Ballina',
-    },
-    {
-      href: '/bizneset',
-      label: 'Bizneset',
-    },
-    {
-      href: '/kontakt',
-      label: 'Kontakt',
-    },
-  ]
   useEffect(() => setMenuOpen(false), [pathname])
   function navigationLinks() {
-    return navigation.map((item) => (
-      <Link
-        key={item.href}
-        href={item.href}
-        navigate={navigate}
-        aria-current={
-          pathname === item.href ||
-          (item.href === '/bizneset' && pathname.startsWith('/bizneset/'))
-            ? 'page'
-            : undefined
-        }
-        className={`nav-link ${pathname === item.href || (item.href === '/bizneset' && pathname.startsWith('/bizneset/')) ? 'nav-link-active' : ''}`}
-      >
-        {item.label}
-      </Link>
-    ))
+    return navigation.map((item) => {
+      const current =
+        pathname === item.href ||
+        (item.href === '/bizneset' && pathname.startsWith('/bizneset/'))
+      return (
+        <Link
+          key={item.href}
+          href={item.href}
+          navigate={navigate}
+          aria-current={current ? 'page' : undefined}
+          className={`nav-link ${current ? 'nav-link-active' : ''}`}
+        >
+          {item.label}
+        </Link>
+      )
+    })
   }
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <a className="skip-link" href="#main">
         Kalo te përmbajtja
       </a>
-      <header className="border-b border-line bg-paper">
+      <header className="bg-sky">
         <div className="container flex min-h-20 items-center justify-between gap-4">
-          <Link
-            href="/"
-            navigate={navigate}
-            className="flex min-w-0 items-center gap-3"
-            aria-label="Bizneset e Lipjanit — Ballina"
-          >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-forest text-white">
-              <Icon name="shop" className="size-6" />
-            </span>
-            <span className="min-w-0 text-lg font-semibold leading-tight tracking-tight">
-              Bizneset{' '}
-              <span className="block text-sm font-normal tracking-normal text-muted">
-                e Lipjanit
-              </span>
-            </span>
-          </Link>
+          <Logo navigate={navigate} />
           <nav
-            className="hidden items-center gap-8 md:flex"
+            className="hidden items-center gap-9 md:flex"
             aria-label="Navigimi kryesor"
           >
             {navigationLinks()}
           </nav>
           <button
             type="button"
-            className="icon-button md:hidden"
+            className="-mr-3 inline-flex size-12 shrink-0 items-center justify-center rounded-full md:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             aria-label={menuOpen ? 'Mbyll menynë' : 'Hap menynë'}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            <Icon name={menuOpen ? 'close' : 'menu'} />
+            <Icon name={menuOpen ? 'close' : 'menu'} className="size-6.5" />
           </button>
         </div>
         {menuOpen && (
-          <nav
-            id="mobile-navigation"
-            className="container flex flex-col gap-1 border-t border-line py-3 md:hidden"
-            aria-label="Navigimi në telefon"
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                setMenuOpen(false)
-                document
-                  .querySelector('[aria-controls="mobile-navigation"]')
-                  ?.focus()
-              }
-            }}
-          >
-            {navigationLinks()}
-          </nav>
+          <div className="container pb-4 md:hidden">
+            <nav
+              id="mobile-navigation"
+              className="flex flex-col items-start rounded-[22px] bg-white px-6 py-3 text-lg"
+              aria-label="Navigimi në telefon"
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setMenuOpen(false)
+                  document
+                    .querySelector('[aria-controls="mobile-navigation"]')
+                    ?.focus()
+                }
+              }}
+            >
+              {navigationLinks()}
+            </nav>
+          </div>
         )}
       </header>
-      <main id="main" tabIndex="-1">
+      <main id="main" tabIndex="-1" className="flex flex-1 flex-col">
         {children}
       </main>
-      <footer className="mt-12 bg-forest text-white sm:mt-16">
-        <div className="container grid gap-10 py-14 md:grid-cols-[2fr_1fr_1fr]">
+      <footer className="bg-navy text-white">
+        <div className="container flex flex-col justify-between gap-6 py-9 text-sm md:flex-row md:gap-8">
           <div>
-            <p className="font-display text-3xl">Njih më mirë vendin tënd.</p>
-            <p className="mt-4 max-w-md text-sm leading-7 text-white/70">
-              Një hapësirë për të eksploruar biznese dhe shërbime në zonën e Lipjanit.
+            <p className="text-[1.3125rem] font-semibold">Bizneset e Lipjanit</p>
+            <p className="mt-1.5 max-w-[52ch] text-white/80">
+              Projekt studentor i praktikës profesionale. Nuk është regjistër
+              zyrtar i komunës. Profilet “Demo” janë shembuj të simuluar.
             </p>
           </div>
           <nav
-            className="flex flex-col items-start gap-1 text-sm"
+            className="flex flex-wrap items-start gap-x-7 md:shrink-0"
             aria-label="Navigimi në fund të faqes"
           >
-            <p className="mb-1 text-xs uppercase tracking-widest text-white/60">
-              Eksploro
-            </p>
-            {navigation.map((item) => (
+            {footerLinks.map((item) => (
               <Link
-                key={item.href}
+                key={item.label}
                 href={item.href}
                 navigate={navigate}
-                className="footer-link"
+                className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline"
               >
                 {item.label}
               </Link>
             ))}
           </nav>
-          <div>
-            <p className="text-xs uppercase tracking-widest text-white/60">
-              Rreth platformës
-            </p>
-            <p className="mt-4 text-sm leading-7 text-white/70">
-              Projekt studentor i praktikës profesionale. Nuk është regjistër
-              zyrtar i komunës.
-            </p>
-          </div>
-        </div>
-        <div className="container">
-          <p className="border-t border-white/15 py-6 text-xs leading-6 text-white/60">
-            Bizneset e Lipjanit · Profilet “Demo” janë shembuj të simuluar.
-          </p>
         </div>
       </footer>
-    </>
+    </div>
   )
 }

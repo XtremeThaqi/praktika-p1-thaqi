@@ -3,13 +3,13 @@ import Icon from './Icon'
 export default function SearchForm({
   value = '',
   onSearch,
-  id = 'business-search',
+  className = '',
 }) {
   const [term, setTerm] = useState(value)
   useEffect(() => setTerm(value), [value])
   return (
     <form
-      className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-2 shadow-sm sm:flex-row"
+      className={`search-form flex flex-col rounded-[30px] bg-white p-2 sm:flex-row sm:rounded-full ${className}`}
       role="search"
       onSubmit={(event) => {
         event.preventDefault()
@@ -17,23 +17,23 @@ export default function SearchForm({
       }}
     >
       <label
-        className="flex min-w-0 flex-1 items-center gap-3 px-3"
-        htmlFor={id}
+        className="flex min-w-0 flex-1 items-center gap-2 pr-3 pl-3.5"
+        htmlFor="business-search"
       >
-        <Icon name="search" className="size-5 shrink-0 text-forest" />
+        <Icon name="search" className="size-6 shrink-0" />
         <span className="sr-only">Kërko biznes ose shërbim</span>
         <input
-          id={id}
+          id="business-search"
           type="search"
           value={term}
           onChange={(event) => setTerm(event.target.value)}
           placeholder="Kërko biznes ose shërbim"
           maxLength={200}
-          className="min-h-12 min-w-0 w-full bg-transparent text-base outline-offset-4"
+          className="min-h-13 w-full min-w-0 bg-transparent placeholder:text-muted sm:text-lg"
         />
       </label>
-      <button className="button-primary" type="submit">
-        Kërko <Icon />
+      <button className="button-primary min-h-14 px-8" type="submit">
+        Kërko
       </button>
     </form>
   )
