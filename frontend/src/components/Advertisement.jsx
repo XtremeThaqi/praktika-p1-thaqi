@@ -26,7 +26,9 @@ export default function Advertisement({ placement, navigate }) {
           if (!signal.aborted) {
             window.clearTimeout(expiryTimer)
             const next = result.data[0] || null
-            const remaining = next ? remainingAdvertisementTime(next, performance.now() - requestStarted) : 0
+            const remaining = next
+              ? remainingAdvertisementTime(next, performance.now() - requestStarted)
+              : 0
             expiresAt = next && remaining > 0 ? performance.now() + remaining : 0
             setAdvertisement(expiresAt ? next : null)
             setImageFailed(false)
@@ -42,7 +44,11 @@ export default function Advertisement({ placement, navigate }) {
           }
         })
         .catch(() => {
-          if (!signal.aborted) { window.clearTimeout(expiryTimer); expiresAt = 0; setAdvertisement(null) }
+          if (!signal.aborted) {
+            window.clearTimeout(expiryTimer)
+            expiresAt = 0
+            setAdvertisement(null)
+          }
         })
     }
     load()
@@ -68,12 +74,17 @@ export default function Advertisement({ placement, navigate }) {
 }
 
 // What visitors see; the admin form renders the same card as its preview.
-export function AdvertisementCard({ advertisement, placement, navigate, imageFailed = false, onImageError }) {
+export function AdvertisementCard({
+  advertisement,
+  placement,
+  navigate,
+  imageFailed = false,
+  onImageError,
+}) {
   // Internal destinations and demo businesses open the business profile;
   // only real businesses may link to an external website.
   const opensProfile =
-    advertisement.destination?.startsWith('/bizneset/') ||
-    advertisement.business.is_demo
+    advertisement.destination?.startsWith('/bizneset/') || advertisement.business.is_demo
   const website = opensProfile ? null : safeWebsite(advertisement.destination)
   // The home banner is a compact row when there is room (image 40% wide,
   // 256 px tall) so it doesn't outweigh the page; the sidebar slot stays stacked.
@@ -102,11 +113,19 @@ export function AdvertisementCard({ advertisement, placement, navigate, imageFai
               {advertisement.business.category}
             </p>
           )}
-          <p className={banner ? `${advertisement.business.category ? 'mt-1' : 'mt-3'} font-display text-2xl leading-tight` : 'mt-4 font-semibold'}>
+          <p
+            className={
+              banner
+                ? `${advertisement.business.category ? 'mt-1' : 'mt-3'} font-display text-2xl leading-tight`
+                : 'mt-4 font-semibold'
+            }
+          >
             {advertisement.business.name}
           </p>
           {banner && advertisement.business.summary && (
-            <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{advertisement.business.summary}</p>
+            <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">
+              {advertisement.business.summary}
+            </p>
           )}
           {(opensProfile || website) && (
             <div className="mt-4">

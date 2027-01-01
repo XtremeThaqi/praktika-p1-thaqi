@@ -43,7 +43,10 @@ class VerifiedLipjanBusinessesSeederTest extends TestCase
                 ->assertJsonPath('data.id', $business->id);
         }
         // Albanian genitive: "e Neptunit", not "e Neptun".
-        $this->assertStringStartsWith('Dega e Neptunit në Lipjan:', Business::where('slug', 'neptun-lipjan')->value('description'));
+        $this->assertStringStartsWith(
+            'Dega e Neptunit në Lipjan:',
+            Business::where('slug', 'neptun-lipjan')->value('description')
+        );
 
         $this->getJson('/api/businesses?has_website=1')->assertOk()
             ->assertJsonPath('meta.total', 3);
@@ -64,7 +67,8 @@ class VerifiedLipjanBusinessesSeederTest extends TestCase
         $business = Business::where('slug', 'neptun-lipjan')->firstOrFail();
         $id = $business->id;
         $business->update(['description' => 'Administrator-reviewed description']);
-        $business->hours()->where('day_of_week', 0)->update(['is_closed' => true, 'opens_at' => null, 'closes_at' => null]);
+        $business->hours()->where('day_of_week', 0)
+            ->update(['is_closed' => true, 'opens_at' => null, 'closes_at' => null]);
         $hours = DB::table('business_hours')->count();
 
         $this->seed(VerifiedLipjanBusinessesSeeder::class);

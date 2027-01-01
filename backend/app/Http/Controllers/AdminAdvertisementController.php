@@ -23,13 +23,19 @@ class AdminAdvertisementController extends Controller
         $filters = $request->validate([
             'q' => ['sometimes', 'string', 'max:200'],
             'placement' => ['sometimes', Rule::in(['home_banner', 'results_sidebar'])],
-            'status' => ['sometimes', Rule::in(['active_now', 'scheduled', 'expired', 'disabled', 'unpublished_business'])],
+            'status' => [
+                'sometimes',
+                Rule::in(['active_now', 'scheduled', 'expired', 'disabled', 'unpublished_business']),
+            ],
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
         ]);
         $query = Advertisement::with('business:id,name,slug,status,is_demo');
         if (filled($filters['q'] ?? null)) {
             $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($filters['q']))).'%';
-            $query->whereHas('business', fn ($businesses) => $businesses->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$term]));
+            $query->whereHas(
+                'business',
+                fn ($businesses) => $businesses->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$term])
+            );
         }
         if (isset($filters['placement'])) {
             $query->where('placement', $filters['placement']);
@@ -43,7 +49,8 @@ class AdminAdvertisementController extends Controller
                 $query->where('is_active', false);
                 break;
             case 'unpublished_business':
-                $query->where('is_active', true)->whereHas('business', fn ($businesses) => $businesses->where('status', '!=', 'published'));
+                $query->where('is_active', true)
+                    ->whereHas('business', fn ($businesses) => $businesses->where('status', '!=', 'published'));
                 break;
             case 'scheduled':
                 $query->where('is_active', true)->whereHas('business', fn ($businesses) => $businesses->published())
@@ -75,7 +82,9 @@ class AdminAdvertisementController extends Controller
         ]);
         $photo = $this->selectedPhoto($image['business_image_id'] ?? null, (int) $data['business_id']);
         if (isset($image['image']) === (bool) $photo) {
-            throw ValidationException::withMessages(['image' => 'Zgjidhni një fotografi të biznesit ose ngarkoni një banner.']);
+            throw ValidationException::withMessages([
+                'image' => 'Zgjidhni një fotografi të biznesit ose ngarkoni një banner.',
+            ]);
         }
         $storedPath = null;
         try {
@@ -105,7 +114,9 @@ class AdminAdvertisementController extends Controller
     {
         $data = $this->validatedFields($request);
         if ((int) $data['business_id'] !== $advertisement->business_id) {
-            throw ValidationException::withMessages(['business_id' => 'Për të ndryshuar biznesin, zgjidhni edhe imazhin e reklamës.']);
+            throw ValidationException::withMessages([
+                'business_id' => 'Për të ndryshuar biznesin, zgjidhni edhe imazhin e reklamës.',
+            ]);
         }
         $advertisement->update($data);
 
@@ -119,9 +130,14 @@ class AdminAdvertisementController extends Controller
             'image' => ['nullable', new SafeImage],
             'business_image_id' => ['nullable', 'integer'],
         ]);
-        $photo = $this->selectedPhoto($image['business_image_id'] ?? null, $data['business_id'] ?? $advertisement->business_id);
+        $photo = $this->selectedPhoto(
+            $image['business_image_id'] ?? null,
+            $data['business_id'] ?? $advertisement->business_id
+        );
         if (isset($image['image']) === (bool) $photo) {
-            throw ValidationException::withMessages(['image' => 'Zgjidhni një fotografi të biznesit ose ngarkoni një banner.']);
+            throw ValidationException::withMessages([
+                'image' => 'Zgjidhni një fotografi të biznesit ose ngarkoni një banner.',
+            ]);
         }
         $newPath = $photo
             ? $this->copyPhoto($photo, $advertisement->id)
@@ -194,7 +210,10 @@ class AdminAdvertisementController extends Controller
     {
         $zone = new \DateTimeZone(self::ZONE);
         $localAsUtc = \DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value, new \DateTimeZone('UTC'));
-        $offsets = array_unique(array_column($zone->getTransitions($localAsUtc->getTimestamp() - 172800, $localAsUtc->getTimestamp() + 172800), 'offset'));
+        $offsets = array_unique(array_column($zone->getTransitions(
+            $localAsUtc->getTimestamp() - 172800,
+            $localAsUtc->getTimestamp() + 172800
+        ), 'offset'));
         $matches = [];
         foreach ($offsets as $offset) {
             $candidate = $localAsUtc->getTimestamp() - $offset;
@@ -203,7 +222,10 @@ class AdminAdvertisementController extends Controller
             }
         }
         if (count($matches) !== 1) {
-            throw ValidationException::withMessages([$field => 'Kjo orë lokale nuk është e qartë për shkak të ndërrimit të orës verore. Zgjidhni një orë tjetër.']);
+            throw ValidationException::withMessages([
+                $field => 'Kjo orë lokale nuk është e qartë për shkak të ndërrimit të orës verore. '
+                    .'Zgjidhni një orë tjetër.',
+            ]);
         }
 
         return CarbonImmutable::createFromTimestampUTC($matches[0]);
@@ -226,7 +248,9 @@ class AdminAdvertisementController extends Controller
 
         $photo = BusinessImage::whereKey($id)->where('business_id', $businessId)->where('kind', 'gallery')->first();
         if (! $photo) {
-            throw ValidationException::withMessages(['business_image_id' => 'Fotografia nuk i përket biznesit të zgjedhur.']);
+            throw ValidationException::withMessages([
+                'business_image_id' => 'Fotografia nuk i përket biznesit të zgjedhur.',
+            ]);
         }
 
         return $photo;
@@ -252,7 +276,9 @@ class AdminAdvertisementController extends Controller
         $target = 'advertisements/'.$advertisementId.'/'.Str::uuid().'.'.$extension;
         $contents = file_get_contents($source);
         if ($contents === false || ! Storage::disk('public')->put($target, $contents)) {
-            throw ValidationException::withMessages(['business_image_id' => 'Fotografia nuk mund të ruhej. Provoni përsëri.']);
+            throw ValidationException::withMessages([
+                'business_image_id' => 'Fotografia nuk mund të ruhej. Provoni përsëri.',
+            ]);
         }
 
         return $target;

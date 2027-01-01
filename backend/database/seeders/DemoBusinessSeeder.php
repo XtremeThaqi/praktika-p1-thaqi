@@ -33,8 +33,11 @@ class DemoBusinessSeeder extends Seeder
 
     public static function profiles(): Collection
     {
-        return collect(json_decode(file_get_contents(__DIR__.'/presentation-businesses.json'), true, flags: JSON_THROW_ON_ERROR))
-            ->keyBy('number');
+        return collect(json_decode(
+            file_get_contents(__DIR__.'/presentation-businesses.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        ))->keyBy('number');
     }
 
     public static function slugFor(int $number): string
@@ -69,8 +72,11 @@ class DemoBusinessSeeder extends Seeder
             ->orderBy('id')->get();
         $services = Service::pluck('id', 'slug');
         $profiles = self::profiles();
-        $photos = collect(json_decode(file_get_contents(__DIR__.'/presentation-photos.json'), true, flags: JSON_THROW_ON_ERROR))
-            ->keyBy('number');
+        $photos = collect(json_decode(
+            file_get_contents(__DIR__.'/presentation-photos.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        ))->keyBy('number');
 
         for ($number = 1; $number <= 30; $number++) {
             $settlement = $settlements[($number - 1) % $settlements->count()];

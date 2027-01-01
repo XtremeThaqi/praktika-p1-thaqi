@@ -60,7 +60,8 @@ class Business extends Model
     /** A slug is free when no business uses it now and no old link points to it. */
     public static function slugIsFree(string $slug, ?int $exceptId = null): bool
     {
-        return ! static::where('slug', $slug)->when($exceptId, fn (Builder $query) => $query->whereKeyNot($exceptId))->exists()
+        return ! static::where('slug', $slug)
+            ->when($exceptId, fn (Builder $query) => $query->whereKeyNot($exceptId))->exists()
             && ! BusinessSlugRedirect::where('old_slug', $slug)
                 ->when($exceptId, fn ($query) => $query->where('business_id', '!=', $exceptId))->exists();
     }

@@ -81,31 +81,58 @@ export default function AdminArea({ pathname, search, navigate }) {
     return <AdminLoginPage navigate={navigate} onLogin={setUser} />
   }
   if (pathname === '/admin/businesses') {
-    return <AdminBusinessListPage search={search} navigate={navigate}
-      onLogout={signOut} onSessionExpired={sessionExpired} />
+    return (
+      <AdminBusinessListPage
+        search={search}
+        navigate={navigate}
+        onLogout={signOut}
+        onSessionExpired={sessionExpired}
+      />
+    )
   }
   if (pathname === '/admin/businesses/new' || /^\/admin\/businesses\/\d+$/.test(pathname)) {
-    return <AdminBusinessFormPage id={pathname === '/admin/businesses/new' ? null : pathname.split('/')[3]}
-      navigate={navigate} onLogout={signOut} onSessionExpired={sessionExpired} />
+    return (
+      <AdminBusinessFormPage
+        id={pathname === '/admin/businesses/new' ? null : pathname.split('/')[3]}
+        navigate={navigate}
+        onLogout={signOut}
+        onSessionExpired={sessionExpired}
+      />
+    )
   }
   if (['/admin/categories', '/admin/settlements', '/admin/services'].includes(pathname)) {
-    return <AdminTaxonomyPage key={pathname} kind={pathname.split('/')[2]}
-      navigate={navigate} onLogout={signOut} onSessionExpired={sessionExpired} />
+    return (
+      <AdminTaxonomyPage
+        key={pathname}
+        kind={pathname.split('/')[2]}
+        navigate={navigate}
+        onLogout={signOut}
+        onSessionExpired={sessionExpired}
+      />
+    )
   }
   if (pathname === '/admin/advertisements') {
-    return <AdminAdvertisementListPage search={search} navigate={navigate}
-      onLogout={signOut} onSessionExpired={sessionExpired} />
+    return (
+      <AdminAdvertisementListPage
+        search={search}
+        navigate={navigate}
+        onLogout={signOut}
+        onSessionExpired={sessionExpired}
+      />
+    )
   }
   if (pathname === '/admin/advertisements/new' || /^\/admin\/advertisements\/\d+$/.test(pathname)) {
-    return <AdminAdvertisementFormPage key={pathname}
-      id={pathname === '/admin/advertisements/new' ? null : pathname.split('/')[3]}
-      navigate={navigate} onLogout={signOut} onSessionExpired={sessionExpired} />
+    return (
+      <AdminAdvertisementFormPage
+        key={pathname}
+        id={pathname === '/admin/advertisements/new' ? null : pathname.split('/')[3]}
+        navigate={navigate}
+        onLogout={signOut}
+        onSessionExpired={sessionExpired}
+      />
+    )
   }
   return (
-    <AdminDashboardPage
-      navigate={navigate}
-      onLogout={signOut}
-      onSessionExpired={sessionExpired}
-    />
+    <AdminDashboardPage navigate={navigate} onLogout={signOut} onSessionExpired={sessionExpired} />
   )
 }

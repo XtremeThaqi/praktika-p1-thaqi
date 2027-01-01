@@ -18,7 +18,8 @@ class PublicAdvertisementTest extends TestCase
             ->assertJsonPath('data.0.business.slug', 'shporta-e-lagjes')
             ->assertJsonPath('data.1.business.slug', 'punetoria-rrota');
         $this->getJson('/api/advertisements?placement=home_banner')->assertOk()->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.business.slug', 'shporta-e-lagjes')->assertHeader('Cache-Control', 'no-store, private');
+            ->assertJsonPath('data.0.business.slug', 'shporta-e-lagjes')
+            ->assertHeader('Cache-Control', 'no-store, private');
         $winner = $this->getJson('/api/advertisements?placement=home_banner')->json('data.0');
         $this->assertSame(Advertisement::findOrFail($winner['id'])->ends_at->toIso8601String(), $winner['expires_at']);
         $this->assertNotEmpty($winner['server_time']);
@@ -33,9 +34,11 @@ class PublicAdvertisementTest extends TestCase
         $second = $ads[1];
         $first->forceFill(['priority' => 20, 'created_at' => now()->subDay()])->save();
         $second->forceFill(['priority' => 20, 'created_at' => now()->subDays(2)])->save();
-        $this->getJson('/api/advertisements?placement=home_banner')->assertOk()->assertJsonPath('data.0.id', $second->id);
+        $this->getJson('/api/advertisements?placement=home_banner')->assertOk()
+            ->assertJsonPath('data.0.id', $second->id);
         $second->forceFill(['created_at' => $first->created_at])->save();
-        $this->getJson('/api/advertisements?placement=home_banner')->assertOk()->assertJsonPath('data.0.id', $first->id);
+        $this->getJson('/api/advertisements?placement=home_banner')->assertOk()
+            ->assertJsonPath('data.0.id', $first->id);
     }
 
     public function test_scheduled_expired_disabled_and_unpublished_ads_are_excluded_at_time_boundaries(): void
@@ -88,14 +91,18 @@ class PublicAdvertisementTest extends TestCase
         $this->assertSame('Hapësirë e menduar për shërbime të zakonshme të kujdesit oral dhe informacion mbi higjienën dentare. '
             .'Vizitat organizohen me rezervim dhe hollësitë e shërbimit…', $summary);
         // No punctuation before the ellipsis, short texts stay whole, and one long word is still cut.
-        $this->assertSame('Një fjali e shkurtër…', AdvertisementController::summary('Një fjali e shkurtër. Dhe një tjetër.', 21));
+        $this->assertSame(
+            'Një fjali e shkurtër…',
+            AdvertisementController::summary('Një fjali e shkurtër. Dhe një tjetër.', 21)
+        );
         $this->assertSame('Një fjali e shkurtër.', AdvertisementController::summary('Një fjali e shkurtër.'));
         $this->assertSame(str_repeat('a', 10).'…', AdvertisementController::summary(str_repeat('a', 30), 10));
         // In the API too.
         $this->seed();
         $ad = Advertisement::active()->where('placement', 'home_banner')->orderByDesc('priority')->firstOrFail();
         $ad->business->update(['description' => $description]);
-        $this->getJson('/api/advertisements?placement=home_banner')->assertJsonPath('data.0.business.summary', $summary);
+        $this->getJson('/api/advertisements?placement=home_banner')
+            ->assertJsonPath('data.0.business.summary', $summary);
     }
 
     public function test_unknown_or_array_placement_is_rejected(): void

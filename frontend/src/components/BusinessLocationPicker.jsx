@@ -5,8 +5,10 @@ import { mapPoint, validPoint } from '../lib/businessForm'
 
 const lipjan = [42.5213, 21.1226]
 const pinIcon = L.divIcon({
-  className: 'business-marker', html: '<span aria-hidden="true">●</span>',
-  iconSize: [30, 30], iconAnchor: [15, 15],
+  className: 'business-marker',
+  html: '<span aria-hidden="true">●</span>',
+  iconSize: [30, 30],
+  iconAnchor: [15, 15],
 })
 
 export default function BusinessLocationPicker({ latitude, longitude, onChange }) {
@@ -29,12 +31,26 @@ export default function BusinessLocationPicker({ latitude, longitude, onChange }
     map.current = instance
     instance.setView(hasPoint ? [lat, lng] : lipjan, hasPoint ? 16 : 12)
     instance.on('click', (event) => change.current(...mapPoint(event.latlng)))
-    const tiles = L.tileLayer(import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19,
+    const tiles = L.tileLayer(
+      import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+      },
+    )
+    tiles.on('tileerror', () => {
+      if (active) setTileError(true)
     })
-    tiles.on('tileerror', () => { if (active) setTileError(true) })
-    tiles.on('load', () => { if (active) { window.clearTimeout(timeout); setTileError(false) } })
-    timeout = window.setTimeout(() => { if (active) setTileError(true) }, 15000)
+    tiles.on('load', () => {
+      if (active) {
+        window.clearTimeout(timeout)
+        setTileError(false)
+      }
+    })
+    timeout = window.setTimeout(() => {
+      if (active) setTileError(true)
+    }, 15000)
     tiles.addTo(instance)
     window.requestAnimationFrame(() => instance.invalidateSize())
     return () => {
@@ -56,7 +72,11 @@ export default function BusinessLocationPicker({ latitude, longitude, onChange }
       return
     }
     if (!marker.current) {
-      marker.current = L.marker([lat, lng], { draggable: true, icon: pinIcon, title: 'Vendndodhja e biznesit' }).addTo(map.current)
+      marker.current = L.marker([lat, lng], {
+        draggable: true,
+        icon: pinIcon,
+        title: 'Vendndodhja e biznesit',
+      }).addTo(map.current)
       marker.current.on('dragend', () => {
         const point = marker.current.getLatLng()
         change.current(...mapPoint(point))
@@ -64,13 +84,36 @@ export default function BusinessLocationPicker({ latitude, longitude, onChange }
     } else marker.current.setLatLng([lat, lng])
   }, [latitude, longitude, hasPoint, lat, lng, attempt])
 
-  return <div>
-    <p className="mb-3 text-sm text-muted">Klikoni hartën për të vendosur pinin e biznesit; tërhiqeni pinin për ta korrigjuar. Zgjedhja nuk e verifikon adresën.</p>
-    {tileError && <div role="alert" className="mb-3 rounded-xl bg-amber/20 p-3 text-sm">
-      Harta nuk u ngarkua plotësisht. Koordinatat manuale mbeten të përdorshme.
-      <button type="button" className="ml-2 font-semibold underline" onClick={() => { setTileError(false); setAttempt((value) => value + 1) }}>Riprovo hartën</button>
-    </div>}
-    <div ref={container} role="region" aria-label="Zgjidh vendndodhjen në hartë" className="relative z-0 h-72 w-full rounded-xl border border-line sm:h-80" />
-    <p className="mt-2 text-xs text-muted">Harta përdor OpenStreetMap. Për përdorim me tastierë, hapni koordinatat manuale më poshtë.</p>
-  </div>
+  return (
+    <div>
+      <p className="mb-3 text-sm text-muted">
+        Klikoni hartën për të vendosur pinin e biznesit; tërhiqeni pinin për ta korrigjuar. Zgjedhja
+        nuk e verifikon adresën.
+      </p>
+      {tileError && (
+        <div role="alert" className="mb-3 rounded-xl bg-amber/20 p-3 text-sm">
+          Harta nuk u ngarkua plotësisht. Koordinatat manuale mbeten të përdorshme.
+          <button
+            type="button"
+            className="ml-2 font-semibold underline"
+            onClick={() => {
+              setTileError(false)
+              setAttempt((value) => value + 1)
+            }}
+          >
+            Riprovo hartën
+          </button>
+        </div>
+      )}
+      <div
+        ref={container}
+        role="region"
+        aria-label="Zgjidh vendndodhjen në hartë"
+        className="relative z-0 h-72 w-full rounded-xl border border-line sm:h-80"
+      />
+      <p className="mt-2 text-xs text-muted">
+        Harta përdor OpenStreetMap. Për përdorim me tastierë, hapni koordinatat manuale më poshtë.
+      </p>
+    </div>
+  )
 }

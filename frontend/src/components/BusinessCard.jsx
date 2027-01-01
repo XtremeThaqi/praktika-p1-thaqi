@@ -39,9 +39,7 @@ export default function BusinessCard({ business, navigate }) {
         {(business.settlement || business.address) && (
           <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-muted">
             <Icon name="pin" className="mt-1 size-4 shrink-0 text-forest" />
-            <span className="line-clamp-2">
-              {placeLine(business)}
-            </span>
+            <span className="line-clamp-2">{placeLine(business)}</span>
           </p>
         )}
         <p className="mt-4 line-clamp-2 text-sm leading-6 text-muted">

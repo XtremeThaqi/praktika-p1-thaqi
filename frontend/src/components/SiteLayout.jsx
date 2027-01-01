@@ -25,8 +25,7 @@ export default function SiteLayout({ children, pathname, navigate }) {
         href={item.href}
         navigate={navigate}
         aria-current={
-          pathname === item.href ||
-          (item.href === '/bizneset' && pathname.startsWith('/bizneset/'))
+          pathname === item.href || (item.href === '/bizneset' && pathname.startsWith('/bizneset/'))
             ? 'page'
             : undefined
         }
@@ -59,10 +58,7 @@ export default function SiteLayout({ children, pathname, navigate }) {
               </span>
             </span>
           </Link>
-          <nav
-            className="hidden items-center gap-8 md:flex"
-            aria-label="Navigimi kryesor"
-          >
+          <nav className="hidden items-center gap-8 md:flex" aria-label="Navigimi kryesor">
             {navigationLinks()}
           </nav>
           <button
@@ -84,9 +80,7 @@ export default function SiteLayout({ children, pathname, navigate }) {
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 setMenuOpen(false)
-                document
-                  .querySelector('[aria-controls="mobile-navigation"]')
-                  ?.focus()
+                document.querySelector('[aria-controls="mobile-navigation"]')?.focus()
               }
             }}
           >
@@ -109,27 +103,17 @@ export default function SiteLayout({ children, pathname, navigate }) {
             className="flex flex-col items-start gap-1 text-sm"
             aria-label="Navigimi në fund të faqes"
           >
-            <p className="mb-1 text-xs uppercase tracking-widest text-white/60">
-              Eksploro
-            </p>
+            <p className="mb-1 text-xs uppercase tracking-widest text-white/60">Eksploro</p>
             {navigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                navigate={navigate}
-                className="footer-link"
-              >
+              <Link key={item.href} href={item.href} navigate={navigate} className="footer-link">
                 {item.label}
               </Link>
             ))}
           </nav>
           <div>
-            <p className="text-xs uppercase tracking-widest text-white/60">
-              Rreth platformës
-            </p>
+            <p className="text-xs uppercase tracking-widest text-white/60">Rreth platformës</p>
             <p className="mt-4 text-sm leading-7 text-white/70">
-              Projekt studentor i praktikës profesionale. Nuk është regjistër
-              zyrtar i komunës.
+              Projekt studentor i praktikës profesionale. Nuk është regjistër zyrtar i komunës.
             </p>
           </div>
         </div>

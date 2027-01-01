@@ -22,7 +22,8 @@ class BusinessFiltersTest extends TestCase
                 ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $business->id);
         }
         $this->getJson('/api/businesses?q=%20%20')->assertOk()->assertJsonPath('meta.total', 26);
-        $this->getJson('/api/businesses?q=not-a-match')->assertOk()->assertJsonPath('meta.total', 0)->assertJsonCount(0, 'data');
+        $this->getJson('/api/businesses?q=not-a-match')->assertOk()->assertJsonPath('meta.total', 0)
+            ->assertJsonCount(0, 'data');
         $this->getJson('/api/businesses?q=%25')->assertOk()->assertJsonPath('meta.total', 0);
         $business->update(['description' => 'Only code 0 matches here']);
         $this->getJson('/api/businesses?q=0')->assertOk()->assertJsonPath('meta.total', 1);
@@ -37,8 +38,10 @@ class BusinessFiltersTest extends TestCase
             'service' => $business->services->first()->slug];
         foreach ($filters as $key => $value) {
             $relationship = $key === 'service' ? 'services' : $key;
-            $expected = Business::published()->whereHas($relationship, fn ($query) => $query->where('slug', $value))->count();
-            $this->getJson('/api/businesses?'.http_build_query([$key => $value]))->assertOk()->assertJsonPath('meta.total', $expected);
+            $expected = Business::published()
+                ->whereHas($relationship, fn ($query) => $query->where('slug', $value))->count();
+            $this->getJson('/api/businesses?'.http_build_query([$key => $value]))->assertOk()
+                ->assertJsonPath('meta.total', $expected);
         }
         $filters['q'] = $business->name;
         $filters['has_website'] = 1;
@@ -60,7 +63,8 @@ class BusinessFiltersTest extends TestCase
         $business->hours()->delete();
         $business->hours()->create(['day_of_week' => 0, 'is_closed' => true]);
         $this->getJson('/api/businesses?q=Kafja%20Te%20Bliri&has_hours=1')->assertOk()->assertJsonPath('meta.total', 1);
-        $this->getJson('/api/businesses?q=Pun%C3%ABtoria%20Rrota&has_hours=1')->assertOk()->assertJsonPath('meta.total', 0);
+        $this->getJson('/api/businesses?q=Pun%C3%ABtoria%20Rrota&has_hours=1')->assertOk()
+            ->assertJsonPath('meta.total', 0);
     }
 
     public function test_sorting_is_stable_and_pagination_retains_filters(): void
@@ -80,7 +84,8 @@ class BusinessFiltersTest extends TestCase
             $expected = $query->orderBy('id')->pluck('id')->all();
             $actual = [];
             foreach ([1, 2, 3] as $page) {
-                $response = $this->getJson('/api/businesses?'.http_build_query(['sort' => $sort, 'page' => $page]))->assertOk();
+                $response = $this->getJson('/api/businesses?'.http_build_query(['sort' => $sort, 'page' => $page]))
+                    ->assertOk();
                 $actual = array_merge($actual, array_column($response->json('data'), 'id'));
                 if ($page === 1) {
                     $this->assertStringStartsWith('/api/businesses?', $response->json('links.next'));
@@ -89,7 +94,8 @@ class BusinessFiltersTest extends TestCase
             }
             $this->assertSame($expected, $actual);
         }
-        $this->getJson('/api/businesses?page=99')->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('meta.total', 26);
+        $this->getJson('/api/businesses?page=99')->assertOk()->assertJsonCount(0, 'data')
+            ->assertJsonPath('meta.total', 26);
     }
 
     #[DataProvider('invalidQueries')]

@@ -61,7 +61,13 @@ export default function App() {
     /^\/admin\/advertisements\/\d+$/.test(location.pathname)
   ) {
     return (
-      <Suspense fallback={<p role="status" className="container py-10">Duke ngarkuar panelin…</p>}>
+      <Suspense
+        fallback={
+          <p role="status" className="container py-10">
+            Duke ngarkuar panelin…
+          </p>
+        }
+      >
         <AdminArea pathname={location.pathname} search={location.search} navigate={navigate} />
       </Suspense>
     )
@@ -70,9 +76,7 @@ export default function App() {
   if (location.pathname === '/') {
     page = <HomePage navigate={navigate} />
   } else if (location.pathname === '/bizneset') {
-    page = (
-      <DirectoryPage search={location.search} navigate={navigate} />
-    )
+    page = <DirectoryPage search={location.search} navigate={navigate} />
   } else if (/^\/bizneset\/[^/]+$/.test(location.pathname)) {
     page = (
       <BusinessPage

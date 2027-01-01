@@ -1,7 +1,5 @@
 function csrfToken() {
-  const cookie = document.cookie
-    .split('; ')
-    .find((entry) => entry.startsWith('XSRF-TOKEN='))
+  const cookie = document.cookie.split('; ').find((entry) => entry.startsWith('XSRF-TOKEN='))
 
   return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : null
 }
@@ -48,7 +46,7 @@ export async function adminRequest(path, options = {}) {
                 ? details.message || 'Të dhënat nuk janë të vlefshme.'
                 : response.status === 409
                   ? details.message || 'Ky zë përdoret nga biznese dhe nuk mund të fshihet.'
-                : 'Kërkesa nuk u realizua. Provoni përsëri.'
+                  : 'Kërkesa nuk u realizua. Provoni përsëri.',
     )
     error.status = response.status
     error.errors = details.errors || {}
@@ -74,9 +72,7 @@ export async function loginAdmin(email, password) {
   }
 
   if (!csrf.ok || !csrfToken()) {
-    throw new Error(
-      'Hyrja nuk u përgatit. Rifreskoni faqen dhe provoni përsëri.'
-    )
+    throw new Error('Hyrja nuk u përgatit. Rifreskoni faqen dhe provoni përsëri.')
   }
 
   return adminRequest('/api/admin/login', {

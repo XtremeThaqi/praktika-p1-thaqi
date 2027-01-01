@@ -35,7 +35,8 @@ class VerifiedLipjanBusinessesSeeder extends Seeder
                 'category' => 'gastronomi',
                 'settlement' => 'janjeve',
                 'settlement_name' => 'Janjevë',
-                'description' => 'Restorant panoramik mbi kodrinat e Janjevës, me kuzhinë tradicionale dhe bashkëkohore. Organizon edhe evente private.',
+                'description' => 'Restorant panoramik mbi kodrinat e Janjevës, me kuzhinë tradicionale dhe bashkëkohore. '
+                    .'Organizon edhe evente private.',
                 'address' => 'Nallban Qeshme, Janjevë, Lipjan',
                 'phone' => '+383 48 777 285',
                 'email' => 'mangallrestaurant@gmail.com',
@@ -53,7 +54,8 @@ class VerifiedLipjanBusinessesSeeder extends Seeder
                 'category' => 'teknologji',
                 'settlement' => 'lipjan',
                 'settlement_name' => 'Lipjan',
-                'description' => 'Dega e Neptunit në Lipjan: dyqan i pajisjeve elektronike në rrugën Avdi Kelmendi, ngjitur me Interex.',
+                'description' => 'Dega e Neptunit në Lipjan: dyqan i pajisjeve elektronike '
+                    .'në rrugën Avdi Kelmendi, ngjitur me Interex.',
                 'address' => 'Rr. Avdi Kelmendi, Lipjan',
                 'phone' => '+383 45 999 520',
                 'email' => null,
@@ -70,7 +72,8 @@ class VerifiedLipjanBusinessesSeeder extends Seeder
                 'category' => 'tregti',
                 'settlement' => 'babush-i-muhaxhereve',
                 'settlement_name' => 'Babush i Muhaxherëve',
-                'description' => 'Kompani në Babush i Muhaxherëve që shet pirunë ngritës, makineri dhe pajisje elektrike, mjete transporti dhe pjesë industriale. Vepron që nga viti 1993.',
+                'description' => 'Kompani në Babush i Muhaxherëve që shet pirunë ngritës, makineri dhe pajisje elektrike, '
+                    .'mjete transporti dhe pjesë industriale. Vepron që nga viti 1993.',
                 'address' => 'Babush i Muhaxherëve, Lipjan',
                 'phone' => '+383 44 111 006',
                 'email' => 'info@ramjani.com',

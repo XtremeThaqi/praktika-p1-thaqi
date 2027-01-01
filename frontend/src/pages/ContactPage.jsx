@@ -13,12 +13,10 @@ export default function ContactPage({ navigate }) {
     <section className="container py-10 sm:py-14">
       <div className="grid gap-8 md:grid-cols-2 md:items-start lg:gap-14">
         <div className="min-w-0">
-          <h1 className="page-title">
-            Një katalog më i dobishëm, së bashku.
-          </h1>
+          <h1 className="page-title">Një katalog më i dobishëm, së bashku.</h1>
           <p className="mt-5 max-w-xl text-base leading-8 text-muted sm:text-lg">
-            Për regjistrimin e bizneseve, korrigjime ose përditësime të të
-            dhënave dhe kërkesa për reklamim, na shkruaj me email.
+            Për regjistrimin e bizneseve, korrigjime ose përditësime të të dhënave dhe kërkesa për
+            reklamim, na shkruaj me email.
           </p>
         </div>
         <section className="min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8">
@@ -40,11 +38,7 @@ export default function ContactPage({ navigate }) {
               </li>
             ))}
           </ul>
-          <Link
-            href="/bizneset"
-            navigate={navigate}
-            className="button-primary mt-7"
-          >
+          <Link href="/bizneset" navigate={navigate} className="button-primary mt-7">
             Eksploro katalogun
           </Link>
         </section>

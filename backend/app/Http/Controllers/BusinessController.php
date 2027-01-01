@@ -30,7 +30,10 @@ class BusinessController extends Controller
             $query->whereHas('category', fn (Builder $categories) => $categories->where('slug', $filters['category']));
         }
         if (! empty($filters['settlement'])) {
-            $query->whereHas('settlement', fn (Builder $settlements) => $settlements->where('slug', $filters['settlement']));
+            $query->whereHas(
+                'settlement',
+                fn (Builder $settlements) => $settlements->where('slug', $filters['settlement'])
+            );
         }
         if (! empty($filters['service'])) {
             $query->whereHas('services', fn (Builder $services) => $services->where('slug', $filters['service']));

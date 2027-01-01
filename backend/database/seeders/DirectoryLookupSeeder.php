@@ -12,7 +12,9 @@ class DirectoryLookupSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['Gastronomi', 'Tregti', 'Automjete', 'Shëndetësi', 'Teknologji', 'Shërbime profesionale'] as $name) {
+        foreach ([
+            'Gastronomi', 'Tregti', 'Automjete', 'Shëndetësi', 'Teknologji', 'Shërbime profesionale',
+        ] as $name) {
             Category::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
         }
 

@@ -78,7 +78,9 @@ class AdminBusinessController extends Controller
             'name', 'description', 'category_id', 'settlement_id', 'address', 'phone',
             'latitude', 'longitude', 'location_verified', 'is_demo',
         ]), $data);
-        if (array_key_exists('address', $data) || array_key_exists('latitude', $data) || array_key_exists('longitude', $data)) {
+        if (array_key_exists('address', $data)
+            || array_key_exists('latitude', $data)
+            || array_key_exists('longitude', $data)) {
             $changed = collect(['address', 'latitude', 'longitude'])->contains(
                 fn ($field) => array_key_exists($field, $data) && (string) $data[$field] !== (string) $business->$field
             );
@@ -225,7 +227,10 @@ class AdminBusinessController extends Controller
         ]);
         $validator->after(function ($validator) use ($data) {
             if (empty($data['is_demo']) && empty($data['location_verified'])) {
-                $validator->errors()->add('location_verified', 'Kontrolloni që koordinatat përputhen me adresën para publikimit.');
+                $validator->errors()->add(
+                    'location_verified',
+                    'Kontrolloni që koordinatat përputhen me adresën para publikimit.'
+                );
             }
         });
         $validator->validate();
@@ -243,8 +248,12 @@ class AdminBusinessController extends Controller
                 if ($closed && (! empty($hour['opens_at']) || ! empty($hour['closes_at']))) {
                     $validator->errors()->add("hours.$index.opens_at", 'Dita e mbyllur nuk ka orar.');
                 }
-                if (! $closed && (empty($hour['opens_at']) || empty($hour['closes_at']) || $hour['opens_at'] === $hour['closes_at'])) {
-                    $validator->errors()->add("hours.$index.closes_at", 'Ora e hapjes dhe e mbylljes duhet të jenë të ndryshme.');
+                if (! $closed && (empty($hour['opens_at']) || empty($hour['closes_at'])
+                    || $hour['opens_at'] === $hour['closes_at'])) {
+                    $validator->errors()->add(
+                        "hours.$index.closes_at",
+                        'Ora e hapjes dhe e mbylljes duhet të jenë të ndryshme.'
+                    );
                 }
             }
             if ($validator->errors()->isNotEmpty()) {

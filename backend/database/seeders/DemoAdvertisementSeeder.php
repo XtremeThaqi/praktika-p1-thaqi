@@ -30,8 +30,11 @@ class DemoAdvertisementSeeder extends Seeder
     /** @return array<string, mixed> */
     public static function attributes(array $data, Business $business, DateTimeInterface $now): array
     {
-        $photos = collect(json_decode(file_get_contents(__DIR__.'/presentation-photos.json'), true, flags: JSON_THROW_ON_ERROR))
-            ->keyBy('number');
+        $photos = collect(json_decode(
+            file_get_contents(__DIR__.'/presentation-photos.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        ))->keyBy('number');
         $now = Carbon::instance($now)->startOfSecond();
 
         return [

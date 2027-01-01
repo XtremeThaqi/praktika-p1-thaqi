@@ -4,7 +4,8 @@ import { countLabel, hoursRange, mapSummary, plural, socialLabel } from './forma
 
 test('one takes the singular, every other count the plural', () => {
   assert.equal(plural(1, 'biznes', 'biznese'), 'biznes')
-  for (const count of [0, 2, 11, 21, 101]) assert.equal(plural(count, 'biznes', 'biznese'), 'biznese')
+  for (const count of [0, 2, 11, 21, 101])
+    assert.equal(plural(count, 'biznes', 'biznese'), 'biznese')
   assert.equal(countLabel(1, 'rezultat', 'rezultate'), '1 rezultat')
   assert.equal(countLabel(26, 'rezultat', 'rezultate'), '26 rezultate')
 })

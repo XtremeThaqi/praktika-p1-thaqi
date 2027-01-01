@@ -11,14 +11,23 @@ export function isRequired(field, intent, status, isDemo = false) {
 
 export function blankHours() {
   return displayDays.map((day_of_week) => ({
-    day_of_week, enabled: false, is_closed: false, opens_at: '08:00', closes_at: '17:00',
+    day_of_week,
+    enabled: false,
+    is_closed: false,
+    opens_at: '08:00',
+    closes_at: '17:00',
   }))
 }
 
 export function activeHours(hours) {
-  return hours.filter((hour) => hour.enabled).map(({ day_of_week, is_closed, opens_at, closes_at }) => ({
-    day_of_week, is_closed, opens_at: is_closed ? null : opens_at, closes_at: is_closed ? null : closes_at,
-  }))
+  return hours
+    .filter((hour) => hour.enabled)
+    .map(({ day_of_week, is_closed, opens_at, closes_at }) => ({
+      day_of_week,
+      is_closed,
+      opens_at: is_closed ? null : opens_at,
+      closes_at: is_closed ? null : closes_at,
+    }))
 }
 
 export function fieldForError(key, hours) {
@@ -38,16 +47,39 @@ export function fieldForError(key, hours) {
 export function sectionForField(field) {
   if (['latitude', 'longitude', 'location_verified'].includes(field)) return 'location'
   if (field === 'services' || field.startsWith('hours')) return 'schedule'
-  if (['image', 'alt_text', 'kind', 'email', 'website'].includes(field) || field.startsWith('social_links-')) return 'media'
+  if (
+    ['image', 'alt_text', 'kind', 'email', 'website'].includes(field) ||
+    field.startsWith('social_links-')
+  )
+    return 'media'
   return 'basic'
 }
 
 export function firstInvalidField(errors, hours) {
   const fields = Object.keys(errors).map((key) => fieldForError(key, hours))
-  const order = ['name', 'description', 'category_id', 'settlement_id', 'phone', 'address',
-    'latitude', 'longitude', 'location_verified', 'services',
-    ...displayDays.flatMap((day) => ['day_of_week', 'is_closed', 'opens_at', 'closes_at'].map((part) => `hours-${day}-${part}`)),
-    'image', 'kind', 'alt_text', 'website', 'email', 'social_links-facebook', 'social_links-instagram', 'social_links-linkedin']
+  const order = [
+    'name',
+    'description',
+    'category_id',
+    'settlement_id',
+    'phone',
+    'address',
+    'latitude',
+    'longitude',
+    'location_verified',
+    'services',
+    ...displayDays.flatMap((day) =>
+      ['day_of_week', 'is_closed', 'opens_at', 'closes_at'].map((part) => `hours-${day}-${part}`),
+    ),
+    'image',
+    'kind',
+    'alt_text',
+    'website',
+    'email',
+    'social_links-facebook',
+    'social_links-instagram',
+    'social_links-linkedin',
+  ]
   return order.find((field) => fields.includes(field)) || fields[0]
 }
 
@@ -61,9 +93,11 @@ export function focusInvalidField(field, root = document) {
 }
 
 export function applyWeekdayHours(hours, opens_at, closes_at) {
-  return hours.map((hour) => hour.day_of_week >= 1 && hour.day_of_week <= 5
-    ? { ...hour, enabled: true, is_closed: false, opens_at, closes_at }
-    : hour)
+  return hours.map((hour) =>
+    hour.day_of_week >= 1 && hour.day_of_week <= 5
+      ? { ...hour, enabled: true, is_closed: false, opens_at, closes_at }
+      : hour,
+  )
 }
 
 export function mapPoint(point) {
@@ -73,22 +107,36 @@ export function mapPoint(point) {
 export function validPoint(latitude, longitude) {
   const lat = Number(latitude)
   const lng = Number(longitude)
-  return latitude !== '' && latitude != null && longitude !== '' && longitude != null &&
-    Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+  return (
+    latitude !== '' &&
+    latitude != null &&
+    longitude !== '' &&
+    longitude != null &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180
+  )
 }
 
 export function hasNewImage(images, knownIds, altText, kind) {
-  return images.some((image) => !knownIds.has(image.id) && image.alt_text === altText && image.kind === kind)
+  return images.some(
+    (image) => !knownIds.has(image.id) && image.alt_text === altText && image.kind === kind,
+  )
 }
 
 export function confirmArchiveAction(name, dirty, confirm) {
-  return confirm(dirty
-    ? `Ndryshimet e paruajtura do të humbin. Të arkivohet biznesi “${name}”?`
-    : `A dëshironi ta arkivoni biznesin “${name}”?`)
+  return confirm(
+    dirty
+      ? `Ndryshimet e paruajtura do të humbin. Të arkivohet biznesi “${name}”?`
+      : `A dëshironi ta arkivoni biznesin “${name}”?`,
+  )
 }
 
 export function confirmLogoutAction(dirty, confirm) {
-  return !dirty || confirm('Ndryshimet e paruajtura do të humbin nëse dilni nga paneli. Të vazhdohet?')
+  return (
+    !dirty || confirm('Ndryshimet e paruajtura do të humbin nëse dilni nga paneli. Të vazhdohet?')
+  )
 }
 
 export function guardUnsavedHistory(event, dirty, restoringHistory, history, confirmLeave) {

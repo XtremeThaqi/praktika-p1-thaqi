@@ -75,7 +75,9 @@ class AdminTaxonomyController extends Controller
     {
         $data = $request->validate(['confirm_name' => ['required', 'string']]);
         if ($data['confirm_name'] !== $service->name) {
-            throw ValidationException::withMessages(['confirm_name' => 'Shkruani emrin e saktë të shërbimit për ta fshirë.']);
+            throw ValidationException::withMessages([
+                'confirm_name' => 'Shkruani emrin e saktë të shërbimit për ta fshirë.',
+            ]);
         }
 
         DB::transaction(function () use ($service) {
@@ -92,7 +94,9 @@ class AdminTaxonomyController extends Controller
         $items = $model::withCount('businesses')->orderBy('name')->orderBy('id')->get(['id', 'name', 'slug']);
         if (filled($filters['q'] ?? null)) {
             $term = mb_strtolower(Str::ascii(trim($filters['q'])));
-            $items = $items->filter(fn ($item) => str_contains(mb_strtolower(Str::ascii($item->name)), $term))->values();
+            $items = $items
+                ->filter(fn ($item) => str_contains(mb_strtolower(Str::ascii($item->name)), $term))
+                ->values();
         }
 
         return response()->json(['data' => $items])
@@ -112,7 +116,9 @@ class AdminTaxonomyController extends Controller
         try {
             $item = $model::create(['name' => $name, 'slug' => $slug]);
         } catch (UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['name' => 'Ky emër ose adresë URL është tashmë në përdorim.']);
+            throw ValidationException::withMessages([
+                'name' => 'Ky emër ose adresë URL është tashmë në përdorim.',
+            ]);
         }
 
         return $this->itemResponse($item, 201);
@@ -164,7 +170,9 @@ class AdminTaxonomyController extends Controller
         $data = $request->validate(['name' => ['required', 'string', 'min:2', 'max:120']]);
         $name = Str::squish($data['name']);
         if (mb_strlen($name) < 2 || mb_strlen($name) > 120 || ! Str::slug($name)) {
-            throw ValidationException::withMessages(['name' => 'Shkruani një emër të vlefshëm me të paktën dy karaktere.']);
+            throw ValidationException::withMessages([
+                'name' => 'Shkruani një emër të vlefshëm me të paktën dy karaktere.',
+            ]);
         }
 
         $duplicate = $model::query()->get(['id', 'name'])->contains(

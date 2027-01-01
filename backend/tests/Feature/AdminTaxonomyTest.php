@@ -30,12 +30,14 @@ class AdminTaxonomyTest extends TestCase
             ->assertCreated()->assertJsonPath('data.name', 'Artizanat')
             ->assertJsonPath('data.slug', 'artizanat')->assertJsonPath('data.businesses_count', 0);
         $id = $created->json('data.id');
-        $this->getJson('/api/categories')->assertJsonFragment(['id' => $id, 'name' => 'Artizanat', 'slug' => 'artizanat']);
+        $this->getJson('/api/categories')
+            ->assertJsonFragment(['id' => $id, 'name' => 'Artizanat', 'slug' => 'artizanat']);
         $this->getJson('/api/businesses?category=artizanat')->assertJsonPath('meta.total', 0);
 
         $this->putJson("/api/admin/categories/$id", ['name' => 'Punime artizanale'])
             ->assertOk()->assertJsonPath('data.slug', 'artizanat');
-        $this->getJson('/api/categories')->assertJsonFragment(['id' => $id, 'name' => 'Punime artizanale', 'slug' => 'artizanat']);
+        $this->getJson('/api/categories')
+            ->assertJsonFragment(['id' => $id, 'name' => 'Punime artizanale', 'slug' => 'artizanat']);
     }
 
     public function test_duplicate_invalid_names_and_slug_collisions_are_handled(): void
@@ -178,7 +180,9 @@ class AdminTaxonomyTest extends TestCase
 
         $this->deleteJson("/api/admin/services/$service->id", ['confirm_name' => $service->name])->assertOk();
         $this->assertDatabaseMissing('services', ['id' => $service->id]);
-        $this->assertDatabaseMissing('business_service', ['business_id' => $business->id, 'service_id' => $service->id]);
+        $this->assertDatabaseMissing('business_service', [
+            'business_id' => $business->id, 'service_id' => $service->id,
+        ]);
         $this->assertSame($businessCount, Business::count());
         $this->getJson('/api/services')->assertJsonMissing(['slug' => 'dergesa']);
         $this->getJson('/api/businesses/'.$business->slug)->assertOk()

@@ -27,11 +27,7 @@ export default function AdminLoginPage({ navigate, onLogin }) {
   }
 
   return (
-    <main
-      id="main"
-      tabIndex="-1"
-      className="container min-h-screen py-8 sm:py-14"
-    >
+    <main id="main" tabIndex="-1" className="container min-h-screen py-8 sm:py-14">
       <div className="mx-auto max-w-md">
         <Link
           href="/"
@@ -41,19 +37,14 @@ export default function AdminLoginPage({ navigate, onLogin }) {
           ← Kthehu te faqja publike
         </Link>
         <div className="mt-10 rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-9">
-          <h1 className="font-display text-4xl leading-tight">
-            Hyr në panel
-          </h1>
+          <h1 className="font-display text-4xl leading-tight">Hyr në panel</h1>
           <p className="mt-3 text-sm leading-6 text-muted">
             Përdorni llogarinë e autorizuar për të parë gjendjen e katalogut.
           </p>
 
           <form className="mt-8 space-y-5" onSubmit={submit}>
             <div>
-              <label
-                htmlFor="admin-email"
-                className="mb-2 block text-sm font-semibold"
-              >
+              <label htmlFor="admin-email" className="mb-2 block text-sm font-semibold">
                 Emaili
               </label>
               <input
@@ -67,10 +58,7 @@ export default function AdminLoginPage({ navigate, onLogin }) {
               />
             </div>
             <div>
-              <label
-                htmlFor="admin-password"
-                className="mb-2 block text-sm font-semibold"
-              >
+              <label htmlFor="admin-password" className="mb-2 block text-sm font-semibold">
                 Fjalëkalimi
               </label>
               <input
@@ -91,18 +79,13 @@ export default function AdminLoginPage({ navigate, onLogin }) {
                 {error}
               </p>
             )}
-            <button
-              type="submit"
-              disabled={busy}
-              className="button-primary w-full"
-            >
+            <button type="submit" disabled={busy} className="button-primary w-full">
               {busy ? 'Duke hyrë…' : 'Hyr në panel'}
             </button>
           </form>
         </div>
         <p className="mt-6 text-center text-xs leading-5 text-muted">
-          Projekt studentor i praktikës profesionale · Nuk është regjistër
-          zyrtar.
+          Projekt studentor i praktikës profesionale · Nuk është regjistër zyrtar.
         </p>
       </div>
     </main>
