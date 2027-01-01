@@ -5,7 +5,7 @@ export default function SearchForm({ value = '', onSearch, id = 'business-search
   useEffect(() => setTerm(value), [value])
   return (
     <form
-      className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-2 shadow-sm sm:flex-row"
+      className="flex flex-col gap-3 card p-2 shadow-sm sm:flex-row"
       role="search"
       onSubmit={(event) => {
         event.preventDefault()

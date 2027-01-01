@@ -93,7 +93,7 @@ export default function AdminLayout({
           <nav
             ref={nav}
             aria-label="Navigimi i administrimit"
-            className="flex gap-1 overflow-x-auto [scrollbar-width:thin] rounded-2xl border border-line bg-white p-1.5 md:block md:p-3"
+            className="flex gap-1 overflow-x-auto [scrollbar-width:thin] card p-1.5 md:block md:p-3"
           >
             {sections.map(([section, label]) => (
               <Link

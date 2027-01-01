@@ -6,7 +6,7 @@ import Icon from '../components/Icon'
 import BusinessCard from '../components/BusinessCard'
 import Advertisement from '../components/Advertisement'
 export default function HomePage({ navigate }) {
-  const [data, setData] = useState(null)
+  const [catalogue, setCatalogue] = useState(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -18,7 +18,7 @@ export default function HomePage({ navigate }) {
     ])
       .then(([categories, businesses]) => {
         if (!controller.signal.aborted)
-          setData({
+          setCatalogue({
             categories: categories.data,
             businesses: businesses.data,
           })
@@ -100,7 +100,7 @@ export default function HomePage({ navigate }) {
       <section className="border-y border-line bg-white/65 py-12 sm:py-16">
         <div className="container">
           <h2 className="section-title">Eksploro sipas kategorisë</h2>
-          {!data && !error && (
+          {!catalogue && !error && (
             <p role="status" className="mt-8">
               Duke ngarkuar katalogun…
             </p>
@@ -113,14 +113,14 @@ export default function HomePage({ navigate }) {
               </button>
             </div>
           )}
-          {data && data.categories.length === 0 && (
+          {catalogue && catalogue.categories.length === 0 && (
             <p className="mt-8 rounded-xl border border-line bg-white p-6 text-muted">
               Kategoritë nuk janë publikuar ende. Mund t’i shohësh bizneset në katalog.
             </p>
           )}
-          {data && data.categories.length > 0 && (
+          {catalogue && catalogue.categories.length > 0 && (
             <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {data.categories.map((category, index) => (
+              {catalogue.categories.map((category, index) => (
                 <Link
                   key={category.id}
                   href={`/bizneset?category=${encodeURIComponent(category.slug)}`}
@@ -147,10 +147,10 @@ export default function HomePage({ navigate }) {
             Të gjitha bizneset <Icon />
           </Link>
         </div>
-        {!data && !error && (
+        {!catalogue && !error && (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="overflow-hidden rounded-2xl border border-line bg-white">
+              <div key={item} className="overflow-hidden card">
                 <div className="aspect-[16/10] bg-sage" />
                 <div className="space-y-3 p-5">
                   <div className="h-3 w-20 rounded bg-sage" />
@@ -161,23 +161,23 @@ export default function HomePage({ navigate }) {
             ))}
           </div>
         )}
-        {error && !data && (
-          <div role="alert" className="mt-8 rounded-2xl border border-line bg-white p-7">
+        {error && !catalogue && (
+          <div role="alert" className="mt-8 card p-7">
             <p className="text-muted">Bizneset nuk u ngarkuan.</p>
             <button className="button-secondary mt-4" onClick={() => setAttempt(attempt + 1)}>
               Provo përsëri
             </button>
           </div>
         )}
-        {data && data.businesses.length > 0 && (
+        {catalogue && catalogue.businesses.length > 0 && (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {data.businesses.map((business) => (
+            {catalogue.businesses.map((business) => (
               <BusinessCard key={business.id} business={business} navigate={navigate} />
             ))}
           </div>
         )}
-        {data && data.businesses.length === 0 && (
-          <p className="mt-8 rounded-2xl border border-line bg-white p-7 text-muted">
+        {catalogue && catalogue.businesses.length === 0 && (
+          <p className="mt-8 card p-7 text-muted">
             Nuk ka biznese të publikuara për t’u shfaqur këtu ende.
           </p>
         )}

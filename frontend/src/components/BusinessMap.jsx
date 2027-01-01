@@ -17,7 +17,7 @@ export default function BusinessMap({
   // A results page with no pin has nothing to show on a map: no card at all.
   if (!profile && !valid.length) return null
   return (
-    <section className="mt-7 rounded-2xl border border-line bg-white p-6 sm:p-8" aria-label={title}>
+    <section className="mt-7 card p-6 sm:p-8" aria-label={title}>
       <h2 className="card-title">{title}</h2>
       {!profile && (
         <p className="mt-4 text-sm leading-6 text-muted">

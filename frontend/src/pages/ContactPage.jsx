@@ -19,7 +19,7 @@ export default function ContactPage({ navigate }) {
             reklamim, na shkruaj me email.
           </p>
         </div>
-        <section className="min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8">
+        <section className="min-w-0 card p-6 sm:p-8">
           <h2 className="card-title text-forest">Na shkruaj me email</h2>
           <p className="mt-4 leading-7 text-muted">
             Dërgo kërkesën tënde në{' '}

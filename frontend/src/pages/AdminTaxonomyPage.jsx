@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import AdminLayout from './AdminLayout'
-import { adminRequest } from '../lib/admin'
+import ErrorBox from '../components/admin/ErrorBox'
+import { adminRequest, isSessionProblem } from '../lib/admin'
 import { countLabel } from '../lib/format'
+import AdminLayout from './AdminLayout'
 
 const sections = {
   categories: {
@@ -24,6 +25,7 @@ const sections = {
   },
 }
 
+// One page for three lists; "kind" is categories, settlements or services.
 export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionExpired }) {
   const section = sections[kind]
   const path = `/api/admin/${kind}`
@@ -37,7 +39,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
   const [busy, setBusy] = useState(false)
-  const [retry, setRetry] = useState(0)
+  const [loadAttempt, setLoadAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -50,21 +52,26 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
       })
       .catch((problem) => {
         if (!active) return
-        if (problem.status === 401 || problem.status === 403) onSessionExpired()
+        if (isSessionProblem(problem)) onSessionExpired()
         else setError(problem.message)
       })
     return () => {
       active = false
     }
-  }, [path, search, retry, onSessionExpired])
+  }, [path, search, loadAttempt, onSessionExpired])
 
-  function reportError(problem) {
-    if (problem.status === 401 || problem.status === 403) {
+  function reload() {
+    setLoadAttempt((attempt) => attempt + 1)
+  }
+
+  function showProblem(problem) {
+    if (isSessionProblem(problem)) {
       onSessionExpired()
       return
     }
-    setErrors(problem.errors || {})
-    setError(Object.keys(problem.errors || {}).length ? '' : problem.message)
+    const fieldErrors = problem.errors || {}
+    setErrors(fieldErrors)
+    setError(Object.keys(fieldErrors).length ? '' : problem.message)
   }
 
   async function createItem(event) {
@@ -80,9 +87,9 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
       setSearchText('')
       setSearch('')
       setFeedback(`${section.definite} u shtua.`)
-      setRetry((count) => count + 1)
+      reload()
     } catch (problem) {
-      reportError(problem)
+      showProblem(problem)
     } finally {
       setBusy(false)
     }
@@ -101,9 +108,9 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
       })
       setEditingId(null)
       setFeedback('Emri u përditësua.')
-      setRetry((count) => count + 1)
+      reload()
     } catch (problem) {
-      reportError(problem)
+      showProblem(problem)
     } finally {
       setBusy(false)
     }
@@ -113,7 +120,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
     let body
     if (kind === 'services') {
       const answer = window.prompt(
-        `Fshirja e shërbimit “${item.name}” heq lidhjen nga ${item.businesses_count} ${item.businesses_count === 1 ? 'biznes' : 'biznese'}, pa fshirë bizneset. Shkruani emrin e saktë për ta konfirmuar:`,
+        `Fshirja e shërbimit “${item.name}” heq lidhjen nga ${countLabel(item.businesses_count, 'biznes', 'biznese')}, pa fshirë bizneset. Shkruani emrin e saktë për ta konfirmuar:`,
         '',
       )
       if (answer === null) return
@@ -133,9 +140,9 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
     try {
       await adminRequest(`${path}/${item.id}`, { method: 'DELETE', body })
       setFeedback(`${section.definite} u fshi.`)
-      setRetry((count) => count + 1)
+      reload()
     } catch (problem) {
-      reportError(problem)
+      showProblem(problem)
     } finally {
       setBusy(false)
     }
@@ -143,7 +150,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
 
   return (
     <AdminLayout title={section.title} current={kind} navigate={navigate} onLogout={onLogout}>
-      <form onSubmit={createItem} className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <form onSubmit={createItem} className="card p-5 sm:p-6">
         <h2 className="font-display text-xl font-semibold text-forest">Shto {section.singular}</h2>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="min-w-0 flex-1 text-sm font-semibold">
@@ -190,34 +197,19 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
       </form>
 
       {feedback && (
-        <p role="status" className="mt-5 rounded-xl bg-emerald-50 p-4 text-emerald-900">
+        <p role="status" className="success-box mt-5">
           {feedback}
         </p>
       )}
       {errors.confirm_name && (
-        <p
-          role="alert"
-          className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"
-        >
+        <p role="alert" className="error-box mt-5">
           {errors.confirm_name[0]}
         </p>
       )}
       {error && (
-        <div
-          role="alert"
-          className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"
-        >
+        <ErrorBox buttonClass="mt-2 underline" onRetry={items === null ? reload : null}>
           <p>{error}</p>
-          {items === null && (
-            <button
-              type="button"
-              className="mt-2 underline"
-              onClick={() => setRetry((count) => count + 1)}
-            >
-              Provo përsëri
-            </button>
-          )}
-        </div>
+        </ErrorBox>
       )}
       {items === null && !error && (
         <p role="status" className="mt-6">
@@ -231,14 +223,12 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
             {search ? ' të gjetura' : ' gjithsej'}
           </p>
           {items.length === 0 && (
-            <p className="mt-4 rounded-2xl border border-line bg-white p-6">
-              Nuk u gjet asnjë {section.singular}.
-            </p>
+            <p className="mt-4 card p-6">Nuk u gjet asnjë {section.singular}.</p>
           )}
           <ul className="mt-4 space-y-3">
             {items.map((item) => (
-              <li key={item.id} className="rounded-2xl border border-line bg-white p-5">
-                {editingId === item.id ? (
+              <li key={item.id} className="card p-5">
+                {editingId === item.id && (
                   <form
                     onSubmit={updateItem}
                     className="flex flex-col gap-3 sm:flex-row sm:items-end"
@@ -276,7 +266,8 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
                       Anulo
                     </button>
                   </form>
-                ) : (
+                )}
+                {editingId !== item.id && (
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="min-w-0">
                       <h2 className="break-words font-display text-lg font-semibold text-forest">
@@ -289,7 +280,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
                     <div className="flex flex-wrap gap-x-4">
                       <button
                         type="button"
-                        className="inline-flex min-h-11 items-center font-semibold text-forest underline"
+                        className="text-link"
                         disabled={busy}
                         onClick={() => {
                           setEditingId(item.id)
@@ -303,7 +294,7 @@ export default function AdminTaxonomyPage({ kind, navigate, onLogout, onSessionE
                       </button>
                       <button
                         type="button"
-                        className="inline-flex min-h-11 items-center font-semibold text-red-900 underline"
+                        className="text-link text-red-900"
                         disabled={busy}
                         onClick={() => deleteItem(item)}
                       >

@@ -29,11 +29,7 @@ export default function AdminLoginPage({ navigate, onLogin }) {
   return (
     <main id="main" tabIndex="-1" className="container min-h-screen py-8 sm:py-14">
       <div className="mx-auto max-w-md">
-        <Link
-          href="/"
-          navigate={navigate}
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-forest underline underline-offset-4"
-        >
+        <Link href="/" navigate={navigate} className="text-link text-sm underline-offset-4">
           ← Kthehu te faqja publike
         </Link>
         <div className="mt-10 rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-9">
@@ -72,10 +68,7 @@ export default function AdminLoginPage({ navigate, onLogin }) {
               />
             </div>
             {error && (
-              <p
-                role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
-              >
+              <p role="alert" className="error-box px-4 py-3 text-sm">
                 {error}
               </p>
             )}

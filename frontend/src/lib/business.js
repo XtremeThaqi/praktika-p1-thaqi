@@ -1,3 +1,9 @@
+export const businessStatusLabels = {
+  draft: 'Draft',
+  published: 'I publikuar',
+  archived: 'I arkivuar',
+}
+
 export function coordinates(business) {
   const { latitude, longitude } = business
   if (

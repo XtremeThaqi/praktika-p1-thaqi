@@ -52,11 +52,16 @@ export default function DirectoryPage({ search, navigate }) {
     return () => controller.abort()
   }, [optionsAttempt])
   function changeFilter(name, value) {
-    const next = new URLSearchParams(search)
-    next.delete('page')
-    if (value) next.set(name, value)
-    else next.delete(name)
-    navigate(`/bizneset${next.size ? `?${next}` : ''}`)
+    const filters = new URLSearchParams(search)
+    filters.delete('page')
+    if (value) filters.set(name, value)
+    else filters.delete(name)
+    navigate(`/bizneset${filters.size ? `?${filters}` : ''}`)
+  }
+  function resultText() {
+    if (result) return countLabel(result.meta.total, 'biznes i gjetur', 'biznese të gjetura')
+    if (error) return 'Kërkimi nuk u përfundua'
+    return 'Duke ngarkuar bizneset…'
   }
   const clearFilters = () => navigate('/bizneset')
   const activeFilters = ['category', 'settlement', 'service', 'has_website', 'has_hours'].filter(
@@ -82,10 +87,7 @@ export default function DirectoryPage({ search, navigate }) {
       </div>
       <div className="mt-9 grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-8">
         <div className="contents lg:block lg:space-y-6">
-          <aside
-            className="rounded-2xl border border-line bg-white p-4 sm:p-5"
-            aria-label="Filtrat e katalogut"
-          >
+          <aside className="card p-4 sm:p-5" aria-label="Filtrat e katalogut">
             <h2 className="text-lg font-semibold text-forest">
               Filtrat {activeFilters > 0 && <span className="text-muted">({activeFilters})</span>}
             </h2>
@@ -167,10 +169,7 @@ export default function DirectoryPage({ search, navigate }) {
                   ['has_website', 'Vetëm biznese me website'],
                   ['has_hours', 'Vetëm me orar të publikuar'],
                 ].map(([name, label]) => (
-                  <label
-                    key={name}
-                    className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"
-                  >
+                  <label key={name} className="check-row cursor-pointer">
                     <input
                       type="checkbox"
                       checked={params.get(name) === '1'}
@@ -192,11 +191,7 @@ export default function DirectoryPage({ search, navigate }) {
           <h2 className="sr-only">Rezultatet e kërkimit</h2>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
             <p role="status" className="font-semibold text-forest">
-              {result
-                ? countLabel(result.meta.total, 'biznes i gjetur', 'biznese të gjetura')
-                : error
-                  ? 'Kërkimi nuk u përfundua'
-                  : 'Duke ngarkuar bizneset…'}
+              {resultText()}
             </p>
             <label className="flex items-center gap-3 text-sm font-medium" htmlFor="sort">
               Renditja
@@ -215,7 +210,7 @@ export default function DirectoryPage({ search, navigate }) {
           {!result && !error && (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
               {[1, 2, 3].map((item) => (
-                <div key={item} className="overflow-hidden rounded-2xl border border-line bg-white">
+                <div key={item} className="overflow-hidden card">
                   <div className="aspect-[16/10] bg-sage" />
                   <div className="space-y-3 p-5">
                     <div className="h-3 w-20 rounded bg-sage" />
@@ -227,7 +222,7 @@ export default function DirectoryPage({ search, navigate }) {
             </div>
           )}
           {error && (
-            <div role="alert" className="rounded-2xl border border-line bg-white p-8">
+            <div role="alert" className="card p-8">
               <h2 className="section-title text-2xl">Nuk mund t’i shfaqim bizneset.</h2>
               <p className="mt-4 text-muted">{error}</p>
               <div className="mt-6 flex flex-wrap gap-3">
@@ -241,7 +236,7 @@ export default function DirectoryPage({ search, navigate }) {
             </div>
           )}
           {result && result.data.length === 0 && (
-            <div className="rounded-2xl border border-line bg-white p-8 text-center">
+            <div className="card p-8 text-center">
               <h2 className="section-title text-2xl">
                 {result.meta.total > 0 ? 'Kjo faqe nuk ka biznese.' : 'Nuk u gjet asnjë biznes.'}
               </h2>

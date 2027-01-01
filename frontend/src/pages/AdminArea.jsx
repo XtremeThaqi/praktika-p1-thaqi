@@ -6,12 +6,12 @@ import AdminLoginPage from './AdminLoginPage'
 import AdminTaxonomyPage from './AdminTaxonomyPage'
 import AdminAdvertisementListPage from './AdminAdvertisementListPage'
 import AdminAdvertisementFormPage from './AdminAdvertisementFormPage'
-import { adminRequest, logoutAdmin } from '../lib/admin'
+import { adminRequest, isSessionProblem, logoutAdmin } from '../lib/admin'
 
 export default function AdminArea({ pathname, search, navigate }) {
   const [user, setUser] = useState(undefined)
   const [error, setError] = useState('')
-  const [retry, setRetry] = useState(0)
+  const [loadAttempt, setLoadAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -23,13 +23,13 @@ export default function AdminArea({ pathname, search, navigate }) {
       })
       .catch((problem) => {
         if (!active) return
-        if (problem.status === 401 || problem.status === 403) setUser(null)
+        if (isSessionProblem(problem)) setUser(null)
         else setError(problem.message)
       })
     return () => {
       active = false
     }
-  }, [pathname, retry])
+  }, [pathname, loadAttempt])
 
   useEffect(() => {
     if (error || user === undefined) return
@@ -57,7 +57,7 @@ export default function AdminArea({ pathname, search, navigate }) {
         <button
           type="button"
           className="button-secondary mt-5"
-          onClick={() => setRetry((count) => count + 1)}
+          onClick={() => setLoadAttempt(loadAttempt + 1)}
         >
           Provo përsëri
         </button>

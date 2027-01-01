@@ -1,3 +1,9 @@
+function errorMessage(status) {
+  if (status === 422) return 'Filtrat nuk janë të vlefshëm. Pastroji dhe provo përsëri.'
+  if (status === 404) return 'Ky profil nuk ekziston ose nuk është më i publikuar.'
+  return 'Të dhënat nuk u ngarkuan. Provo përsëri.'
+}
+
 export async function getJson(path, signal) {
   let response
   try {
@@ -10,13 +16,7 @@ export async function getJson(path, signal) {
     throw new Error('Lidhja me katalogun nuk u realizua. Provo përsëri.')
   }
   if (!response.ok) {
-    const error = new Error(
-      response.status === 422
-        ? 'Filtrat nuk janë të vlefshëm. Pastroji dhe provo përsëri.'
-        : response.status === 404
-          ? 'Ky profil nuk ekziston ose nuk është më i publikuar.'
-          : 'Të dhënat nuk u ngarkuan. Provo përsëri.',
-    )
+    const error = new Error(errorMessage(response.status))
     error.status = response.status
     throw error
   }

@@ -49,6 +49,7 @@ export default function BusinessPage({ slug, navigate }) {
       })
     return () => controller.abort()
   }, [slug, attempt])
+  const photoColumns = business?.images.length > 1 ? 'sm:grid-cols-2' : ''
   const mapBusinesses = useMemo(() => (business ? [business] : []), [business])
 
   return (
@@ -62,7 +63,7 @@ export default function BusinessPage({ slug, navigate }) {
       </Link>
       {!business && !error && <p role="status">Duke ngarkuar profilin…</p>}
       {error && (
-        <div role="alert" className="rounded-2xl border border-line bg-white p-8">
+        <div role="alert" className="card p-8">
           <h1 className="section-title">
             {error.status === 404 ? 'Biznesi nuk u gjet' : 'Profili nuk u ngarkua'}
           </h1>
@@ -89,7 +90,7 @@ export default function BusinessPage({ slug, navigate }) {
       )}
       {business && (
         <>
-          <header className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+          <header className="card p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
               <p className="eyebrow">{business.category?.name || 'Biznes lokal'}</p>
               {business.is_demo && <DemoBadge />}
@@ -103,7 +104,7 @@ export default function BusinessPage({ slug, navigate }) {
           {/* Two columns on large screens; on phones the contact card comes first. */}
           <div className="mt-7 grid items-start gap-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <div className="contents lg:block lg:min-w-0 lg:space-y-7">
-              <section className="order-2 min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8 lg:order-none">
+              <section className="order-2 min-w-0 card p-6 sm:p-8 lg:order-none">
                 <h2 className="card-title">Rreth biznesit</h2>
                 <p className="mt-4 max-w-prose whitespace-pre-line break-words leading-8 text-muted">
                   {business.description || 'Përshkrimi nuk është publikuar.'}
@@ -124,12 +125,10 @@ export default function BusinessPage({ slug, navigate }) {
                   <p className="mt-4 text-muted">Shërbimet nuk janë publikuar.</p>
                 )}
               </section>
-              <section className="order-4 min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8 lg:order-none">
+              <section className="order-4 min-w-0 card p-6 sm:p-8 lg:order-none">
                 <h2 className="card-title">Fotografi</h2>
                 {business.images.length ? (
-                  <div
-                    className={`mt-4 grid gap-4 ${business.images.length > 1 ? 'sm:grid-cols-2' : ''}`}
-                  >
+                  <div className={`mt-4 grid gap-4 ${photoColumns}`}>
                     {business.images.map((image) => (
                       <ProfileImage key={image.id} image={image} name={business.name} />
                     ))}
@@ -181,7 +180,7 @@ function ContactCard({ business, navigate }) {
     .map(([name, url]) => [name, safeWebsite(url)])
     .filter(([, url]) => url)
   return (
-    <section className="order-1 min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8 lg:order-none">
+    <section className="order-1 min-w-0 card p-6 sm:p-8 lg:order-none">
       <h2 className="card-title">Kontakti</h2>
       {hasContactDetails(business) ? (
         <dl className="mt-4 space-y-3 break-words text-sm">
@@ -254,11 +253,7 @@ function ContactCard({ business, navigate }) {
         </div>
       )}
       <p className="mt-5 border-t border-line pt-3 text-sm">
-        <Link
-          href="/kontakt"
-          navigate={navigate}
-          className="inline-flex min-h-11 items-center font-semibold text-forest underline underline-offset-4"
-        >
+        <Link href="/kontakt" navigate={navigate} className="text-link underline-offset-4">
           Dërgo një korrigjim
         </Link>
       </p>

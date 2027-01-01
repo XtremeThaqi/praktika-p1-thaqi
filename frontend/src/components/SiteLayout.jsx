@@ -18,18 +18,18 @@ export default function SiteLayout({ children, pathname, navigate }) {
     },
   ]
   useEffect(() => setMenuOpen(false), [pathname])
+  // A business profile belongs to "Bizneset" in the menu.
+  function isCurrent(href) {
+    return pathname === href || (href === '/bizneset' && pathname.startsWith('/bizneset/'))
+  }
   function navigationLinks() {
     return navigation.map((item) => (
       <Link
         key={item.href}
         href={item.href}
         navigate={navigate}
-        aria-current={
-          pathname === item.href || (item.href === '/bizneset' && pathname.startsWith('/bizneset/'))
-            ? 'page'
-            : undefined
-        }
-        className={`nav-link ${pathname === item.href || (item.href === '/bizneset' && pathname.startsWith('/bizneset/')) ? 'nav-link-active' : ''}`}
+        aria-current={isCurrent(item.href) ? 'page' : undefined}
+        className={`nav-link ${isCurrent(item.href) ? 'nav-link-active' : ''}`}
       >
         {item.label}
       </Link>

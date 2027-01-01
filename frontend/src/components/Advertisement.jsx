@@ -25,12 +25,12 @@ export default function Advertisement({ placement, navigate }) {
         .then((result) => {
           if (!signal.aborted) {
             window.clearTimeout(expiryTimer)
-            const next = result.data[0] || null
-            const remaining = next
-              ? remainingAdvertisementTime(next, performance.now() - requestStarted)
+            const newAdvertisement = result.data[0] || null
+            const remaining = newAdvertisement
+              ? remainingAdvertisementTime(newAdvertisement, performance.now() - requestStarted)
               : 0
-            expiresAt = next && remaining > 0 ? performance.now() + remaining : 0
-            setAdvertisement(expiresAt ? next : null)
+            expiresAt = remaining > 0 ? performance.now() + remaining : 0
+            setAdvertisement(expiresAt ? newAdvertisement : null)
             setImageFailed(false)
             if (expiresAt) {
               expiryTimer = window.setTimeout(() => {
@@ -38,7 +38,8 @@ export default function Advertisement({ placement, navigate }) {
                 expiresAt = 0
                 load()
               }, Math.floor(remaining))
-            } else if (next) {
+            } else if (newAdvertisement) {
+              // It ended while the answer was on its way: ask again for the next one.
               expiryTimer = window.setTimeout(load, 250)
             }
           }
@@ -90,6 +91,8 @@ export function AdvertisementCard({
   // 256 px tall) so it doesn't outweigh the page; the sidebar slot stays stacked.
   const banner = placement === 'home_banner'
   const showImage = advertisement.image_path && !imageFailed
+  const spaceAboveText = showImage ? 'mt-4 @xl:mt-0' : ''
+  const spaceAboveName = advertisement.business.category ? 'mt-1' : 'mt-3'
   return (
     <div className="@container">
       <aside
@@ -106,7 +109,7 @@ export function AdvertisementCard({
             onError={onImageError}
           />
         )}
-        <div className={banner ? `min-w-0 ${showImage ? 'mt-4 @xl:mt-0' : ''}` : ''}>
+        <div className={banner ? `min-w-0 ${spaceAboveText}` : ''}>
           {banner && <p className="eyebrow text-sponsor-ink">Reklamë</p>}
           {banner && advertisement.business.category && (
             <p className="mt-4 text-xs font-semibold uppercase tracking-[0.13em] text-forest">
@@ -116,7 +119,7 @@ export function AdvertisementCard({
           <p
             className={
               banner
-                ? `${advertisement.business.category ? 'mt-1' : 'mt-3'} font-display text-2xl leading-tight`
+                ? `${spaceAboveName} font-display text-2xl leading-tight`
                 : 'mt-4 font-semibold'
             }
           >

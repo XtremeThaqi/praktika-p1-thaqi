@@ -7,7 +7,7 @@ export default function BusinessCard({ business, navigate }) {
   const [failedImage, setFailedImage] = useState(false)
   const image = business.image
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-[border-color,box-shadow] hover:border-forest/30 hover:shadow-card-hover focus-within:border-forest/50">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden card shadow-card transition-[border-color,box-shadow] hover:border-forest/30 hover:shadow-card-hover focus-within:border-forest/50">
       <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden border-b border-line bg-sage-light">
         {image && !failedImage ? (
           <img

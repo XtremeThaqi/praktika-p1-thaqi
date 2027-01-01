@@ -1,20 +1,11 @@
 import { useEffect, useState } from 'react'
 import Link from '../components/Link'
-import { adminRequest } from '../lib/admin'
-import AdminLayout from './AdminLayout'
+import ErrorBox from '../components/admin/ErrorBox'
+import PageButtons from '../components/admin/PageButtons'
+import { adminRequest, fullErrorMessage, isSessionProblem } from '../lib/admin'
+import { advertisementStatusLabels, placementLabels } from '../lib/advertisementLabels'
 import { countLabel } from '../lib/format'
-
-export const placementLabels = {
-  home_banner: 'Banner në ballinë',
-  results_sidebar: 'Pranë rezultateve',
-}
-export const statusLabels = {
-  active_now: 'Aktive',
-  scheduled: 'E planifikuar',
-  expired: 'E skaduar',
-  disabled: 'E çaktivizuar',
-  unpublished_business: 'Biznesi jo i publikuar',
-}
+import AdminLayout from './AdminLayout'
 
 export default function AdminAdvertisementListPage({
   search,
@@ -23,71 +14,74 @@ export default function AdminAdvertisementListPage({
   onSessionExpired,
 }) {
   const params = new URLSearchParams(search)
-  const q = params.get('q') || ''
+  const searchedName = params.get('q') || ''
   const placement = params.get('placement') || ''
   const status = params.get('status') || ''
   const page = Number(params.get('page') || 1)
-  const [query, setQuery] = useState(q)
-  const [result, setResult] = useState(null)
+  const [searchText, setSearchText] = useState(searchedName)
+  const [list, setList] = useState(null)
   const [error, setError] = useState('')
-  const [retry, setRetry] = useState(0)
+  const [loadAttempt, setLoadAttempt] = useState(0)
   const [busyId, setBusyId] = useState(null)
 
   useEffect(() => {
-    setQuery(q)
-  }, [q])
+    setSearchText(searchedName)
+  }, [searchedName])
   useEffect(() => {
     let active = true
-    setResult(null)
+    setList(null)
     setError('')
     adminRequest('/api/admin/advertisements' + search)
-      .then((data) => {
-        if (active) setResult(data)
+      .then((result) => {
+        if (active) setList(result)
       })
       .catch((problem) => {
         if (!active) return
-        if ([401, 403].includes(problem.status)) onSessionExpired()
+        if (isSessionProblem(problem)) onSessionExpired()
         else setError(problem.message)
       })
     return () => {
       active = false
     }
-  }, [search, retry, onSessionExpired])
+  }, [search, loadAttempt, onSessionExpired])
 
-  function changeFilters(nextQuery, nextPlacement, nextStatus, nextPage = 1) {
-    const next = new URLSearchParams()
-    if (nextQuery.trim()) next.set('q', nextQuery.trim())
-    if (nextPlacement) next.set('placement', nextPlacement)
-    if (nextStatus) next.set('status', nextStatus)
-    if (nextPage > 1) next.set('page', String(nextPage))
-    navigate('/admin/advertisements' + (next.size ? '?' + next : ''))
+  function reload() {
+    setLoadAttempt((attempt) => attempt + 1)
   }
 
-  async function changeState(advertisement, action) {
-    const deleting = action === 'delete'
-    const message = deleting
-      ? `A dëshironi ta fshini reklamën #${advertisement.id} të biznesit “${advertisement.business.name}”? Biznesi nuk fshihet.`
-      : `A dëshironi ta ${advertisement.is_active ? 'çaktivizoni' : 'aktivizoni'} reklamën #${advertisement.id} të biznesit “${advertisement.business.name}”?`
-    if (!window.confirm(message)) return
-    setBusyId(advertisement.id)
+  // The filters live in the address bar, so Back and a reload keep them.
+  function changeFilters(newName, newPlacement, newStatus, newPage = 1) {
+    const filters = new URLSearchParams()
+    if (newName.trim()) filters.set('q', newName.trim())
+    if (newPlacement) filters.set('placement', newPlacement)
+    if (newStatus) filters.set('status', newStatus)
+    if (newPage > 1) filters.set('page', String(newPage))
+    navigate('/admin/advertisements' + (filters.size ? '?' + filters : ''))
+  }
+
+  function toggleAdvertisement(ad) {
+    const verb = ad.is_active ? 'çaktivizoni' : 'aktivizoni'
+    if (!window.confirm(`A dëshironi ta ${verb} ${fullName(ad)}?`)) return
+    sendChange(ad, `/api/admin/advertisements/${ad.id}/toggle`, {
+      method: 'PATCH',
+      body: JSON.stringify({ is_active: !ad.is_active }),
+    })
+  }
+
+  function deleteAdvertisement(ad) {
+    if (!window.confirm(`A dëshironi ta fshini ${fullName(ad)}? Biznesi nuk fshihet.`)) return
+    sendChange(ad, `/api/admin/advertisements/${ad.id}`, { method: 'DELETE' })
+  }
+
+  async function sendChange(ad, path, options) {
+    setBusyId(ad.id)
     setError('')
     try {
-      await adminRequest(
-        `/api/admin/advertisements/${advertisement.id}${deleting ? '' : '/toggle'}`,
-        {
-          method: deleting ? 'DELETE' : 'PATCH',
-          ...(!deleting && { body: JSON.stringify({ is_active: !advertisement.is_active }) }),
-        },
-      )
-      setRetry((value) => value + 1)
+      await adminRequest(path, options)
+      reload()
     } catch (problem) {
-      if ([401, 403].includes(problem.status)) onSessionExpired()
-      else
-        setError(
-          Object.values(problem.errors || {})
-            .flat()
-            .join(' ') || problem.message,
-        )
+      if (isSessionProblem(problem)) onSessionExpired()
+      else setError(fullErrorMessage(problem))
     } finally {
       setBusyId(null)
     }
@@ -106,18 +100,18 @@ export default function AdminAdvertisementListPage({
       }
     >
       <form
-        className="grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_170px_170px_auto]"
+        className="grid gap-3 card p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_170px_170px_auto]"
         onSubmit={(event) => {
           event.preventDefault()
-          changeFilters(query, placement, status)
+          changeFilters(searchText, placement, status)
         }}
       >
         <label className="min-w-0 text-sm font-semibold">
           Kërko biznesin
           <input
             className="field mt-2"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
           />
         </label>
         <label className="min-w-0 text-sm font-semibold">
@@ -125,7 +119,7 @@ export default function AdminAdvertisementListPage({
           <select
             className="field mt-2"
             value={placement}
-            onChange={(event) => changeFilters(query, event.target.value, status)}
+            onChange={(event) => changeFilters(searchText, event.target.value, status)}
           >
             <option value="">Të gjitha</option>
             {Object.entries(placementLabels).map(([value, label]) => (
@@ -140,10 +134,10 @@ export default function AdminAdvertisementListPage({
           <select
             className="field mt-2"
             value={status}
-            onChange={(event) => changeFilters(query, placement, event.target.value)}
+            onChange={(event) => changeFilters(searchText, placement, event.target.value)}
           >
             <option value="">Të gjitha</option>
-            {Object.entries(statusLabels).map(([value, label]) => (
+            {Object.entries(advertisementStatusLabels).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -154,39 +148,21 @@ export default function AdminAdvertisementListPage({
           Kërko
         </button>
       </form>
-      {error && (
-        <div
-          role="alert"
-          className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"
-        >
-          {error}{' '}
-          {!result && (
-            <button
-              type="button"
-              className="ml-2 underline"
-              onClick={() => setRetry((value) => value + 1)}
-            >
-              Provo përsëri
-            </button>
-          )}
-        </div>
-      )}
-      {!result && !error && (
+      {error && <ErrorBox onRetry={list ? null : reload}>{error}</ErrorBox>}
+      {!list && !error && (
         <p role="status" className="mt-6">
           Duke ngarkuar reklamat…
         </p>
       )}
-      {result && (
+      {list && (
         <>
           <p className="mt-6 text-sm text-muted">
-            {countLabel(result.total, 'reklamë', 'reklama')} gjithsej
+            {countLabel(list.total, 'reklamë', 'reklama')} gjithsej
           </p>
-          {result.data.length === 0 ? (
-            <p className="mt-4 rounded-2xl border border-line bg-white p-6">
-              Nuk u gjet asnjë reklamë.
-            </p>
+          {list.data.length === 0 ? (
+            <p className="mt-4 card p-6">Nuk u gjet asnjë reklamë.</p>
           ) : (
-            <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
+            <div className="mt-4 overflow-x-auto card">
               <table className="w-full min-w-[950px] text-left text-sm">
                 <thead className="bg-mist text-forest">
                   <tr>
@@ -199,7 +175,7 @@ export default function AdminAdvertisementListPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {result.data.map((ad) => (
+                  {list.data.map((ad) => (
                     <tr key={ad.id} className="border-t border-line align-top">
                       <th scope="row" className="p-4 font-semibold">
                         <div className="flex items-start gap-3">
@@ -228,29 +204,29 @@ export default function AdminAdvertisementListPage({
                         {ad.ends_at_local.replace('T', ' ')}
                       </td>
                       <td className="p-4">{ad.priority}</td>
-                      <td className="p-4">{statusLabels[ad.status]}</td>
+                      <td className="p-4">{advertisementStatusLabels[ad.status]}</td>
                       <td className="px-4 py-1.5">
                         <div className="flex flex-wrap gap-x-4">
                           <Link
                             href={`/admin/advertisements/${ad.id}`}
                             navigate={navigate}
-                            className="inline-flex min-h-11 items-center font-semibold text-forest underline"
+                            className="text-link"
                           >
                             Ndrysho
                           </Link>
                           <button
                             type="button"
                             disabled={busyId !== null}
-                            className="inline-flex min-h-11 items-center font-semibold text-forest underline"
-                            onClick={() => changeState(ad, 'toggle')}
+                            className="text-link"
+                            onClick={() => toggleAdvertisement(ad)}
                           >
                             {ad.is_active ? 'Çaktivizo' : 'Aktivizo'}
                           </button>
                           <button
                             type="button"
                             disabled={busyId !== null}
-                            className="inline-flex min-h-11 items-center font-semibold text-red-900 underline"
-                            onClick={() => changeState(ad, 'delete')}
+                            className="text-link text-red-900"
+                            onClick={() => deleteAdvertisement(ad)}
                           >
                             Fshi
                           </button>
@@ -262,31 +238,17 @@ export default function AdminAdvertisementListPage({
               </table>
             </div>
           )}
-          {result.last_page > 1 && (
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                className="button-secondary"
-                disabled={page <= 1}
-                onClick={() => changeFilters(q, placement, status, page - 1)}
-              >
-                Faqja e mëparshme
-              </button>
-              <span className="text-sm">
-                Faqja {result.current_page} nga {result.last_page}
-              </span>
-              <button
-                type="button"
-                className="button-secondary"
-                disabled={page >= result.last_page}
-                onClick={() => changeFilters(q, placement, status, page + 1)}
-              >
-                Faqja tjetër
-              </button>
-            </div>
-          )}
+          <PageButtons
+            page={page}
+            list={list}
+            onChange={(newPage) => changeFilters(searchedName, placement, status, newPage)}
+          />
         </>
       )}
     </AdminLayout>
   )
+}
+
+function fullName(ad) {
+  return `reklamën #${ad.id} të biznesit “${ad.business.name}”`
 }

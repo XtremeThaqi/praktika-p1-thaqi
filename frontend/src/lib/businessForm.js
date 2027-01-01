@@ -1,11 +1,81 @@
 export const days = ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë']
-export const displayDays = [1, 2, 3, 4, 5, 6, 0]
+// The database counts from Sunday (0), but the form starts on Monday.
+const displayDays = [1, 2, 3, 4, 5, 6, 0]
+const hourParts = ['day_of_week', 'is_closed', 'opens_at', 'closes_at']
+
+export const emptyBusinessForm = {
+  name: '',
+  description: '',
+  category_id: '',
+  settlement_id: '',
+  phone: '',
+  address: '',
+  latitude: '',
+  longitude: '',
+  location_verified: false,
+  is_demo: false,
+  is_featured: false,
+  email: '',
+  website: '',
+  social_links: { facebook: '', instagram: '', linkedin: '' },
+  services: [],
+  status: 'draft',
+}
+
+// Form fields can't hold null, so empty database values become ''.
+export function formFromBusiness(business) {
+  return {
+    ...emptyBusinessForm,
+    ...business,
+    category_id: business.category_id || '',
+    settlement_id: business.settlement_id || '',
+    latitude: business.latitude ?? '',
+    longitude: business.longitude ?? '',
+    social_links: { ...emptyBusinessForm.social_links, ...(business.social_links || {}) },
+    services: business.services.map((service) => service.id),
+  }
+}
+
+// The form always shows seven days; the database has only the days with known hours.
+export function hoursFromBusiness(business) {
+  return blankHours().map((blankDay) => {
+    const savedDay = business.hours.find((hour) => hour.day_of_week === blankDay.day_of_week)
+    if (!savedDay) return blankDay
+    return {
+      ...savedDay,
+      enabled: true,
+      opens_at: savedDay.opens_at?.slice(0, 5) || '',
+      closes_at: savedDay.closes_at?.slice(0, 5) || '',
+    }
+  })
+}
+
+// The opposite of formFromBusiness: empty fields go to the server as null.
+export function businessDetails(form, hours) {
+  const filledLinks = Object.entries(form.social_links).filter(([, url]) => url)
+  return {
+    ...form,
+    status: 'draft',
+    category_id: form.category_id ? Number(form.category_id) : null,
+    settlement_id: form.settlement_id ? Number(form.settlement_id) : null,
+    latitude: form.latitude === '' ? null : form.latitude,
+    longitude: form.longitude === '' ? null : form.longitude,
+    website: form.website || null,
+    email: form.email || null,
+    description: form.description || null,
+    address: form.address || null,
+    phone: form.phone || null,
+    social_links: Object.fromEntries(filledLinks),
+    hours: activeHours(hours),
+  }
+}
 
 export function isRequired(field, intent, status, isDemo = false) {
   if (field === 'name') return true
   if (intent !== 'publish' && status !== 'published') return false
-  if (field === 'location_verified') return !isDemo
-  if (['phone', 'address', 'latitude', 'longitude'].includes(field)) return !isDemo
+  if (['phone', 'address', 'latitude', 'longitude', 'location_verified'].includes(field)) {
+    return !isDemo
+  }
   return ['description', 'category_id', 'settlement_id'].includes(field)
 }
 
@@ -30,6 +100,25 @@ export function activeHours(hours) {
     }))
 }
 
+// "services.0" and "hours.0" are about one entry of a list: show them with the whole list.
+export function listErrors(list, errors) {
+  const keys = Object.keys(errors).filter((key) => {
+    const parts = key.split('.')
+    return parts[0] === list && parts.length <= 2
+  })
+  return keys.flatMap((key) => errors[key])
+}
+
+// The server numbers only the days it received, so "hours.1" is the second enabled day.
+export function errorsOfDay(day, hours, errors) {
+  const index = activeHours(hours).findIndex((hour) => hour.day_of_week === day)
+  const dayErrors = {}
+  if (index === -1) return dayErrors
+  for (const part of hourParts) dayErrors[part] = errors[`hours.${index}.${part}`]
+  return dayErrors
+}
+
+// From the server's name of an error to the name of the field in the form.
 export function fieldForError(key, hours) {
   if (/^hours(?:\.\d+)?$/.test(key)) return 'hours'
   const hour = /^hours\.(\d+)\.(.+)$/.exec(key)
@@ -39,8 +128,6 @@ export function fieldForError(key, hours) {
   }
   if (key.startsWith('services.')) return 'services'
   if (key.startsWith('social_links.')) return key.replace('.', '-')
-  if (key === 'alt_text' || key === 'kind') return key
-  if (key === 'image') return 'image'
   return key
 }
 
@@ -68,9 +155,7 @@ export function firstInvalidField(errors, hours) {
     'longitude',
     'location_verified',
     'services',
-    ...displayDays.flatMap((day) =>
-      ['day_of_week', 'is_closed', 'opens_at', 'closes_at'].map((part) => `hours-${day}-${part}`),
-    ),
+    ...displayDays.flatMap((day) => hourParts.map((part) => `hours-${day}-${part}`)),
     'image',
     'kind',
     'alt_text',
