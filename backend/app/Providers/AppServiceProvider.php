@@ -10,23 +10,11 @@ use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
-
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        // Behind Vercel and Render every request reaches Laravel from the same proxy
-        // address, so an IP-only key would make one shared bucket for all visitors.
-        // Keying on the email limits guessing per account without letting one person
-        // lock everyone out. X-Forwarded-For is not trusted, so it cannot reset the key.
+        // Behind Vercel and Render all visitors have the same proxy address. With a limit only
+        // per address, one person could block the login for everyone, so we also use the email.
+        // We don't trust X-Forwarded-For: an attacker could change it to get new attempts.
         RateLimiter::for('admin-login', function (Request $request) {
             $email = $request->input('email');
 

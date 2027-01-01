@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Advertisement;
 use App\Models\BusinessImage;
 use App\Rules\SafeImage;
+use App\Support\SearchText;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -31,10 +33,10 @@ class AdminAdvertisementController extends Controller
         ]);
         $query = Advertisement::with('business:id,name,slug,status,is_demo');
         if (filled($filters['q'] ?? null)) {
-            $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($filters['q']))).'%';
+            $name = SearchText::likePattern(trim($filters['q']));
             $query->whereHas(
                 'business',
-                fn ($businesses) => $businesses->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$term])
+                fn ($businesses) => $businesses->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$name])
             );
         }
         if (isset($filters['placement'])) {
@@ -63,39 +65,27 @@ class AdminAdvertisementController extends Controller
         }
         $page = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(12)
             ->withPath('/api/admin/advertisements')->withQueryString();
-        $page->getCollection()->transform(fn (Advertisement $advertisement) => $this->data($advertisement, $now));
+        $page->getCollection()->transform(
+            fn (Advertisement $advertisement) => $this->fieldsForAdmin($advertisement, $now)
+        );
 
         return response()->json($page)->header('Cache-Control', 'no-store');
     }
 
     public function show(Advertisement $advertisement): JsonResponse
     {
-        return $this->detail($advertisement);
+        return $this->advertisementResponse($advertisement);
     }
 
     public function store(Request $request): JsonResponse
     {
         $data = $this->validatedFields($request);
-        $image = $request->validate([
-            'image' => ['nullable', new SafeImage],
-            'business_image_id' => ['nullable', 'integer'],
-        ]);
-        $photo = $this->selectedPhoto($image['business_image_id'] ?? null, (int) $data['business_id']);
-        if (isset($image['image']) === (bool) $photo) {
-            throw ValidationException::withMessages([
-                'image' => 'Zgjidhni një fotografi të biznesit ose ngarkoni një banner.',
-            ]);
-        }
+        $image = $this->chosenImage($request, (int) $data['business_id']);
         $storedPath = null;
         try {
-            $advertisement = DB::transaction(function () use ($data, $image, $photo, &$storedPath) {
+            $advertisement = DB::transaction(function () use ($data, $image, &$storedPath) {
                 $advertisement = Advertisement::create($data + ['image_path' => '/storage/pending']);
-                $storedPath = $photo
-                    ? $this->copyPhoto($photo, $advertisement->id)
-                    : $image['image']->store('advertisements/'.$advertisement->id, 'public');
-                if (! $storedPath) {
-                    throw ValidationException::withMessages(['image' => 'Imazhi nuk mund të ruhej. Provoni përsëri.']);
-                }
+                $storedPath = $this->saveImage($image, $advertisement->id);
                 $advertisement->update(['image_path' => '/storage/'.$storedPath]);
 
                 return $advertisement;
@@ -107,7 +97,7 @@ class AdminAdvertisementController extends Controller
             throw $error;
         }
 
-        return $this->detail($advertisement, 201);
+        return $this->advertisementResponse($advertisement, 201);
     }
 
     public function update(Request $request, Advertisement $advertisement): JsonResponse
@@ -120,31 +110,14 @@ class AdminAdvertisementController extends Controller
         }
         $advertisement->update($data);
 
-        return $this->detail($advertisement);
+        return $this->advertisementResponse($advertisement);
     }
 
     public function replaceImage(Request $request, Advertisement $advertisement): JsonResponse
     {
         $data = $request->has('business_id') ? $this->validatedFields($request) : [];
-        $image = $request->validate([
-            'image' => ['nullable', new SafeImage],
-            'business_image_id' => ['nullable', 'integer'],
-        ]);
-        $photo = $this->selectedPhoto(
-            $image['business_image_id'] ?? null,
-            $data['business_id'] ?? $advertisement->business_id
-        );
-        if (isset($image['image']) === (bool) $photo) {
-            throw ValidationException::withMessages([
-                'image' => 'Zgjidhni një fotografi të biznesit ose ngarkoni një banner.',
-            ]);
-        }
-        $newPath = $photo
-            ? $this->copyPhoto($photo, $advertisement->id)
-            : $image['image']->store('advertisements/'.$advertisement->id, 'public');
-        if (! $newPath) {
-            throw ValidationException::withMessages(['image' => 'Imazhi nuk mund të ruhej. Provoni përsëri.']);
-        }
+        $image = $this->chosenImage($request, (int) ($data['business_id'] ?? $advertisement->business_id));
+        $newPath = $this->saveImage($image, $advertisement->id);
         $oldPath = $advertisement->image_path;
         try {
             DB::transaction(fn () => $advertisement->update($data + ['image_path' => '/storage/'.$newPath]));
@@ -154,7 +127,7 @@ class AdminAdvertisementController extends Controller
         }
         $this->deleteOwnedImage($advertisement->id, $oldPath);
 
-        return $this->detail($advertisement);
+        return $this->advertisementResponse($advertisement);
     }
 
     public function toggle(Request $request, Advertisement $advertisement): JsonResponse
@@ -162,7 +135,7 @@ class AdminAdvertisementController extends Controller
         $data = $request->validate(['is_active' => ['required', 'boolean']]);
         $advertisement->update($data);
 
-        return $this->detail($advertisement);
+        return $this->advertisementResponse($advertisement);
     }
 
     public function destroy(Advertisement $advertisement): JsonResponse
@@ -206,13 +179,17 @@ class AdminAdvertisementController extends Controller
         return $data;
     }
 
+    // When the clock goes back in autumn, one hour exists twice. When it goes forward in spring,
+    // one hour does not exist. So we try the clock offsets of the days around the date and keep
+    // the times that show the same local hour: there must be exactly one.
     private function localToUtc(string $value, string $field): CarbonImmutable
     {
+        $twoDays = 2 * 24 * 60 * 60;
         $zone = new \DateTimeZone(self::ZONE);
         $localAsUtc = \DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value, new \DateTimeZone('UTC'));
         $offsets = array_unique(array_column($zone->getTransitions(
-            $localAsUtc->getTimestamp() - 172800,
-            $localAsUtc->getTimestamp() + 172800
+            $localAsUtc->getTimestamp() - $twoDays,
+            $localAsUtc->getTimestamp() + $twoDays
         ), 'offset'));
         $matches = [];
         foreach ($offsets as $offset) {
@@ -238,6 +215,38 @@ class AdminAdvertisementController extends Controller
             && ! Advertisement::where('image_path', $path)->exists()) {
             Storage::disk('public')->delete(substr($path, strlen('/storage/')));
         }
+    }
+
+    /** The request has a new file or the id of a business photo: exactly one of them. */
+    private function chosenImage(Request $request, int $businessId): UploadedFile|BusinessImage
+    {
+        $data = $request->validate([
+            'image' => ['nullable', new SafeImage],
+            'business_image_id' => ['nullable', 'integer'],
+        ]);
+        $file = $data['image'] ?? null;
+        $photo = $this->selectedPhoto($data['business_image_id'] ?? null, $businessId);
+        if (($file && $photo) || (! $file && ! $photo)) {
+            throw ValidationException::withMessages([
+                'image' => 'Zgjidhni një fotografi të biznesit ose ngarkoni një banner.',
+            ]);
+        }
+
+        return $file ?? $photo;
+    }
+
+    /** Returns the path in the public storage. */
+    private function saveImage(UploadedFile|BusinessImage $image, int $advertisementId): string
+    {
+        if ($image instanceof BusinessImage) {
+            return $this->copyPhoto($image, $advertisementId);
+        }
+        $path = $image->store('advertisements/'.$advertisementId, 'public');
+        if (! $path) {
+            throw ValidationException::withMessages(['image' => 'Imazhi nuk mund të ruhej. Provoni përsëri.']);
+        }
+
+        return $path;
     }
 
     private function selectedPhoto(?int $id, int $businessId): ?BusinessImage
@@ -284,28 +293,34 @@ class AdminAdvertisementController extends Controller
         return $target;
     }
 
-    private function detail(Advertisement $advertisement, int $status = 200): JsonResponse
+    private function advertisementResponse(Advertisement $advertisement, int $status = 200): JsonResponse
     {
         $advertisement->refresh()->load('business:id,name,slug,status,is_demo');
 
-        return response()->json(['data' => $this->data($advertisement, now())], $status)
+        return response()->json(['data' => $this->fieldsForAdmin($advertisement, now())], $status)
             ->header('Cache-Control', 'no-store');
     }
 
-    private function data(Advertisement $advertisement, \DateTimeInterface $now): array
+    private function statusAt(Advertisement $advertisement, \DateTimeInterface $now): string
     {
         if (! $advertisement->is_active) {
-            $state = 'disabled';
-        } elseif ($advertisement->business->status !== 'published') {
-            $state = 'unpublished_business';
-        } elseif ($advertisement->starts_at > $now) {
-            $state = 'scheduled';
-        } elseif ($advertisement->ends_at <= $now) {
-            $state = 'expired';
-        } else {
-            $state = 'active_now';
+            return 'disabled';
+        }
+        if ($advertisement->business->status !== 'published') {
+            return 'unpublished_business';
+        }
+        if ($advertisement->starts_at > $now) {
+            return 'scheduled';
+        }
+        if ($advertisement->ends_at <= $now) {
+            return 'expired';
         }
 
+        return 'active_now';
+    }
+
+    private function fieldsForAdmin(Advertisement $advertisement, \DateTimeInterface $now): array
+    {
         return [
             'id' => $advertisement->id,
             'business' => $advertisement->business->only(['id', 'name', 'slug', 'status', 'is_demo']),
@@ -319,7 +334,7 @@ class AdminAdvertisementController extends Controller
             'ends_at_local' => $advertisement->ends_at->copy()->timezone(self::ZONE)->format('Y-m-d\TH:i'),
             'priority' => $advertisement->priority,
             'is_active' => $advertisement->is_active,
-            'status' => $state,
+            'status' => $this->statusAt($advertisement, $now),
         ];
     }
 }

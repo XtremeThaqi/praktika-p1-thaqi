@@ -24,9 +24,6 @@ class DemoAdvertisementSeeder extends Seeder
         ['business' => 8, 'placement' => 'results_sidebar', 'start_days' => -60, 'end_days' => -30, 'priority' => 15, 'active' => true],
     ];
 
-    /** The planned (7) and expired (8) examples, added to existing catalogues by demo:fix-catalogue. */
-    public const STATE_EXAMPLES = [7, 8];
-
     /** @return array<string, mixed> */
     public static function attributes(array $data, Business $business, DateTimeInterface $now): array
     {

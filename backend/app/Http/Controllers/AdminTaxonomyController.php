@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Service;
 use App\Models\Settlement;
+use App\Support\FreeSlug;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -106,12 +107,10 @@ class AdminTaxonomyController extends Controller
     private function create(Request $request, string $model): JsonResponse
     {
         $name = $this->validatedName($request, $model);
-        $base = Str::slug($name);
-        $slug = $base;
-        $number = 2;
-        while ($model::where('slug', $slug)->exists()) {
-            $slug = $base.'-'.$number++;
-        }
+        $slug = FreeSlug::find(
+            Str::slug($name),
+            fn (string $slug) => ! $model::where('slug', $slug)->exists()
+        );
 
         try {
             $item = $model::create(['name' => $name, 'slug' => $slug]);
