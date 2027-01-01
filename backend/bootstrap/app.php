@@ -41,7 +41,11 @@ return Application::configure(basePath: dirname(__DIR__))
         });
         $exceptions->render(function (AccessDeniedHttpException $exception, Request $request) {
             if ($request->is('api/*')) {
-                return response()->json(['message' => 'Nuk keni leje për këtë veprim.'], 403, $exception->getHeaders());
+                return response()->json(
+                    ['message' => 'Nuk keni leje për këtë veprim.'],
+                    403,
+                    $exception->getHeaders()
+                );
             }
         });
         $exceptions->render(function (MethodNotAllowedHttpException $exception, Request $request) {
@@ -60,13 +64,19 @@ return Application::configure(basePath: dirname(__DIR__))
         });
         $exceptions->render(function (HttpException $exception, Request $request) {
             if ($request->is('api/*') && $exception->getStatusCode() === 419) {
-                return response()->json(['message' => 'Sesioni ka skaduar. Rifreskoni faqen dhe provoni përsëri.'], 419);
+                return response()->json([
+                    'message' => 'Sesioni ka skaduar. Rifreskoni faqen dhe provoni përsëri.',
+                ], 419);
             }
         });
         // An unreachable database is an outage, not a server bug: answer 503 without connection details.
         $exceptions->render(function (Throwable $exception, Request $request) {
             if ($request->is('api/*') && DatabaseUnavailable::causedBy($exception)) {
-                return response()->json(['message' => 'Shërbimi është përkohësisht i padisponueshëm.'], 503, ['Retry-After' => '30']);
+                return response()->json(
+                    ['message' => 'Shërbimi është përkohësisht i padisponueshëm.'],
+                    503,
+                    ['Retry-After' => '30']
+                );
             }
         });
     })->create();

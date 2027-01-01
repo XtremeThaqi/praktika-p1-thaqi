@@ -12,9 +12,15 @@ class FeaturedBusinessesTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function business(string $slug, string $status = 'published', bool $featured = false, int $daysAgo = 0): Business
-    {
-        $business = Business::create(['name' => ucfirst($slug), 'slug' => $slug, 'status' => $status, 'is_featured' => $featured]);
+    private function business(
+        string $slug,
+        string $status = 'published',
+        bool $featured = false,
+        int $daysAgo = 0
+    ): Business {
+        $business = Business::create([
+            'name' => ucfirst($slug), 'slug' => $slug, 'status' => $status, 'is_featured' => $featured,
+        ]);
         $business->forceFill(['created_at' => Carbon::now()->subDays($daysAgo)])->save();
 
         return $business;
@@ -45,7 +51,9 @@ class FeaturedBusinessesTest extends TestCase
         $this->business('other', daysAgo: 0);
 
         $this->getJson('/api/featured-businesses')->assertOk()
-            ->assertJsonPath('data.*.slug', ['featured-1', 'featured-2', 'featured-3', 'featured-4', 'featured-5', 'featured-6']);
+            ->assertJsonPath('data.*.slug', [
+                'featured-1', 'featured-2', 'featured-3', 'featured-4', 'featured-5', 'featured-6',
+            ]);
     }
 
     public function test_cards_get_the_short_description_like_the_directory(): void

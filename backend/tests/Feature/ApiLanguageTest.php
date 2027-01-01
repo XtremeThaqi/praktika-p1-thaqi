@@ -55,7 +55,8 @@ class ApiLanguageTest extends TestCase
             ->assertJsonPath('errors.email.0', 'Emaili nuk është i vlefshëm.')
             ->assertJsonPath('errors.website.0', 'Website duhet të fillojë me http:// ose https://.')
             ->assertJsonPath('errors.latitude.0', 'Gjerësia gjeografike duhet të jetë numër.')
-            ->assertJsonPath('errors', fn (array $errors) => $errors['hours.0.day_of_week'][0] === 'Dita duhet të jetë nga 0 deri në 6.'
+            ->assertJsonPath('errors', fn (array $errors) => $errors['hours.0.day_of_week'][0]
+                === 'Dita duhet të jetë nga 0 deri në 6.'
                 && $errors['hours.0.opens_at'][0] === 'Ora e hapjes duhet të ketë formatin OO:MM.');
         $this->assertAlbanian($response);
     }

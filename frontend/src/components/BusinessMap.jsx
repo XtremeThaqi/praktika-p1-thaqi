@@ -12,18 +12,12 @@ export default function BusinessMap({
   profile = false,
 }) {
   // Stable while the businesses don't change, so the map isn't rebuilt on every render.
-  const valid = useMemo(
-    () => businesses.filter((business) => coordinates(business)),
-    [businesses]
-  )
+  const valid = useMemo(() => businesses.filter((business) => coordinates(business)), [businesses])
   const address = profile && businesses[0] ? placeLine(businesses[0]) : ''
   // A results page with no pin has nothing to show on a map: no card at all.
   if (!profile && !valid.length) return null
   return (
-    <section
-      className="mt-7 rounded-2xl border border-line bg-white p-6 sm:p-8"
-      aria-label={title}
-    >
+    <section className="mt-7 card p-6 sm:p-8" aria-label={title}>
       <h2 className="card-title">{title}</h2>
       {!profile && (
         <p className="mt-4 text-sm leading-6 text-muted">
@@ -33,9 +27,7 @@ export default function BusinessMap({
       {!valid.length ? (
         profile && (
           <>
-            <p className="mt-4 text-muted">
-              Vendndodhja në hartë nuk është publikuar ende.
-            </p>
+            <p className="mt-4 text-muted">Vendndodhja në hartë nuk është publikuar ende.</p>
             {address && (
               <p className="mt-3 flex items-start gap-2 text-sm leading-6">
                 <Icon name="pin" className="mt-1 size-4 shrink-0 text-forest" />

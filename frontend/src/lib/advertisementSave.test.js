@@ -10,9 +10,22 @@ test('a rejected image replacement never starts a separate metadata save', async
     return Promise.reject(failure)
   }
 
-  await assert.rejects(saveAdvertisementEditWithImage(request, 7, {
-    business_id: 3, alt_text: 'Përshkrim i ri', destination: null, is_active: true,
-  }, 'business', null, 42), (error) => error === failure)
+  await assert.rejects(
+    saveAdvertisementEditWithImage(
+      request,
+      7,
+      {
+        business_id: 3,
+        alt_text: 'Përshkrim i ri',
+        destination: null,
+        is_active: true,
+      },
+      'business',
+      null,
+      42,
+    ),
+    (error) => error === failure,
+  )
 
   assert.equal(calls.length, 1)
   assert.equal(calls[0].url, '/api/admin/advertisements/7/image')

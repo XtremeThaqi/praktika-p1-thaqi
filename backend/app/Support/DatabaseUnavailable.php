@@ -6,10 +6,7 @@ use Illuminate\Database\LostConnectionDetector;
 use PDOException;
 use Throwable;
 
-/**
- * Recognises exceptions that mean "the database cannot be reached" (network,
- * TLS, DNS, credentials or a timeout), as opposed to ordinary query errors.
- */
+/** Recognises errors that mean "the database can't be reached", not a mistake in a query. */
 class DatabaseUnavailable
 {
     /** MySQL client/server error codes that mean no usable connection. */

@@ -35,8 +35,8 @@ export default function DirectoryPage({ search, navigate }) {
     setOptionsError('')
     Promise.all(
       ['categories', 'settlements', 'services'].map((name) =>
-        getJson(`/api/${name}`, controller.signal)
-      )
+        getJson(`/api/${name}`, controller.signal),
+      ),
     )
       .then(([categories, settlements, services]) => {
         if (!controller.signal.aborted)
@@ -52,23 +52,23 @@ export default function DirectoryPage({ search, navigate }) {
     return () => controller.abort()
   }, [optionsAttempt])
   function changeFilter(name, value) {
-    const next = new URLSearchParams(search)
-    next.delete('page')
-    if (value) next.set(name, value)
-    else next.delete(name)
-    navigate(`/bizneset${next.size ? `?${next}` : ''}`)
+    const filters = new URLSearchParams(search)
+    filters.delete('page')
+    if (value) filters.set(name, value)
+    else filters.delete(name)
+    navigate(`/bizneset${filters.size ? `?${filters}` : ''}`)
+  }
+  function resultText() {
+    if (result) return countLabel(result.meta.total, 'biznes i gjetur', 'biznese të gjetura')
+    if (error) return 'Kërkimi nuk u përfundua'
+    return 'Duke ngarkuar bizneset…'
   }
   const clearFilters = () => navigate('/bizneset')
-  const activeFilters = [
-    'category',
-    'settlement',
-    'service',
-    'has_website',
-    'has_hours',
-  ].filter((name) => params.get(name) && params.get(name) !== '0').length
+  const activeFilters = ['category', 'settlement', 'service', 'has_website', 'has_hours'].filter(
+    (name) => params.get(name) && params.get(name) !== '0',
+  ).length
   const optionName = (name) =>
-    options?.[name]?.find((option) => option.slug === params.get(name))?.name ||
-    params.get(name)
+    options?.[name]?.find((option) => option.slug === params.get(name))?.name || params.get(name)
   const chips = [
     ['category', optionName('category')],
     ['settlement', optionName('settlement')],
@@ -83,22 +83,13 @@ export default function DirectoryPage({ search, navigate }) {
         Eksploro profilet sipas kategorisë, vendbanimit dhe shërbimeve që të interesojnë.
       </p>
       <div className="mt-7 max-w-3xl">
-        <SearchForm
-          value={params.get('q') || ''}
-          onSearch={(q) => changeFilter('q', q)}
-        />
+        <SearchForm value={params.get('q') || ''} onSearch={(q) => changeFilter('q', q)} />
       </div>
       <div className="mt-9 grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-8">
         <div className="contents lg:block lg:space-y-6">
-          <aside
-            className="rounded-2xl border border-line bg-white p-4 sm:p-5"
-            aria-label="Filtrat e katalogut"
-          >
+          <aside className="card p-4 sm:p-5" aria-label="Filtrat e katalogut">
             <h2 className="text-lg font-semibold text-forest">
-              Filtrat{' '}
-              {activeFilters > 0 && (
-                <span className="text-muted">({activeFilters})</span>
-              )}
+              Filtrat {activeFilters > 0 && <span className="text-muted">({activeFilters})</span>}
             </h2>
             {chips.length > 0 && (
               <ul className="mt-3 flex flex-wrap gap-2 lg:hidden" aria-label="Filtrat aktivë">
@@ -154,19 +145,13 @@ export default function DirectoryPage({ search, navigate }) {
                     ['settlement', 'Vendbanimi', 'Të gjitha vendbanimet'],
                     ['service', 'Shërbimi', 'Të gjitha shërbimet'],
                   ].map(([name, label, placeholder]) => (
-                    <label
-                      key={name}
-                      className="block text-sm font-medium"
-                      htmlFor={name}
-                    >
+                    <label key={name} className="block text-sm font-medium" htmlFor={name}>
                       {label}
                       <select
                         id={name}
                         className="field mt-2 text-sm"
                         value={params.get(name) || ''}
-                        onChange={(event) =>
-                          changeFilter(name, event.target.value)
-                        }
+                        onChange={(event) => changeFilter(name, event.target.value)}
                       >
                         <option value="">{placeholder}</option>
                         {options[name].map((option) => (
@@ -184,44 +169,29 @@ export default function DirectoryPage({ search, navigate }) {
                   ['has_website', 'Vetëm biznese me website'],
                   ['has_hours', 'Vetëm me orar të publikuar'],
                 ].map(([name, label]) => (
-                  <label
-                    key={name}
-                    className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"
-                  >
+                  <label key={name} className="check-row cursor-pointer">
                     <input
                       type="checkbox"
                       checked={params.get(name) === '1'}
-                      onChange={(event) =>
-                        changeFilter(name, event.target.checked ? '1' : '')
-                      }
+                      onChange={(event) => changeFilter(name, event.target.checked ? '1' : '')}
                       className="size-5 shrink-0 accent-forest"
                     />
                     {label}
                   </label>
                 ))}
               </div>
-              <button
-                type="button"
-                className="button-secondary mt-5 w-full"
-                onClick={clearFilters}
-              >
+              <button type="button" className="button-secondary mt-5 w-full" onClick={clearFilters}>
                 Pastro filtrat
               </button>
             </div>
           </aside>
-          {wide && (
-            <Advertisement placement="results_sidebar" navigate={navigate} />
-          )}
+          {wide && <Advertisement placement="results_sidebar" navigate={navigate} />}
         </div>
         <div className="order-2 min-w-0 lg:order-none">
           <h2 className="sr-only">Rezultatet e kërkimit</h2>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
             <p role="status" className="font-semibold text-forest">
-              {result
-                ? countLabel(result.meta.total, 'biznes i gjetur', 'biznese të gjetura')
-                : error
-                  ? 'Kërkimi nuk u përfundua'
-                  : 'Duke ngarkuar bizneset…'}
+              {resultText()}
             </p>
             <label className="flex items-center gap-3 text-sm font-medium" htmlFor="sort">
               Renditja
@@ -238,15 +208,9 @@ export default function DirectoryPage({ search, navigate }) {
             </label>
           </div>
           {!result && !error && (
-            <div
-              className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
-              aria-hidden="true"
-            >
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
               {[1, 2, 3].map((item) => (
-                <div
-                  key={item}
-                  className="overflow-hidden rounded-2xl border border-line bg-white"
-                >
+                <div key={item} className="overflow-hidden card">
                   <div className="aspect-[16/10] bg-sage" />
                   <div className="space-y-3 p-5">
                     <div className="h-3 w-20 rounded bg-sage" />
@@ -258,19 +222,11 @@ export default function DirectoryPage({ search, navigate }) {
             </div>
           )}
           {error && (
-            <div
-              role="alert"
-              className="rounded-2xl border border-line bg-white p-8"
-            >
-              <h2 className="section-title text-2xl">
-                Nuk mund t’i shfaqim bizneset.
-              </h2>
+            <div role="alert" className="card p-8">
+              <h2 className="section-title text-2xl">Nuk mund t’i shfaqim bizneset.</h2>
               <p className="mt-4 text-muted">{error}</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                  className="button-primary"
-                  onClick={() => setAttempt(attempt + 1)}
-                >
+                <button className="button-primary" onClick={() => setAttempt(attempt + 1)}>
                   Provo përsëri
                 </button>
                 <button className="button-secondary" onClick={clearFilters}>
@@ -280,15 +236,12 @@ export default function DirectoryPage({ search, navigate }) {
             </div>
           )}
           {result && result.data.length === 0 && (
-            <div className="rounded-2xl border border-line bg-white p-8 text-center">
+            <div className="card p-8 text-center">
               <h2 className="section-title text-2xl">
-                {result.meta.total > 0
-                  ? 'Kjo faqe nuk ka biznese.'
-                  : 'Nuk u gjet asnjë biznes.'}
+                {result.meta.total > 0 ? 'Kjo faqe nuk ka biznese.' : 'Nuk u gjet asnjë biznes.'}
               </h2>
               <p className="mt-4 text-muted">
-                Provo një kërkim tjetër ose pastro filtrat për të parë
-                katalogun.
+                Provo një kërkim tjetër ose pastro filtrat për të parë katalogun.
               </p>
               <button className="button-primary mt-6" onClick={clearFilters}>
                 Pastro filtrat
@@ -299,11 +252,7 @@ export default function DirectoryPage({ search, navigate }) {
             <>
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {result.data.map((business) => (
-                  <BusinessCard
-                    key={business.id}
-                    business={business}
-                    navigate={navigate}
-                  />
+                  <BusinessCard key={business.id} business={business} navigate={navigate} />
                 ))}
               </div>
               {!wide && (
@@ -311,11 +260,7 @@ export default function DirectoryPage({ search, navigate }) {
                   <Advertisement placement="results_sidebar" navigate={navigate} />
                 </div>
               )}
-              <Pagination
-                meta={result.meta}
-                search={search}
-                navigate={navigate}
-              />
+              <Pagination meta={result.meta} search={search} navigate={navigate} />
               <BusinessMap
                 businesses={result.data}
                 navigate={navigate}
@@ -346,66 +291,63 @@ function Pagination({ meta, search, navigate }) {
     .filter((page) => page >= 1 && page <= meta.last_page)
     .sort((a, b) => a - b)
   return (
-    <nav
-      aria-label="Faqet e rezultateve"
-      className="mt-10 border-t border-line pt-6"
-    >
+    <nav aria-label="Faqet e rezultateve" className="mt-10 border-t border-line pt-6">
       <p className="text-sm text-muted">
         {meta.from}–{meta.to} nga {meta.total} {plural(meta.total, 'biznes', 'biznese')} · Faqja{' '}
         {meta.current_page} nga {meta.last_page}
       </p>
-      {meta.last_page > 1 && <div className="mt-4 flex flex-wrap items-center gap-2">
-        {meta.current_page > 1 ? (
-          <Link
-            href={pageUrl(meta.current_page - 1)}
-            navigate={navigate}
-            className="button-secondary"
-          >
-            <span aria-hidden="true">←</span>
-            <span className="sr-only sm:not-sr-only">Faqja e mëparshme</span>
-          </Link>
-        ) : (
-          <span className="button-secondary opacity-40" aria-disabled="true">
-            <span aria-hidden="true">←</span>
-            <span className="sr-only sm:not-sr-only">Faqja e mëparshme</span>
-          </span>
-        )}
-        {pages.map((page, index) => (
-          <span key={page} className="flex items-center gap-2">
-            {index > 0 && page > pages[index - 1] + 1 && (
-              <span aria-hidden="true">…</span>
-            )}
+      {meta.last_page > 1 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {meta.current_page > 1 ? (
             <Link
-              href={pageUrl(page)}
+              href={pageUrl(meta.current_page - 1)}
               navigate={navigate}
-              aria-label={`Faqja ${page}`}
-              aria-current={page === meta.current_page ? 'page' : undefined}
-              className={
-                page === meta.current_page
-                  ? 'button-primary min-w-12 px-4'
-                  : 'button-secondary min-w-12 px-4'
-              }
+              className="button-secondary"
             >
-              {page}
+              <span aria-hidden="true">←</span>
+              <span className="sr-only sm:not-sr-only">Faqja e mëparshme</span>
             </Link>
-          </span>
-        ))}
-        {meta.current_page < meta.last_page ? (
-          <Link
-            href={pageUrl(meta.current_page + 1)}
-            navigate={navigate}
-            className="button-secondary"
-          >
-            <span className="sr-only sm:not-sr-only">Faqja tjetër</span>
-            <span aria-hidden="true">→</span>
-          </Link>
-        ) : (
-          <span className="button-secondary opacity-40" aria-disabled="true">
-            <span className="sr-only sm:not-sr-only">Faqja tjetër</span>
-            <span aria-hidden="true">→</span>
-          </span>
-        )}
-      </div>}
+          ) : (
+            <span className="button-secondary opacity-40" aria-disabled="true">
+              <span aria-hidden="true">←</span>
+              <span className="sr-only sm:not-sr-only">Faqja e mëparshme</span>
+            </span>
+          )}
+          {pages.map((page, index) => (
+            <span key={page} className="flex items-center gap-2">
+              {index > 0 && page > pages[index - 1] + 1 && <span aria-hidden="true">…</span>}
+              <Link
+                href={pageUrl(page)}
+                navigate={navigate}
+                aria-label={`Faqja ${page}`}
+                aria-current={page === meta.current_page ? 'page' : undefined}
+                className={
+                  page === meta.current_page
+                    ? 'button-primary min-w-12 px-4'
+                    : 'button-secondary min-w-12 px-4'
+                }
+              >
+                {page}
+              </Link>
+            </span>
+          ))}
+          {meta.current_page < meta.last_page ? (
+            <Link
+              href={pageUrl(meta.current_page + 1)}
+              navigate={navigate}
+              className="button-secondary"
+            >
+              <span className="sr-only sm:not-sr-only">Faqja tjetër</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ) : (
+            <span className="button-secondary opacity-40" aria-disabled="true">
+              <span className="sr-only sm:not-sr-only">Faqja tjetër</span>
+              <span aria-hidden="true">→</span>
+            </span>
+          )}
+        </div>
+      )}
     </nav>
   )
 }

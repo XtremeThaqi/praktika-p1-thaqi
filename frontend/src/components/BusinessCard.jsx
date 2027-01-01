@@ -7,7 +7,7 @@ export default function BusinessCard({ business, navigate }) {
   const [failedImage, setFailedImage] = useState(false)
   const image = business.image
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-[border-color,box-shadow] hover:border-forest/30 hover:shadow-card-hover focus-within:border-forest/50">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden card shadow-card transition-[border-color,box-shadow] hover:border-forest/30 hover:shadow-card-hover focus-within:border-forest/50">
       <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden border-b border-line bg-sage-light">
         {image && !failedImage ? (
           <img
@@ -39,9 +39,7 @@ export default function BusinessCard({ business, navigate }) {
         {(business.settlement || business.address) && (
           <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-muted">
             <Icon name="pin" className="mt-1 size-4 shrink-0 text-forest" />
-            <span className="line-clamp-2">
-              {placeLine(business)}
-            </span>
+            <span className="line-clamp-2">{placeLine(business)}</span>
           </p>
         )}
         <p className="mt-4 line-clamp-2 text-sm leading-6 text-muted">

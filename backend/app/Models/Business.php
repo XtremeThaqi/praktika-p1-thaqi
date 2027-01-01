@@ -43,8 +43,8 @@ class Business extends Model
 
     protected static function booted(): void
     {
-        // Remember the previous slug so /bizneset/{old} can redirect to the new profile URL.
-        // Mass updates (Business::query()->update()) skip model events: change slugs through save().
+        // Remember the old slug, so old links to the profile still work.
+        // Business::query()->update() skips this: change a slug only with save().
         static::updated(function (Business $business) {
             if (! $business->wasChanged('slug')) {
                 return;
@@ -58,11 +58,10 @@ class Business extends Model
     }
 
     /** A slug is free when no business uses it now and no old link points to it. */
-    public static function slugIsFree(string $slug, ?int $exceptId = null): bool
+    public static function slugIsFree(string $slug): bool
     {
-        return ! static::where('slug', $slug)->when($exceptId, fn (Builder $query) => $query->whereKeyNot($exceptId))->exists()
-            && ! BusinessSlugRedirect::where('old_slug', $slug)
-                ->when($exceptId, fn ($query) => $query->where('business_id', '!=', $exceptId))->exists();
+        return ! static::where('slug', $slug)->exists()
+            && ! BusinessSlugRedirect::where('old_slug', $slug)->exists();
     }
 
     public function slugRedirects(): HasMany

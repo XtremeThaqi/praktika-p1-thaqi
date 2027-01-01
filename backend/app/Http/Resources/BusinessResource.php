@@ -32,8 +32,14 @@ class BusinessResource extends JsonResource
             'is_featured' => $this->is_featured,
             'image' => $image?->only(['id', 'path', 'alt_text', 'kind']),
             'services' => $this->whenLoaded('services', fn () => $this->services->map->only(['id', 'name', 'slug'])),
-            'hours' => $this->whenLoaded('hours', fn () => $this->hours->map->only(['day_of_week', 'opens_at', 'closes_at', 'is_closed'])),
-            'images' => $this->when($profile, fn () => $this->images->map->only(['id', 'path', 'alt_text', 'kind', 'sort_order'])),
+            'hours' => $this->whenLoaded(
+                'hours',
+                fn () => $this->hours->map->only(['day_of_week', 'opens_at', 'closes_at', 'is_closed'])
+            ),
+            'images' => $this->when(
+                $profile,
+                fn () => $this->images->map->only(['id', 'path', 'alt_text', 'kind', 'sort_order'])
+            ),
         ];
     }
 }

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Business;
 use App\Models\BusinessImage;
 use App\Rules\SafeImage;
+use App\Support\FreeSlug;
+use App\Support\SearchText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +18,17 @@ use Illuminate\Validation\ValidationException;
 
 class AdminBusinessController extends Controller
 {
+    private const PHONE_RULE = 'regex:/^[+0-9() .\/-]{6,40}$/';
+
+    private const PHONE_MESSAGE = 'Shkruani një numër telefoni të vlefshëm.';
+
+    /** The names of the fields in the error messages. */
+    private const FIELD_NAMES = [
+        'name' => 'Emri', 'description' => 'Përshkrimi', 'category_id' => 'Kategoria',
+        'settlement_id' => 'Vendbanimi', 'address' => 'Adresa', 'phone' => 'Telefoni',
+        'latitude' => 'Gjerësia gjeografike', 'longitude' => 'Gjatësia gjeografike',
+    ];
+
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
@@ -26,8 +39,8 @@ class AdminBusinessController extends Controller
 
         $query = Business::with(['category:id,name', 'settlement:id,name']);
         if (filled($filters['q'] ?? null)) {
-            $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($filters['q']))).'%';
-            $query->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$term]);
+            $name = SearchText::likePattern(trim($filters['q']));
+            $query->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$name]);
         }
         if (isset($filters['status'])) {
             $query->where('status', $filters['status']);
@@ -41,7 +54,7 @@ class AdminBusinessController extends Controller
 
     public function show(Business $business): JsonResponse
     {
-        return $this->detail($business);
+        return $this->businessResponse($business);
     }
 
     public function store(Request $request): JsonResponse
@@ -54,13 +67,10 @@ class AdminBusinessController extends Controller
         $business = DB::transaction(function () use ($data, $status) {
             $business = new Business;
             $business->fill(collect($data)->except(['services', 'hours'])->all());
-            $base = Str::slug($business->name) ?: 'biznes';
-            $slug = $base;
-            $number = 2;
-            while (! Business::slugIsFree($slug)) {
-                $slug = $base.'-'.$number++;
-            }
-            $business->slug = $slug;
+            $business->slug = FreeSlug::find(
+                Str::slug($business->name) ?: 'biznes',
+                fn (string $slug) => Business::slugIsFree($slug)
+            );
             $business->status = $status;
             $business->save();
             $this->saveRelationships($business, $data);
@@ -68,33 +78,24 @@ class AdminBusinessController extends Controller
             return $business;
         });
 
-        return $this->detail($business, 201);
+        return $this->businessResponse($business, 201);
     }
 
     public function update(Request $request, Business $business): JsonResponse
     {
-        $data = $this->validatedBusiness($request, true);
-        $next = array_merge($business->only([
+        $data = $this->uncheckChangedLocation($business, $this->validatedBusiness($request, true));
+        $afterUpdate = array_merge($business->only([
             'name', 'description', 'category_id', 'settlement_id', 'address', 'phone',
             'latitude', 'longitude', 'location_verified', 'is_demo',
         ]), $data);
-        if (array_key_exists('address', $data) || array_key_exists('latitude', $data) || array_key_exists('longitude', $data)) {
-            $changed = collect(['address', 'latitude', 'longitude'])->contains(
-                fn ($field) => array_key_exists($field, $data) && (string) $data[$field] !== (string) $business->$field
-            );
-            if ($changed && ! array_key_exists('location_verified', $data)) {
-                $data['location_verified'] = false;
-                $next['location_verified'] = false;
-            }
-        }
-        $this->checkPublication($next, $business->status);
+        $this->checkPublication($afterUpdate, $business->status);
 
         DB::transaction(function () use ($business, $data) {
             $business->update(collect($data)->except(['services', 'hours'])->all());
             $this->saveRelationships($business, $data);
         });
 
-        return $this->detail($business);
+        return $this->businessResponse($business);
     }
 
     public function publish(Business $business): JsonResponse
@@ -105,7 +106,7 @@ class AdminBusinessController extends Controller
         $this->checkPublication($business->toArray(), 'published');
         $business->update(['status' => 'published']);
 
-        return $this->detail($business);
+        return $this->businessResponse($business);
     }
 
     public function archive(Business $business): JsonResponse
@@ -115,7 +116,7 @@ class AdminBusinessController extends Controller
         }
         $business->update(['status' => 'archived']);
 
-        return $this->detail($business);
+        return $this->businessResponse($business);
     }
 
     public function uploadImage(Request $request, Business $business): JsonResponse
@@ -144,7 +145,7 @@ class AdminBusinessController extends Controller
             throw $error;
         }
 
-        return $this->detail($business, 201);
+        return $this->businessResponse($business, 201);
     }
 
     public function deleteImage(Business $business, BusinessImage $image): JsonResponse
@@ -156,7 +157,7 @@ class AdminBusinessController extends Controller
             Storage::disk('public')->delete(substr($path, strlen('/storage/')));
         }
 
-        return $this->detail($business);
+        return $this->businessResponse($business);
     }
 
     private function validatedBusiness(Request $request, bool $updating): array
@@ -170,7 +171,7 @@ class AdminBusinessController extends Controller
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
             'settlement_id' => ['sometimes', 'nullable', 'integer', 'exists:settlements,id'],
             'address' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'phone' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^[+0-9() .\/-]{6,40}$/'],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:40', self::PHONE_RULE],
             'email' => ['sometimes', 'nullable', 'email', 'max:255'],
             'website' => ['sometimes', 'nullable', 'url:http,https', 'max:2048'],
             'social_links' => ['sometimes', 'nullable', 'array'],
@@ -189,12 +190,23 @@ class AdminBusinessController extends Controller
             'hours.*.opens_at' => ['nullable', 'date_format:H:i'],
             'hours.*.closes_at' => ['nullable', 'date_format:H:i'],
         ], [
-            'phone.regex' => 'Shkruani një numër telefoni të vlefshëm.',
-        ], [
-            'name' => 'Emri', 'description' => 'Përshkrimi', 'category_id' => 'Kategoria',
-            'settlement_id' => 'Vendbanimi', 'address' => 'Adresa', 'phone' => 'Telefoni',
-            'latitude' => 'Gjerësia gjeografike', 'longitude' => 'Gjatësia gjeografike',
-        ]);
+            'phone.regex' => self::PHONE_MESSAGE,
+        ], self::FIELD_NAMES);
+    }
+
+    /** After a new address or pin the location must be checked again, unless the request confirms it. */
+    private function uncheckChangedLocation(Business $business, array $data): array
+    {
+        if (array_key_exists('location_verified', $data)) {
+            return $data;
+        }
+        foreach (['address', 'latitude', 'longitude'] as $field) {
+            if (array_key_exists($field, $data) && (string) $data[$field] !== (string) $business->$field) {
+                $data['location_verified'] = false;
+            }
+        }
+
+        return $data;
     }
 
     private function checkPublication(array $data, string $status): void
@@ -202,8 +214,7 @@ class AdminBusinessController extends Controller
         if ($status !== 'published') {
             return;
         }
-        // Demo profiles carry no invented contact data: phone, address and pin are optional for
-        // them (still checked when given, and the pin only as a pair). Every other rule applies.
+        // Demo profiles have no invented contacts: phone, address and pin are optional for them.
         $demo = ! empty($data['is_demo']);
         $validator = Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
@@ -211,21 +222,20 @@ class AdminBusinessController extends Controller
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'settlement_id' => ['required', 'integer', 'exists:settlements,id'],
             'address' => [$demo ? 'nullable' : 'required', 'string'],
-            'phone' => [$demo ? 'nullable' : 'required', 'string', 'regex:/^[+0-9() .\/-]{6,40}$/'],
+            'phone' => [$demo ? 'nullable' : 'required', 'string', self::PHONE_RULE],
             'latitude' => [$demo ? 'required_with:longitude' : 'required', 'nullable', 'numeric', 'between:-90,90'],
             'longitude' => [$demo ? 'required_with:latitude' : 'required', 'nullable', 'numeric', 'between:-180,180'],
         ], [
             'required' => ':attribute kërkohet për publikim.',
-            'phone.regex' => 'Shkruani një numër telefoni të vlefshëm.',
+            'phone.regex' => self::PHONE_MESSAGE,
             'required_with' => ':attribute kërkohet bashkë me :values.',
-        ], [
-            'name' => 'Emri', 'description' => 'Përshkrimi', 'category_id' => 'Kategoria',
-            'settlement_id' => 'Vendbanimi', 'address' => 'Adresa', 'phone' => 'Telefoni',
-            'latitude' => 'Gjerësia gjeografike', 'longitude' => 'Gjatësia gjeografike',
-        ]);
+        ], self::FIELD_NAMES);
         $validator->after(function ($validator) use ($data) {
             if (empty($data['is_demo']) && empty($data['location_verified'])) {
-                $validator->errors()->add('location_verified', 'Kontrolloni që koordinatat përputhen me adresën para publikimit.');
+                $validator->errors()->add(
+                    'location_verified',
+                    'Kontrolloni që koordinatat përputhen me adresën para publikimit.'
+                );
             }
         });
         $validator->validate();
@@ -243,8 +253,12 @@ class AdminBusinessController extends Controller
                 if ($closed && (! empty($hour['opens_at']) || ! empty($hour['closes_at']))) {
                     $validator->errors()->add("hours.$index.opens_at", 'Dita e mbyllur nuk ka orar.');
                 }
-                if (! $closed && (empty($hour['opens_at']) || empty($hour['closes_at']) || $hour['opens_at'] === $hour['closes_at'])) {
-                    $validator->errors()->add("hours.$index.closes_at", 'Ora e hapjes dhe e mbylljes duhet të jenë të ndryshme.');
+                if (! $closed && (empty($hour['opens_at']) || empty($hour['closes_at'])
+                    || $hour['opens_at'] === $hour['closes_at'])) {
+                    $validator->errors()->add(
+                        "hours.$index.closes_at",
+                        'Ora e hapjes dhe e mbylljes duhet të jenë të ndryshme.'
+                    );
                 }
             }
             if ($validator->errors()->isNotEmpty()) {
@@ -255,7 +269,7 @@ class AdminBusinessController extends Controller
         }
     }
 
-    private function detail(Business $business, int $status = 200): JsonResponse
+    private function businessResponse(Business $business, int $status = 200): JsonResponse
     {
         $business->refresh()->load(['category:id,name', 'settlement:id,name', 'services:id,name', 'hours', 'images']);
 

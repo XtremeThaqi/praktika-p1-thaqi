@@ -9,6 +9,38 @@ import { describePage } from './lib/meta'
 
 // The admin panel (and its map picker) loads only when someone opens /admin.
 const AdminArea = lazy(() => import('./pages/AdminArea'))
+
+const publicTitles = {
+  '/': 'Ballina',
+  '/bizneset': 'Bizneset',
+  '/kontakt': 'Kontakt',
+}
+const adminTitles = {
+  '/admin/login': 'Hyrja në administrim',
+  '/admin/dashboard': 'Paneli administrues',
+  '/admin/businesses': 'Menaxhimi i bizneseve',
+  '/admin/businesses/new': 'Shto biznes',
+  '/admin/categories': 'Menaxhimi i kategorive',
+  '/admin/settlements': 'Menaxhimi i vendbanimeve',
+  '/admin/services': 'Menaxhimi i shërbimeve',
+  '/admin/advertisements': 'Menaxhimi i reklamave',
+  '/admin/advertisements/new': 'Shto reklamë',
+}
+
+function pageTitle(pathname) {
+  const title = publicTitles[pathname] || adminTitles[pathname]
+  if (title) return title
+  if (pathname.startsWith('/admin/businesses/')) return 'Ndrysho biznesin'
+  if (pathname.startsWith('/admin/advertisements/')) return 'Ndrysho reklamën'
+  if (pathname.startsWith('/bizneset/')) return 'Profili i biznesit'
+  return 'Faqja nuk u gjet'
+}
+
+// The pages with a title above, and the edit forms, for example /admin/businesses/12.
+function isAdminPage(pathname) {
+  return pathname in adminTitles || /^\/admin\/(businesses|advertisements)\/\d+$/.test(pathname)
+}
+
 function currentLocation() {
   return {
     pathname: window.location.pathname,
@@ -18,21 +50,7 @@ function currentLocation() {
 export default function App() {
   const [location, setLocation] = useState(currentLocation)
   useEffect(() => {
-    const titles = {
-      '/': 'Ballina',
-      '/bizneset': 'Bizneset',
-      '/kontakt': 'Kontakt',
-      '/admin/login': 'Hyrja në administrim',
-      '/admin/dashboard': 'Paneli administrues',
-      '/admin/businesses': 'Menaxhimi i bizneseve',
-      '/admin/businesses/new': 'Shto biznes',
-      '/admin/categories': 'Menaxhimi i kategorive',
-      '/admin/settlements': 'Menaxhimi i vendbanimeve',
-      '/admin/services': 'Menaxhimi i shërbimeve',
-      '/admin/advertisements': 'Menaxhimi i reklamave',
-      '/admin/advertisements/new': 'Shto reklamë',
-    }
-    document.title = `${titles[location.pathname] || (location.pathname.startsWith('/admin/businesses/') ? 'Ndrysho biznesin' : location.pathname.startsWith('/admin/advertisements/') ? 'Ndrysho reklamën' : location.pathname.startsWith('/bizneset/') ? 'Profili i biznesit' : 'Faqja nuk u gjet')} · Bizneset e Lipjanit`
+    document.title = `${pageTitle(location.pathname)} · Bizneset e Lipjanit`
     describePage(location.pathname)
     document.getElementById('main')?.focus({
       preventScroll: true,
@@ -49,19 +67,15 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [])
 
-  if (
-    location.pathname === '/admin/login' ||
-    location.pathname === '/admin/dashboard' ||
-    location.pathname === '/admin/businesses' ||
-    location.pathname === '/admin/businesses/new' ||
-    location.pathname === '/admin/advertisements' ||
-    location.pathname === '/admin/advertisements/new' ||
-    ['/admin/categories', '/admin/settlements', '/admin/services'].includes(location.pathname) ||
-    /^\/admin\/businesses\/\d+$/.test(location.pathname) ||
-    /^\/admin\/advertisements\/\d+$/.test(location.pathname)
-  ) {
+  if (isAdminPage(location.pathname)) {
     return (
-      <Suspense fallback={<p role="status" className="container py-10">Duke ngarkuar panelin…</p>}>
+      <Suspense
+        fallback={
+          <p role="status" className="container py-10">
+            Duke ngarkuar panelin…
+          </p>
+        }
+      >
         <AdminArea pathname={location.pathname} search={location.search} navigate={navigate} />
       </Suspense>
     )
@@ -70,9 +84,7 @@ export default function App() {
   if (location.pathname === '/') {
     page = <HomePage navigate={navigate} />
   } else if (location.pathname === '/bizneset') {
-    page = (
-      <DirectoryPage search={location.search} navigate={navigate} />
-    )
+    page = <DirectoryPage search={location.search} navigate={navigate} />
   } else if (/^\/bizneset\/[^/]+$/.test(location.pathname)) {
     page = (
       <BusinessPage

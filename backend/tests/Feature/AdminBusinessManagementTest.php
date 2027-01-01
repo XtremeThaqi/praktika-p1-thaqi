@@ -83,7 +83,8 @@ class AdminBusinessManagementTest extends TestCase
         $this->getJson('/api/businesses/'.$slug)->assertOk()->assertJsonPath('data.phone', '+383 44 123 456')
             ->assertJsonCount(2, 'data.services')->assertJsonCount(1, 'data.hours');
         $this->getJson('/api/businesses?q=Biznesi%20i%20testit')->assertJsonPath('meta.total', 1);
-        $this->getJson('/api/businesses?category=gastronomi&settlement=lipjan&q=Biznesi')->assertJsonPath('meta.total', 1);
+        $this->getJson('/api/businesses?category=gastronomi&settlement=lipjan&q=Biznesi')
+            ->assertJsonPath('meta.total', 1);
 
         $this->putJson("/api/admin/businesses/$id", [
             'phone' => '+383 44 222 333',
@@ -169,10 +170,12 @@ class AdminBusinessManagementTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('longitude');
 
         // A demo draft publishes with name, description, category and settlement only.
-        $data = collect($this->completeData())->except(['address', 'phone', 'latitude', 'longitude', 'location_verified'])->all();
+        $data = collect($this->completeData())
+            ->except(['address', 'phone', 'latitude', 'longitude', 'location_verified'])->all();
         $id = $this->postJson('/api/admin/businesses', [...$data, 'is_demo' => true])->assertCreated()->json('data.id');
         $this->patchJson("/api/admin/businesses/$id/publish")->assertOk()->assertJsonPath('data.status', 'published');
-        $draft = $this->postJson('/api/admin/businesses', ['name' => 'Demo pa kategori', 'is_demo' => true])->assertCreated()->json('data.id');
+        $draft = $this->postJson('/api/admin/businesses', ['name' => 'Demo pa kategori', 'is_demo' => true])
+            ->assertCreated()->json('data.id');
         $this->patchJson("/api/admin/businesses/$draft/publish")->assertUnprocessable()
             ->assertJsonValidationErrors(['description', 'category_id', 'settlement_id'])
             ->assertJsonMissingValidationErrors(['phone', 'address', 'latitude', 'longitude']);

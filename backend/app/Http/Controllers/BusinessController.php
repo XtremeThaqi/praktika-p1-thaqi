@@ -6,6 +6,7 @@ use App\Http\Requests\BusinessIndexRequest;
 use App\Http\Resources\BusinessResource;
 use App\Models\Business;
 use App\Models\BusinessSlugRedirect;
+use App\Support\SearchText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -18,8 +19,7 @@ class BusinessController extends Controller
         $query = Business::published()->with(['category', 'settlement', 'images']);
 
         if ($request->filled('q')) {
-            // Escape LIKE wildcards so punctuation is searched literally on both engines.
-            $search = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($filters['q'])).'%';
+            $search = SearchText::likePattern($filters['q']);
             $query->where(function (Builder $businesses) use ($search) {
                 $businesses->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$search])
                     ->orWhereRaw("LOWER(description) LIKE ? ESCAPE '!'", [$search]);
@@ -30,7 +30,10 @@ class BusinessController extends Controller
             $query->whereHas('category', fn (Builder $categories) => $categories->where('slug', $filters['category']));
         }
         if (! empty($filters['settlement'])) {
-            $query->whereHas('settlement', fn (Builder $settlements) => $settlements->where('slug', $filters['settlement']));
+            $query->whereHas(
+                'settlement',
+                fn (Builder $settlements) => $settlements->where('slug', $filters['settlement'])
+            );
         }
         if (! empty($filters['service'])) {
             $query->whereHas('services', fn (Builder $services) => $services->where('slug', $filters['service']));
@@ -59,10 +62,7 @@ class BusinessController extends Controller
         return BusinessResource::collection($businesses);
     }
 
-    /**
-     * Home page selection: up to six published businesses marked "I veçuar", newest
-     * first, topped up with the newest other published businesses when fewer are marked.
-     */
+    /** Six businesses for the home page: first those marked "I veçuar", then the newest others. */
     public function featured(): AnonymousResourceCollection
     {
         $limit = 6;
@@ -87,8 +87,8 @@ class BusinessController extends Controller
             ->where('slug', $slug)->first();
 
         if (! $business) {
-            // An old slug moves permanently to the current one. Relative Location, so the
-            // browser stays on the site's own origin behind the Vercel rewrite.
+            // An old slug redirects to the current one. The address has no domain, so the
+            // browser stays on the Vercel site and doesn't go to the backend directly.
             $current = BusinessSlugRedirect::where('old_slug', $slug)
                 ->whereHas('business', fn (Builder $businesses) => $businesses->published())
                 ->with('business:id,slug')->firstOrFail()->business;

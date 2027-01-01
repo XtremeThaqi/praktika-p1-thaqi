@@ -104,6 +104,23 @@
   .field {
     @apply min-h-12 w-full min-w-0 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink;
   }
+  .card {
+    @apply rounded-2xl border border-line bg-white;
+  }
+  .error-box {
+    @apply rounded-xl border border-red-200 bg-red-50 p-4 text-red-900;
+  }
+  .success-box {
+    @apply rounded-xl bg-emerald-50 p-4 text-emerald-900;
+  }
+  /* A checkbox or radio button with its text. */
+  .check-row {
+    @apply flex min-h-11 items-center gap-3 text-sm;
+  }
+  /* A link or a button that looks like underlined text. */
+  .text-link {
+    @apply inline-flex min-h-11 items-center font-semibold text-forest underline;
+  }
   .skip-link {
     @apply fixed top-2 left-2 z-50 -translate-y-20 rounded-lg bg-forest px-5 py-3 text-white focus:translate-y-0;
   }

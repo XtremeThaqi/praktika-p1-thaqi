@@ -71,7 +71,8 @@ class BusinessSlugRedirectTest extends TestCase
 
         $this->postJson('/api/admin/businesses', ['name' => 'Furra'])->assertCreated()
             ->assertJsonPath('data.slug', 'furra-2');
-        $this->getJson('/api/businesses/furra')->assertStatus(301)->assertHeader('Location', '/api/businesses/furra-e-re');
+        $this->getJson('/api/businesses/furra')->assertStatus(301)
+            ->assertHeader('Location', '/api/businesses/furra-e-re');
     }
 
     public function test_deleting_a_business_deletes_its_redirects(): void

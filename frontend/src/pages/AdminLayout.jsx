@@ -10,7 +10,15 @@ const sections = [
   ['advertisements', 'Reklamat'],
 ]
 
-export default function AdminLayout({ title, current, navigate, onLogout, confirmLogout, action, children }) {
+export default function AdminLayout({
+  title,
+  current,
+  navigate,
+  onLogout,
+  confirmLogout,
+  action,
+  children,
+}) {
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
   const nav = useRef(null)
@@ -21,10 +29,11 @@ export default function AdminLayout({ title, current, navigate, onLogout, confir
   useEffect(() => {
     const row = nav.current
     if (!row) return undefined
-    const update = () => setMore({
-      left: row.scrollLeft > 2,
-      right: row.scrollLeft + row.clientWidth < row.scrollWidth - 2,
-    })
+    const update = () =>
+      setMore({
+        left: row.scrollLeft > 2,
+        right: row.scrollLeft + row.clientWidth < row.scrollWidth - 2,
+      })
     const link = row.querySelector('[aria-current="page"]')
     if (link && row.scrollWidth > row.clientWidth) {
       row.scrollLeft = link.offsetLeft - row.offsetLeft - (row.clientWidth - link.offsetWidth) / 2
@@ -53,16 +62,27 @@ export default function AdminLayout({ title, current, navigate, onLogout, confir
 
   return (
     <div className="min-h-screen bg-paper">
-      <a className="skip-link" href="#main">Kalo te përmbajtja</a>
+      <a className="skip-link" href="#main">
+        Kalo te përmbajtja
+      </a>
       <header className="border-b border-line bg-white">
         <div className="container flex min-h-20 flex-wrap items-center justify-between gap-3 py-3">
           <div>
             <p className="font-display text-xl font-semibold text-forest">Bizneset e Lipjanit</p>
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted">Paneli administrues</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted">
+              Paneli administrues
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href="/" navigate={navigate} className="button-secondary">Faqja publike</Link>
-            <button type="button" onClick={signOut} disabled={signingOut} className="button-primary">
+            <Link href="/" navigate={navigate} className="button-secondary">
+              Faqja publike
+            </Link>
+            <button
+              type="button"
+              onClick={signOut}
+              disabled={signingOut}
+              className="button-primary"
+            >
               {signingOut ? 'Duke dalë…' : 'Dil nga paneli'}
             </button>
           </div>
@@ -70,23 +90,49 @@ export default function AdminLayout({ title, current, navigate, onLogout, confir
       </header>
       <div className="container grid gap-6 py-6 md:grid-cols-[210px_minmax(0,1fr)] md:gap-8 md:py-12">
         <div className="relative h-fit min-w-0">
-          <nav ref={nav} aria-label="Navigimi i administrimit" className="flex gap-1 overflow-x-auto [scrollbar-width:thin] rounded-2xl border border-line bg-white p-1.5 md:block md:p-3">
-            {sections.map(([section, label]) => <Link key={section} href={`/admin/${section}`} navigate={navigate}
-              aria-current={current === section ? 'page' : undefined}
-              className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${current === section
-                ? 'bg-forest text-white'
-                : 'text-forest hover:bg-mist'}`}>
-              {label}
-            </Link>)}
+          <nav
+            ref={nav}
+            aria-label="Navigimi i administrimit"
+            className="flex gap-1 overflow-x-auto [scrollbar-width:thin] card p-1.5 md:block md:p-3"
+          >
+            {sections.map(([section, label]) => (
+              <Link
+                key={section}
+                href={`/admin/${section}`}
+                navigate={navigate}
+                aria-current={current === section ? 'page' : undefined}
+                className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${
+                  current === section ? 'bg-forest text-white' : 'text-forest hover:bg-mist'
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
           </nav>
-          {more.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-px left-px w-12 rounded-l-2xl bg-linear-to-r from-white to-transparent md:hidden" />}
-          {more.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-px right-px w-12 rounded-r-2xl bg-linear-to-l from-white to-transparent md:hidden" />}
+          {more.left && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-px left-px w-12 rounded-l-2xl bg-linear-to-r from-white to-transparent md:hidden"
+            />
+          )}
+          {more.right && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-px right-px w-12 rounded-r-2xl bg-linear-to-l from-white to-transparent md:hidden"
+            />
+          )}
         </div>
         <main id="main" tabIndex="-1" className="min-w-0">
-          {error && <p role="alert" className="mb-5 text-red-900">{error}</p>}
+          {error && (
+            <p role="alert" className="mb-5 text-red-900">
+              {error}
+            </p>
+          )}
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h1 className="section-title min-w-0">{title}</h1>
-            {action && <div className="w-full sm:w-auto [&>*]:w-full sm:[&>*]:w-auto">{action}</div>}
+            {action && (
+              <div className="w-full sm:w-auto [&>*]:w-full sm:[&>*]:w-auto">{action}</div>
+            )}
           </div>
           <div className="mt-6">{children}</div>
         </main>
