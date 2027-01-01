@@ -10,7 +10,6 @@ use App\Models\Settlement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -49,30 +48,6 @@ class AdminBusinessManagementTest extends TestCase
         $this->getJson('/api/admin/businesses?status=archived')->assertOk()->assertJsonPath('total', 2);
         $this->getJson('/api/admin/businesses?q=Studio')->assertOk()->assertJsonPath('total', 2);
         $this->getJson('/api/admin/businesses?page=2')->assertOk()->assertJsonPath('current_page', 2);
-    }
-
-    public function test_admin_list_has_one_image_for_every_business_without_extra_queries(): void
-    {
-        $this->admin();
-        $photos = Business::create(['name' => 'Me foto', 'slug' => 'me-foto', 'status' => 'draft']);
-        $photos->images()->create(['path' => '/demo/2.jpg', 'alt_text' => 'E dyta', 'kind' => 'gallery', 'sort_order' => 2]);
-        $photos->images()->create(['path' => '/demo/1.jpg', 'alt_text' => 'E para', 'kind' => 'gallery', 'sort_order' => 1]);
-        $logo = Business::create(['name' => 'Me logo', 'slug' => 'me-logo', 'status' => 'draft']);
-        $logo->images()->create(['path' => '/demo/3.jpg', 'alt_text' => 'Foto', 'kind' => 'gallery', 'sort_order' => 1]);
-        $logo->images()->create(['path' => '/demo/logo.png', 'alt_text' => 'Logo', 'kind' => 'logo', 'sort_order' => 2]);
-        Business::create(['name' => 'Pa foto', 'slug' => 'pa-foto', 'status' => 'draft']);
-
-        DB::enableQueryLog();
-        $this->getJson('/api/admin/businesses?q=foto')->assertOk()
-            ->assertJsonPath('data.0.image', null)
-            ->assertJsonPath('data.1.image.path', '/demo/1.jpg')
-            ->assertJsonMissingPath('data.1.images');
-        $queries = count(DB::getQueryLog());
-
-        DB::flushQueryLog();
-        $this->getJson('/api/admin/businesses')->assertOk()->assertJsonCount(3, 'data')
-            ->assertJsonPath('data.1.image.path', '/demo/logo.png');
-        $this->assertCount($queries, DB::getQueryLog());
     }
 
     public function test_incomplete_draft_can_be_saved_but_cannot_be_published(): void

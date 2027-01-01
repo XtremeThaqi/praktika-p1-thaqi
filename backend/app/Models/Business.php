@@ -95,12 +95,6 @@ class Business extends Model
         return $this->hasMany(BusinessImage::class)->orderBy('sort_order');
     }
 
-    /** The picture on cards and in lists: the logo, otherwise the first photo. */
-    public function mainImage(): ?BusinessImage
-    {
-        return $this->images->firstWhere('kind', 'logo') ?? $this->images->first();
-    }
-
     public function advertisements(): HasMany
     {
         return $this->hasMany(Advertisement::class);

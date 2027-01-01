@@ -1,59 +1,37 @@
 @import 'tailwindcss';
 
-@font-face {
-  font-family: 'Gabarito';
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('./fonts/gabarito-latin-wght-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+2000-206F;
-}
-@font-face {
-  font-family: 'Gabarito';
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('./fonts/gabarito-latin-ext-wght-normal.woff2') format('woff2');
-  unicode-range: U+0100-02FF;
-}
-
 @theme {
-  --font-sans: 'Gabarito', 'Segoe UI', Arial, sans-serif;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --color-sky: #c4e3f5;
-  --color-sky-soft: #dcedf8;
-  --color-sky-light: #f1f7fb;
-  --color-navy: #16283d;
-  --color-navy-hover: #2a4059;
-  --color-muted: #506072;
-  /* Thin lines between rows, and the borders of fields and buttons. */
-  --color-line: #dbe3ea;
-  --color-line-strong: #b9c7d3;
-  /* Only for the main button of a page. */
-  --color-orange: #ff5a1f;
-  --color-orange-hover: #ff7340;
-  --color-orange-ink: #1d0d05;
-  /* The street under the shops. */
-  --color-ground: #93a5b4;
-  --color-curb: #d5dae0;
-  --color-road: #5c6b7a;
-  /* Status labels and messages. */
-  --color-success: #1d5433;
-  --color-success-light: #d3ecdb;
-  --color-warning: #6a4a00;
-  --color-warning-light: #fbe7ae;
-  --color-archived: #465564;
-  --color-archived-light: #e3e8ed;
-  --color-danger: #b3261e;
-  --color-danger-light: #fdeceb;
+  --font-sans: 'Segoe UI', Arial, sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --color-forest: #173f35;
+  --color-ink: #202e28;
+  --color-muted: #5e6c63;
+  --color-paper: #f8f7f2;
+  --color-line: #dedfd5;
+  --color-amber: #eec461;
+  --color-forest-hover: #285a49;
+  /* Pale greens: skeletons and the home illustration, image placeholders and
+     service chips, the opening-hours panel, hover backgrounds. */
+  --color-sage: #e7ecdf;
+  --color-sage-light: #eaf0e6;
+  --color-sage-pale: #f1f3ea;
+  --color-mist: #eef2e9;
+  /* Sponsored slot. */
+  --color-sponsor: #f2ead9;
+  --color-sponsor-line: #d6c6a3;
+  --color-sponsor-ink: #765016;
+  --color-focus: #9b620d;
+  --shadow-card: 0 2px 12px #173f3508;
+  --shadow-card-hover: 0 12px 28px #173f3514;
 }
 
 @layer base {
-  /* Always show the scrollbar so pages don't shift when it appears. */
+  /* Reserve the scrollbar's width so pages don't shift when it appears. */
   html {
-    overflow-y: scroll;
+    scrollbar-gutter: stable;
   }
   body {
-    @apply m-0 bg-white text-base text-navy antialiased;
+    @apply m-0 bg-paper text-ink antialiased;
   }
   button,
   a,
@@ -72,28 +50,19 @@
   select {
     font: inherit;
   }
-  input[type='checkbox'],
-  input[type='radio'] {
-    @apply size-5 shrink-0 accent-navy;
-  }
-  /* Navy with a white ring inside it, so one of the two shows on any background. */
-  :focus-visible,
-  .search-form:has(input:focus-visible) {
-    outline: 3px solid var(--color-navy);
-    outline-offset: 3px;
-    box-shadow: 0 0 0 3px white;
-  }
-  .search-form input:focus-visible {
-    outline: none;
-    box-shadow: none;
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
   }
   #main:focus {
     outline: none;
-    box-shadow: none;
   }
   ::selection {
-    background: var(--color-navy);
-    color: white;
+    background: var(--color-amber);
+    color: var(--color-forest);
+  }
+  dialog::backdrop {
+    background: #152e28aa;
   }
 }
 
@@ -101,73 +70,42 @@
   .container {
     @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
   }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-forest;
+  }
   .page-title {
-    @apply text-[2.375rem] leading-none font-bold tracking-[-0.02em] text-balance sm:text-6xl;
+    @apply font-display text-4xl leading-[1.08] tracking-tight sm:text-6xl;
   }
   .section-title {
-    @apply text-[2.125rem] leading-[1.1] font-[650] tracking-[-0.01em] sm:text-[2.625rem];
+    @apply font-display text-3xl leading-tight tracking-tight sm:text-4xl;
   }
-  /* Headings inside a page: the profile, the map, the admin forms. */
+  /* Headings of the cards on a business profile. */
   .card-title {
-    @apply text-[1.625rem] leading-[1.1] font-[650] tracking-[-0.01em] sm:text-3xl;
-  }
-  .button-primary,
-  .button-secondary,
-  .button-dark {
-    @apply inline-flex min-h-13 items-center justify-center gap-2 rounded-full px-6 py-2 text-center text-lg leading-tight font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply font-display text-2xl leading-tight tracking-tight sm:text-3xl;
   }
   .button-primary {
-    @apply bg-orange px-7 font-bold text-orange-ink hover:bg-orange-hover;
+    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-forest px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-forest-hover disabled:cursor-not-allowed disabled:opacity-40;
   }
   .button-secondary {
-    @apply border-[1.5px] border-line-strong bg-white text-navy hover:border-navy;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold transition-colors hover:border-forest hover:bg-mist disabled:cursor-not-allowed disabled:opacity-40;
   }
-  .button-dark {
-    @apply bg-navy text-white hover:bg-navy-hover;
-  }
-  .text-link {
-    @apply inline-flex min-h-11 items-center rounded font-semibold underline underline-offset-4 hover:decoration-2;
+  .icon-button {
+    @apply inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-line bg-white;
   }
   .nav-link {
-    @apply inline-flex min-h-11 items-center rounded font-medium underline-offset-[10px] hover:underline;
+    @apply rounded-lg px-3 py-3 text-sm font-medium text-muted transition-colors hover:bg-mist hover:text-forest;
   }
   .nav-link-active {
-    @apply underline decoration-3;
+    @apply text-forest underline decoration-2 underline-offset-8;
+  }
+  .footer-link {
+    @apply inline-flex min-h-11 items-center rounded text-white/85 underline-offset-4 hover:underline;
   }
   .field {
-    @apply min-h-12.5 w-full min-w-0 rounded-[14px] border-[1.5px] border-line-strong bg-white px-4 py-2.5 text-base font-normal text-navy placeholder:text-muted;
-  }
-  select.field {
-    @apply appearance-none truncate bg-no-repeat pr-10;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2316283d' stroke-width='2'%3E%3Cpath d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
-    background-position: right 14px center;
-    background-size: 14px;
-  }
-  /* White boxes, quiet actions and messages of the admin. */
-  .panel {
-    @apply rounded-[22px] bg-white;
-  }
-  .form-title {
-    @apply text-[1.375rem] leading-tight font-[650] sm:text-[1.625rem];
-  }
-  .row-action {
-    @apply inline-flex min-h-11 items-center rounded font-medium text-muted underline-offset-4 hover:text-navy hover:underline disabled:cursor-not-allowed disabled:opacity-50;
-  }
-  .alert-error {
-    @apply rounded-2xl bg-danger-light p-4 text-danger;
-  }
-  .alert-success {
-    @apply rounded-2xl bg-success-light p-4 text-success;
+    @apply min-h-12 w-full min-w-0 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink;
   }
   .skip-link {
-    @apply fixed top-2 left-2 z-50 -translate-y-20 rounded-full bg-navy px-5 py-3 text-white focus:translate-y-0;
-  }
-  .road {
-    @apply h-11 border-t-10 border-curb bg-road;
-    background-image: linear-gradient(90deg, white 50%, transparent 50%);
-    background-position: 0 50%;
-    background-repeat: repeat-x;
-    background-size: 72px 3px;
+    @apply fixed top-2 left-2 z-50 -translate-y-20 rounded-lg bg-forest px-5 py-3 text-white focus:translate-y-0;
   }
 }
 
@@ -181,8 +119,14 @@
   }
 }
 
-.leaflet-container {
-  font: inherit;
+.business-marker {
+  background: var(--color-forest);
+  color: var(--color-amber);
+  border: 3px solid white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px #0004;
 }
 
 .leaflet-container .leaflet-control-zoom.leaflet-bar a {

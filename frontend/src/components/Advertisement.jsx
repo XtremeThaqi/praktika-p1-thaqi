@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { getJson, safeWebsite } from '../lib/api'
 import { remainingAdvertisementTime } from '../lib/adExpiry'
+import Icon from './Icon'
 import Link from './Link'
 import { profilePath } from '../lib/business'
-export default function Advertisement({ placement, navigate, className }) {
+export default function Advertisement({ placement, navigate }) {
   const [advertisement, setAdvertisement] = useState(null)
   const [imageFailed, setImageFailed] = useState(false)
   useEffect(() => {
@@ -62,73 +63,75 @@ export default function Advertisement({ placement, navigate, className }) {
       navigate={navigate}
       onImageError={() => setImageFailed(true)}
       imageFailed={imageFailed}
-      className={className}
     />
   )
 }
 
 // What visitors see; the admin form renders the same card as its preview.
-export function AdvertisementCard({ advertisement, placement, navigate, imageFailed = false, onImageError, className = '' }) {
+export function AdvertisementCard({ advertisement, placement, navigate, imageFailed = false, onImageError }) {
   // Internal destinations and demo businesses open the business profile;
   // only real businesses may link to an external website.
   const opensProfile =
     advertisement.destination?.startsWith('/bizneset/') ||
     advertisement.business.is_demo
   const website = opensProfile ? null : safeWebsite(advertisement.destination)
-  // The home banner puts the image next to the text when there is room;
-  // the one near the results stays small, with the image on top.
+  // The home banner is a compact row when there is room (image 40% wide,
+  // 256 px tall) so it doesn't outweigh the page; the sidebar slot stays stacked.
   const banner = placement === 'home_banner'
   const showImage = advertisement.image_path && !imageFailed
-  const linkStyle = banner ? 'button-secondary mt-4.5' : 'text-link mt-1'
   return (
-    <div className={`@container ${className}`}>
+    <div className="@container">
       <aside
         aria-label="Reklamë"
-        className={banner
-          ? `grid items-center gap-4 rounded-3xl bg-sky-light p-5 ${showImage ? '@2xl:grid-cols-[1fr_1.2fr] @2xl:gap-9' : ''}`
-          : 'rounded-[20px] bg-sky-light p-3.5'}
+        className={`rounded-2xl border border-sponsor-line bg-sponsor p-5 sm:p-6 ${banner ? '@xl:flex @xl:items-center @xl:gap-8' : ''}`}
       >
-        {!banner && <AdvertisementLabel />}
+        {!banner && <p className="eyebrow text-sponsor-ink">Reklamë</p>}
         {showImage && (
           <img
             src={advertisement.image_path}
             alt={advertisement.alt_text || 'Reklamë e biznesit'}
-            className={`w-full object-cover ${banner ? 'h-48 rounded-2xl @2xl:h-62.5' : 'mt-2.5 aspect-video rounded-xl'}`}
+            className={`w-full rounded-lg object-cover ${banner ? 'aspect-video @xl:aspect-auto @xl:h-64 @xl:w-2/5 @xl:shrink-0' : 'mt-4 aspect-[16/7]'}`}
             loading="lazy"
             onError={onImageError}
           />
         )}
-        <div className="min-w-0">
-          {banner && <AdvertisementLabel />}
-          <p className={`leading-[1.15] font-semibold wrap-anywhere ${banner ? 'mt-3 text-[2rem]' : 'mt-3 text-[1.3125rem]'}`}>
+        <div className={banner ? `min-w-0 ${showImage ? 'mt-4 @xl:mt-0' : ''}` : ''}>
+          {banner && <p className="eyebrow text-sponsor-ink">Reklamë</p>}
+          {banner && advertisement.business.category && (
+            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.13em] text-forest">
+              {advertisement.business.category}
+            </p>
+          )}
+          <p className={banner ? `${advertisement.business.category ? 'mt-1' : 'mt-3'} font-display text-2xl leading-tight` : 'mt-4 font-semibold'}>
             {advertisement.business.name}
           </p>
-          {advertisement.business.category && (
-            <p className="mt-0.5 text-muted">{advertisement.business.category}</p>
-          )}
           {banner && advertisement.business.summary && (
-            <p className="mt-1.5 line-clamp-2 text-muted sm:text-lg">{advertisement.business.summary}</p>
+            <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{advertisement.business.summary}</p>
           )}
-          {opensProfile && (
-            <Link href={profilePath(advertisement.business.slug)} navigate={navigate} className={linkStyle}>
-              Shiko profilin
-            </Link>
-          )}
-          {website && (
-            <a className={linkStyle} href={website} target="_blank" rel="noopener noreferrer">
-              Hap reklamën
-            </a>
+          {(opensProfile || website) && (
+            <div className="mt-4">
+              {opensProfile ? (
+                <Link
+                  href={profilePath(advertisement.business.slug)}
+                  navigate={navigate}
+                  className="button-secondary"
+                >
+                  Shiko profilin e biznesit <Icon />
+                </Link>
+              ) : (
+                <a
+                  className="button-secondary"
+                  href={website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Hap reklamën <Icon />
+                </a>
+              )}
+            </div>
           )}
         </div>
       </aside>
     </div>
-  )
-}
-
-function AdvertisementLabel() {
-  return (
-    <span className="inline-block rounded-full border-[1.5px] border-line-strong bg-white px-3 py-px text-sm font-semibold">
-      Reklamë
-    </span>
   )
 }

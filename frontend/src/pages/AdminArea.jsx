@@ -51,7 +51,7 @@ export default function AdminArea({ pathname, search, navigate }) {
   if (error) {
     return (
       <main id="main" tabIndex="-1" className="container py-20">
-        <p role="alert" className="alert-error">
+        <p role="alert" className="text-red-900">
           {error}
         </p>
         <button

@@ -1,9 +1,5 @@
 import { useEffect, useState } from 'react'
 import Link from '../components/Link'
-import ListPages from '../components/ListPages'
-import ListPhoto from '../components/ListPhoto'
-import ListSearch from '../components/ListSearch'
-import StatusLabel from '../components/StatusLabel'
 import { adminRequest } from '../lib/admin'
 import AdminLayout from './AdminLayout'
 import { countLabel } from '../lib/format'
@@ -20,19 +16,12 @@ export const statusLabels = {
   unpublished_business: 'Biznesi jo i publikuar',
 }
 
-export const statusTones = {
-  active_now: 'green',
-  scheduled: 'yellow',
-  expired: 'grey',
-  disabled: 'grey',
-  unpublished_business: 'yellow',
-}
-
 export default function AdminAdvertisementListPage({ search, navigate, onLogout, onSessionExpired }) {
   const params = new URLSearchParams(search)
   const q = params.get('q') || ''
   const placement = params.get('placement') || ''
   const status = params.get('status') || ''
+  const page = Number(params.get('page') || 1)
   const [query, setQuery] = useState(q)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -87,49 +76,57 @@ export default function AdminAdvertisementListPage({ search, navigate, onLogout,
 
   return <AdminLayout title="Reklamat" current="advertisements" navigate={navigate} onLogout={onLogout}
     action={<Link href="/admin/advertisements/new" navigate={navigate} className="button-primary">Shto reklamë</Link>}>
-    <form className="flex flex-wrap gap-3"
+    <form className="grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_170px_170px_auto]"
       onSubmit={(event) => { event.preventDefault(); changeFilters(query, placement, status) }}>
-      <ListSearch label="Kërko biznesin" value={query} onChange={setQuery} />
-      <select aria-label="Pozicioni" className="field w-full sm:w-50" value={placement} onChange={(event) => changeFilters(query, event.target.value, status)}>
-        <option value="">Të gjitha pozicionet</option>{Object.entries(placementLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select>
-      <select aria-label="Gjendja" className="field w-auto min-w-0 flex-1 sm:w-45 sm:flex-none" value={status} onChange={(event) => changeFilters(query, placement, event.target.value)}>
-        <option value="">Të gjitha</option>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select>
-      <button type="submit" className="button-secondary min-h-12.5">Kërko</button>
+      <label className="min-w-0 text-sm font-semibold">Kërko biznesin
+        <input className="field mt-2" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+      <label className="min-w-0 text-sm font-semibold">Pozicioni
+        <select className="field mt-2" value={placement} onChange={(event) => changeFilters(query, event.target.value, status)}>
+          <option value="">Të gjitha</option>{Object.entries(placementLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+      <label className="min-w-0 text-sm font-semibold">Gjendja
+        <select className="field mt-2" value={status} onChange={(event) => changeFilters(query, placement, event.target.value)}>
+          <option value="">Të gjitha</option>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+      <button type="submit" className="button-secondary self-end">Kërko</button>
     </form>
-    {error && <div role="alert" className="alert-error mt-5">
-      {error} {!result && <button type="button" className="font-semibold underline" onClick={() => setRetry((value) => value + 1)}>Provo përsëri</button>}
+    {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
+      {error} {!result && <button type="button" className="ml-2 underline" onClick={() => setRetry((value) => value + 1)}>Provo përsëri</button>}
     </div>}
     {!result && !error && <p role="status" className="mt-6">Duke ngarkuar reklamat…</p>}
     {result && <>
-      <p className="mt-4 text-sm text-muted">{countLabel(result.total, 'reklamë', 'reklama')} gjithsej</p>
-      {result.data.length === 0 ? <p className="panel mt-3 p-6">Nuk u gjet asnjë reklamë.</p> :
-        <div className="@container mt-3">
-          <ul className="panel divide-y divide-line px-4.5 py-1 sm:px-6.5">
-            {result.data.map((ad) => <li key={ad.id}
-              className="grid grid-cols-[84px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1 py-4 @min-[52rem]:grid-cols-[84px_minmax(0,1fr)_minmax(0,1.25fr)_136px_212px] @min-[52rem]:py-3">
-              <ListPhoto src={ad.image_path} className="row-span-2 self-start @min-[52rem]:row-span-1 @min-[52rem]:self-center" />
-              <h2 className="text-[1.1875rem] leading-[1.15] font-semibold wrap-anywhere">{ad.business.name}
-                {ad.business.status !== 'published' && <span className="mt-0.5 block text-sm font-normal text-danger">Biznesi nuk është i publikuar</span>}
-              </h2>
-              <div className="col-start-2 leading-snug @min-[52rem]:col-start-auto">
-                {placementLabels[ad.placement]}
-                <p className="text-sm text-muted">
-                  <span className="whitespace-nowrap">{ad.starts_at_local.replace('T', ' ')}</span> – <span className="whitespace-nowrap">{ad.ends_at_local.replace('T', ' ')}</span>
-                </p>
-                <p className="text-sm text-muted">Prioriteti: {ad.priority}</p>
-              </div>
-              <span className="col-start-2 @min-[52rem]:col-start-auto"><StatusLabel tone={statusTones[ad.status]}>{statusLabels[ad.status]}</StatusLabel></span>
-              <div className="col-start-2 flex flex-wrap gap-x-4 @min-[52rem]:col-start-auto">
-                <Link href={`/admin/advertisements/${ad.id}`} navigate={navigate} aria-label={`Ndrysho reklamën: ${ad.business.name}`} className="text-link">Ndrysho</Link>
-                <button type="button" disabled={busyId !== null} aria-label={`${ad.is_active ? 'Çaktivizo' : 'Aktivizo'} reklamën: ${ad.business.name}`} className="row-action" onClick={() => changeState(ad, 'toggle')}>{ad.is_active ? 'Çaktivizo' : 'Aktivizo'}</button>
-                <button type="button" disabled={busyId !== null} aria-label={`Fshi reklamën: ${ad.business.name}`} className="row-action" onClick={() => changeState(ad, 'delete')}>Fshi</button>
-              </div>
-            </li>)}
-          </ul>
+      <p className="mt-6 text-sm text-muted">{countLabel(result.total, 'reklamë', 'reklama')} gjithsej</p>
+      {result.data.length === 0 ? <p className="mt-4 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë reklamë.</p> :
+        <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
+          <table className="w-full min-w-[950px] text-left text-sm">
+            <thead className="bg-mist text-forest">
+              <tr>
+                <th className="p-4">Reklama</th><th className="p-4">Pozicioni</th><th className="p-4">Fillimi / Mbarimi</th>
+                <th className="p-4">Prioriteti</th><th className="p-4">Gjendja</th><th className="p-4">Veprimet</th>
+              </tr>
+            </thead>
+            <tbody>{result.data.map((ad) => <tr key={ad.id} className="border-t border-line align-top">
+              <th scope="row" className="p-4 font-semibold"><div className="flex items-start gap-3">
+                <img src={ad.image_path} alt="" className="h-12 w-16 rounded bg-paper object-contain" onError={(event) => { event.currentTarget.hidden = true }} />
+                <span>{ad.business.name}{ad.business.status !== 'published' && <span className="block text-xs font-normal text-red-900">Biznesi nuk është i publikuar</span>}</span>
+              </div></th>
+              <td className="p-4">{placementLabels[ad.placement]}</td>
+              <td className="p-4">{ad.starts_at_local.replace('T', ' ')}<br />{ad.ends_at_local.replace('T', ' ')}</td>
+              <td className="p-4">{ad.priority}</td>
+              <td className="p-4">{statusLabels[ad.status]}</td>
+              <td className="px-4 py-1.5"><div className="flex flex-wrap gap-x-4">
+                <Link href={`/admin/advertisements/${ad.id}`} navigate={navigate} className="inline-flex min-h-11 items-center font-semibold text-forest underline">Ndrysho</Link>
+                <button type="button" disabled={busyId !== null} className="inline-flex min-h-11 items-center font-semibold text-forest underline" onClick={() => changeState(ad, 'toggle')}>{ad.is_active ? 'Çaktivizo' : 'Aktivizo'}</button>
+                <button type="button" disabled={busyId !== null} className="inline-flex min-h-11 items-center font-semibold text-red-900 underline" onClick={() => changeState(ad, 'delete')}>Fshi</button>
+              </div></td>
+            </tr>)}</tbody>
+          </table>
         </div>}
-      <ListPages result={result} onChange={(nextPage) => changeFilters(q, placement, status, nextPage)} />
+      {result.last_page > 1 && <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" className="button-secondary" disabled={page <= 1} onClick={() => changeFilters(q, placement, status, page - 1)}>Faqja e mëparshme</button>
+        <span className="text-sm">Faqja {result.current_page} nga {result.last_page}</span>
+        <button type="button" className="button-secondary" disabled={page >= result.last_page} onClick={() => changeFilters(q, placement, status, page + 1)}>Faqja tjetër</button>
+      </div>}
     </>}
   </AdminLayout>
 }

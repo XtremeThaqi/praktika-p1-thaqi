@@ -9,8 +9,8 @@ import { socialLabel } from '../lib/format'
 const empty = { name: '', description: '', category_id: '', settlement_id: '', phone: '', address: '',
   latitude: '', longitude: '', location_verified: false, is_demo: false, is_featured: false, email: '', website: '',
   social_links: { facebook: '', instagram: '', linkedin: '' }, services: [], status: 'draft' }
-const headings = { basic: 'Informacioni bazë', location: 'Vendndodhja',
-  schedule: 'Shërbimet dhe orari', media: 'Media dhe lidhje shtesë' }
+const headings = { basic: '01 — Informacioni bazë', location: '02 — Vendndodhja',
+  schedule: '03 — Shërbimet dhe orari', media: '04 — Media dhe lidhje shtesë' }
 const labels = { name: 'Emri', description: 'Përshkrimi', category_id: 'Kategoria',
   settlement_id: 'Vendbanimi', phone: 'Telefoni', address: 'Adresa', latitude: 'Gjerësia gjeografike',
   longitude: 'Gjatësia gjeografike', location_verified: 'Konfirmimi i vendndodhjes',
@@ -128,32 +128,32 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
     const messages = key === 'services' || key === 'hours'
       ? Object.entries(errors).filter(([name]) => name === key || (key === 'services' ? name.startsWith('services.') : /^hours\.\d+$/.test(name))).flatMap(([, list]) => list)
       : errors[key]
-    return messages?.length > 0 && <p id={`error-${field}`} className="mt-1.5 text-base font-medium text-danger">{messages.join(' ')}</p>
+    return messages?.length > 0 && <p id={`error-${field}`} className="mt-1 text-sm font-medium text-red-900">{messages.join(' ')}</p>
   }
   function props(field, key = field) {
     return { id: `business-${field}`, 'aria-invalid': !!errors[key],
       'aria-describedby': errors[key] ? `error-${field}` : undefined,
-      className: `field mt-1.5 scroll-mt-32 ${errors[key] ? 'border-danger' : ''}` }
+      className: `field mt-2 scroll-mt-32 ${errors[key] ? 'border-red-700 bg-red-50/40' : ''}` }
   }
   const publishing = intent === 'publish' || form.status === 'published'
   function input(field, label, type = 'text', publishRequired = false) {
     const required = isRequired(field, intent, form.status, form.is_demo)
-    return <label className="block min-w-0 font-semibold">{label} {required ? <span aria-hidden="true" className="text-danger">*</span> : <span className="font-normal text-muted">{publishRequired && isRequired(field, 'publish', 'draft', form.is_demo) ? '(për publikim)' : '(opsionale)'}</span>}
+    return <label className="block min-w-0 text-sm font-semibold">{label} {required ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">{publishRequired && isRequired(field, 'publish', 'draft', form.is_demo) ? '(për publikim)' : '(opsionale)'}</span>}
       <input {...props(field)} type={type} min={type === 'number' ? (field === 'latitude' ? -90 : -180) : undefined}
         max={type === 'number' ? (field === 'latitude' ? 90 : 180) : undefined} step={type === 'number' ? 'any' : undefined}
         aria-required={required} value={form[field] ?? ''} onChange={(event) => change(field, event.target.value)} />{error(field)}
     </label>
   }
   function select(field, label, options) {
-    return <label className="min-w-0 font-semibold">{label} {isRequired(field, intent, form.status, form.is_demo) ? <span aria-hidden="true" className="text-danger">*</span> : <span className="font-normal text-muted">(për publikim)</span>}
+    return <label className="text-sm font-semibold">{label} {isRequired(field, intent, form.status, form.is_demo) ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">(për publikim)</span>}
       <select {...props(field)} aria-required={isRequired(field, intent, form.status, form.is_demo)} value={form[field]} onChange={(event) => change(field, event.target.value)}>
         <option value="">Zgjidhni</option>{options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>{error(field)}
     </label>
   }
   function section(key, content) {
-    return <section className="panel p-5 sm:px-8.5 sm:py-6">
-      <h2><button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 form-title rounded text-left"
+    return <section className="rounded-2xl border border-line bg-white p-4 sm:p-6">
+      <h2><button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 text-left font-display text-xl text-forest focus-visible:outline-2 focus-visible:outline-forest sm:text-2xl"
         aria-expanded={open[key]} aria-controls={`section-${key}`} onClick={() => setOpen((old) => ({ ...old, [key]: !old[key] }))}>
         {headings[key]} <span aria-hidden="true">{open[key] ? '−' : '+'}</span>
       </button></h2>
@@ -242,60 +242,60 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
 
   return <AdminLayout title={id ? 'Ndrysho biznesin' : 'Shto biznes'} current="businesses" navigate={leave} onLogout={onLogout}
     confirmLogout={() => confirmLogoutAction(dirty, (question) => window.confirm(question))}>
-    <Link href="/admin/businesses" navigate={leave} className="text-link">← Kthehu te lista</Link>
-    {loadError && <div role="alert" className="alert-error mt-6">{loadError} <button type="button" className="font-semibold underline" onClick={() => setRetry((value) => value + 1)}>Provo përsëri</button></div>}
+    <Link href="/admin/businesses" navigate={leave} className="inline-flex min-h-11 items-center text-sm font-semibold underline">← Kthehu te lista</Link>
+    {loadError && <div role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">{loadError} <button type="button" className="underline" onClick={() => setRetry((value) => value + 1)}>Provo përsëri</button></div>}
     {!loaded && !loadError && <p role="status" className="mt-6">Duke ngarkuar formularin…</p>}
     {loaded && lookups && <>
-      {message && <p role="alert" className="panel mt-5 p-4 font-medium">{message}</p>}
-      {Object.keys(errors).length > 0 && <div role="alert" className="alert-error mt-5">
+      {message && <p role="alert" className="mt-5 rounded-xl border border-line bg-white p-4">{message}</p>}
+      {Object.keys(errors).length > 0 && <div role="alert" className="mt-5 rounded-xl border border-red-300 bg-red-50 p-4 text-red-950">
         <p className="font-semibold">Kontrolloni fushat e shënuara më poshtë.</p>
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">{Object.entries(errors).map(([key, messages]) => {
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">{Object.entries(errors).map(([key, messages]) => {
           const field = fieldForError(key, hours)
-          return <li key={key}><button type="button" className="min-h-8 rounded text-left underline" onClick={() => goTo(field)}>
+          return <li key={key}><button type="button" className="text-left underline" onClick={() => goTo(field)}>
             {labels[field] || (field.startsWith('hours-') ? `${days[Number(field.split('-')[1])]} — orari` : field.startsWith('social_links-') ? socialLabel(field.slice('social_links-'.length)) : field.replaceAll('-', ' '))}: {messages[0]}
           </button></li>
         })}</ul>
       </div>}
-      {savedId && !id && <Link href={`/admin/businesses/${savedId}`} navigate={leave} className="text-link mt-3">Hap biznesin e ruajtur</Link>}
+      {savedId && !id && <Link href={`/admin/businesses/${savedId}`} navigate={leave} className="mt-3 inline-block underline">Hap biznesin e ruajtur</Link>}
       <form onSubmit={save} noValidate className="mt-5 space-y-4 pb-20">
-        {form.status === 'draft' && <fieldset className="panel p-5 sm:px-8.5">
-          <legend className="float-left w-full font-semibold">Statusi pas ruajtjes</legend>
-          <div className="clear-left flex flex-wrap gap-x-6">
+        {form.status === 'draft' && <fieldset className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+          <legend className="px-1 text-sm font-semibold text-forest">Statusi pas ruajtjes</legend>
+          <div className="flex flex-wrap gap-5 text-sm">
             <label className="flex min-h-11 items-center gap-2"><input type="radio" name="save-intent" checked={intent === 'draft'} onChange={() => setIntent('draft')} />{savedId ? 'Ruaj ndryshimet' : 'Ruaj si draft'}</label>
             <label className="flex min-h-11 items-center gap-2"><input type="radio" name="save-intent" checked={intent === 'publish'} onChange={() => setIntent('publish')} />Publiko biznesin</label>
-          </div><p className="mt-1 text-sm text-muted">Për draft mjafton emri. Publikimi kërkon edhe përshkrimin, kategorinë, vendbanimin, telefonin, adresën dhe vendndodhjen e konfirmuar.</p>
+          </div><p className="text-xs text-muted">Për draft mjafton emri. Publikimi kërkon edhe përshkrimin, kategorinë, vendbanimin, telefonin, adresën dhe vendndodhjen e konfirmuar.</p>
         </fieldset>}
-        {form.is_demo && <p className="panel px-5 py-4 sm:px-8.5">Profil demo: telefoni, adresa dhe pini nuk kërkohen.</p>}
+        {form.is_demo && <p className="rounded-2xl border border-line bg-mist px-4 py-3 text-sm">Profil demo: telefoni, adresa dhe pini nuk kërkohen.</p>}
         {section('basic', <div className="grid gap-4 sm:grid-cols-2">
           {input('name', 'Emri i biznesit')}{select('category_id', 'Kategoria', lookups.categories)}
           {select('settlement_id', 'Vendbanimi', lookups.settlements)}{input('phone', 'Telefoni', 'tel', true)}
           <div className="sm:col-span-2">{input('address', 'Adresa', 'text', true)}</div>
-          <label className="sm:col-span-2 font-semibold">Përshkrimi {publishing ? <span aria-hidden="true" className="text-danger">*</span> : <span className="font-normal text-muted">(për publikim)</span>}
+          <label className="sm:col-span-2 text-sm font-semibold">Përshkrimi {publishing ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">(për publikim)</span>}
             <textarea {...props('description')} aria-required={publishing} className={`${props('description').className} min-h-28`} value={form.description || ''} onChange={(event) => change('description', event.target.value)} />{error('description')}
           </label>
           <div className="sm:col-span-2">
-            <label className="flex min-h-11 items-center gap-3 font-semibold"><input id="business-is_featured" type="checkbox" checked={!!form.is_featured} aria-describedby="is-featured-help" onChange={(event) => change('is_featured', event.target.checked)} />I veçuar</label>
-            <p id="is-featured-help" className="text-sm text-muted">Shfaqet në ballinë (deri në 6 biznese). Nëse janë më pak, ballina plotësohet me bizneset më të reja të publikuara.</p>{error('is_featured')}
+            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input id="business-is_featured" type="checkbox" checked={!!form.is_featured} aria-describedby="is-featured-help" onChange={(event) => change('is_featured', event.target.checked)} />I veçuar</label>
+            <p id="is-featured-help" className="text-xs text-muted">Shfaqet në ballinë (deri në 6 biznese). Nëse janë më pak, ballina plotësohet me bizneset më të reja të publikuara.</p>{error('is_featured')}
           </div>
         </div>)}
         {section('location', <>
           <BusinessLocationPicker latitude={form.latitude} longitude={form.longitude} onChange={(latitude, longitude) => {
             setDirty(true); setForm((old) => ({ ...old, latitude, longitude, location_verified: false })) }} />
-          <p className="mt-3 text-muted">{form.latitude !== '' && form.longitude !== '' ? `Pini: ${form.latitude}, ${form.longitude}` : 'Nuk është zgjedhur ende një pin.'}</p>
-          <button type="button" className="text-link mt-4" aria-expanded={manual} aria-controls="manual-coordinates" onClick={() => setManual(!manual)}>Koordinatat manuale {manual ? '−' : '+'}</button>
+          <p className="mt-3 text-sm text-muted">{form.latitude !== '' && form.longitude !== '' ? `Pini: ${form.latitude}, ${form.longitude}` : 'Nuk është zgjedhur ende një pin.'}</p>
+          <button type="button" className="mt-4 min-h-11 font-semibold text-forest underline" aria-expanded={manual} aria-controls="manual-coordinates" onClick={() => setManual(!manual)}>Koordinatat manuale {manual ? '−' : '+'}</button>
           {manual && <div id="manual-coordinates" className="mt-3 grid gap-4 sm:grid-cols-2">{input('latitude', 'Gjerësia gjeografike', 'number', true)}{input('longitude', 'Gjatësia gjeografike', 'number', true)}</div>}
-          <label className="mt-4 flex min-h-11 items-center gap-3"><input id="business-is_demo" type="checkbox" checked={!!form.is_demo} onChange={(event) => change('is_demo', event.target.checked)} />Të dhëna demonstrimi të simuluara</label>
-          <label className="mt-2 flex min-h-11 items-center gap-3 font-semibold"><input id="business-location_verified" type="checkbox" checked={!!form.location_verified} aria-invalid={!!errors.location_verified} aria-describedby={errors.location_verified ? 'error-location_verified' : undefined} aria-required={publishing && !form.is_demo} onChange={(event) => change('location_verified', event.target.checked)} />Kam kontrolluar që pini përputhet me adresën {publishing && !form.is_demo && <span aria-hidden="true" className="text-danger">*</span>}</label>{error('location_verified')}
+          <label className="mt-4 flex min-h-11 items-center gap-3 text-sm"><input id="business-is_demo" type="checkbox" checked={!!form.is_demo} onChange={(event) => change('is_demo', event.target.checked)} />Të dhëna demonstrimi të simuluara</label>
+          <label className="mt-2 flex min-h-11 items-center gap-3 text-sm font-semibold"><input id="business-location_verified" type="checkbox" checked={!!form.location_verified} aria-invalid={!!errors.location_verified} aria-describedby={errors.location_verified ? 'error-location_verified' : undefined} aria-required={publishing && !form.is_demo} onChange={(event) => change('location_verified', event.target.checked)} />Kam kontrolluar që pini përputhet me adresën {publishing && !form.is_demo && <span aria-hidden="true" className="text-red-900">*</span>}</label>{error('location_verified')}
         </>)}
         {section('schedule', <>
-          <p className="text-muted">Ditët pa shënuar kanë orar të panjohur; “Mbyllur” do të thotë mbyllur shprehimisht. Orari mund të kalojë mesnatën.</p>
-          <fieldset className="mt-4"><legend id="business-services" tabIndex="-1" aria-invalid={Object.keys(errors).some((key) => key === 'services' || key.startsWith('services.'))} aria-describedby={Object.keys(errors).some((key) => key === 'services' || key.startsWith('services.')) ? 'error-services' : undefined} className="font-semibold">Shërbimet · {form.services.length} të zgjedhura</legend>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">{lookups.services.map((service) => <label key={service.id} className="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-sky-light"><input type="checkbox" checked={form.services.includes(service.id)} onChange={(event) => change('services', event.target.checked ? [...form.services, service.id] : form.services.filter((value) => value !== service.id))} />{service.name}</label>)}</div>{error('services')}
+          <p className="text-sm text-muted">Ditët pa shënuar kanë orar të panjohur; “Mbyllur” do të thotë mbyllur shprehimisht. Orari mund të kalojë mesnatën.</p>
+          <fieldset className="mt-4"><legend id="business-services" tabIndex="-1" aria-invalid={Object.keys(errors).some((key) => key === 'services' || key.startsWith('services.'))} aria-describedby={Object.keys(errors).some((key) => key === 'services' || key.startsWith('services.')) ? 'error-services' : undefined} className="font-semibold text-forest">Shërbimet · {form.services.length} të zgjedhura</legend>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">{lookups.services.map((service) => <label key={service.id} className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-sm hover:bg-paper"><input type="checkbox" checked={form.services.includes(service.id)} onChange={(event) => change('services', event.target.checked ? [...form.services, service.id] : form.services.filter((value) => value !== service.id))} />{service.name}</label>)}</div>{error('services')}
           </fieldset>
-          <div className="mt-5 rounded-2xl bg-sky-light p-4"><p className="font-semibold">Apliko orarin për ditët e punës</p>
-            <div className="mt-2 flex flex-wrap items-end gap-3"><label>Hapet<input type="time" className="field mt-1" value={weekdayOpen} onChange={(event) => setWeekdayOpen(event.target.value)} /></label>
-              <label>Mbyllet<input type="time" className="field mt-1" value={weekdayClose} onChange={(event) => setWeekdayClose(event.target.value)} /></label>
-              <button type="button" className="button-secondary min-h-12.5" onClick={() => {
+          <div className="mt-5 rounded-xl bg-paper p-3 sm:p-4"><p className="text-sm font-semibold">Apliko orarin për ditët e punës</p>
+            <div className="mt-2 flex flex-wrap items-end gap-3"><label className="text-sm">Hapet<input type="time" className="field mt-1" value={weekdayOpen} onChange={(event) => setWeekdayOpen(event.target.value)} /></label>
+              <label className="text-sm">Mbyllet<input type="time" className="field mt-1" value={weekdayClose} onChange={(event) => setWeekdayClose(event.target.value)} /></label>
+              <button type="button" className="button-secondary" onClick={() => {
                 if (!weekdayOpen || !weekdayClose || weekdayOpen === weekdayClose) { setMessage('Orari kërkon dy orë të ndryshme.'); return }
                 if (hours.some((hour) => hour.day_of_week >= 1 && hour.day_of_week <= 5 && hour.enabled) && !window.confirm('Të zëvendësohet orari ekzistues për ditët e punës?')) return
                 setHours((old) => applyWeekdayHours(old, weekdayOpen, weekdayClose)); setDirty(true); setMessage('Orari u aplikua për ditët e punës.')
@@ -304,24 +304,24 @@ export default function AdminBusinessFormPage({ id, navigate, onLogout, onSessio
           <div id="business-hours" tabIndex="-1" className="mt-4 space-y-2">{error('hours')}{hours.map((hour) => {
             const index = activeHours(hours).findIndex((item) => item.day_of_week === hour.day_of_week)
             const key = (part) => index >= 0 ? `hours.${index}.${part}` : null
-            return <div key={hour.day_of_week} className="grid grid-cols-2 gap-2 rounded-2xl border border-line p-3 sm:grid-cols-[130px_115px_1fr_1fr] sm:items-center">
-              <div><label className="flex min-h-11 items-center gap-2 font-semibold"><input id={`business-hours-${hour.day_of_week}-day_of_week`} type="checkbox" checked={hour.enabled} aria-invalid={!!(key('day_of_week') && errors[key('day_of_week')])} aria-describedby={key('day_of_week') && errors[key('day_of_week')] ? `error-hours-${hour.day_of_week}-day_of_week` : undefined} onChange={(event) => changeHour(hour.day_of_week, 'enabled', event.target.checked)} />{days[hour.day_of_week]}</label>{key('day_of_week') && error(key('day_of_week'), `hours-${hour.day_of_week}-day_of_week`)}</div>
-              <div><label className="flex min-h-11 items-center gap-2"><input id={`business-hours-${hour.day_of_week}-is_closed`} type="checkbox" disabled={!hour.enabled} checked={hour.is_closed} aria-invalid={!!(key('is_closed') && errors[key('is_closed')])} aria-describedby={key('is_closed') && errors[key('is_closed')] ? `error-hours-${hour.day_of_week}-is_closed` : undefined} onChange={(event) => changeHour(hour.day_of_week, 'is_closed', event.target.checked)} />Mbyllur</label>{key('is_closed') && error(key('is_closed'), `hours-${hour.day_of_week}-is_closed`)}</div>
-              {['opens_at', 'closes_at'].map((part) => <label key={part} className="min-w-0">{part === 'opens_at' ? 'Hapet' : 'Mbyllet'}<input id={`business-hours-${hour.day_of_week}-${part}`} type="time" className={`field mt-1 ${key(part) && errors[key(part)] ? 'border-danger' : ''}`} disabled={!hour.enabled || hour.is_closed} aria-invalid={!!(key(part) && errors[key(part)])} aria-describedby={key(part) && errors[key(part)] ? `error-hours-${hour.day_of_week}-${part}` : undefined} value={hour[part] || ''} onChange={(event) => changeHour(hour.day_of_week, part, event.target.value)} />{key(part) && error(key(part), `hours-${hour.day_of_week}-${part}`)}</label>)}
+            return <div key={hour.day_of_week} className="grid grid-cols-2 gap-2 rounded-xl border border-line p-3 sm:grid-cols-[120px_110px_1fr_1fr] sm:items-center">
+              <div><label className="flex min-h-11 items-center gap-2 text-sm font-semibold"><input id={`business-hours-${hour.day_of_week}-day_of_week`} type="checkbox" checked={hour.enabled} aria-invalid={!!(key('day_of_week') && errors[key('day_of_week')])} aria-describedby={key('day_of_week') && errors[key('day_of_week')] ? `error-hours-${hour.day_of_week}-day_of_week` : undefined} onChange={(event) => changeHour(hour.day_of_week, 'enabled', event.target.checked)} />{days[hour.day_of_week]}</label>{key('day_of_week') && error(key('day_of_week'), `hours-${hour.day_of_week}-day_of_week`)}</div>
+              <div><label className="flex min-h-11 items-center gap-2 text-sm"><input id={`business-hours-${hour.day_of_week}-is_closed`} type="checkbox" disabled={!hour.enabled} checked={hour.is_closed} aria-invalid={!!(key('is_closed') && errors[key('is_closed')])} aria-describedby={key('is_closed') && errors[key('is_closed')] ? `error-hours-${hour.day_of_week}-is_closed` : undefined} onChange={(event) => changeHour(hour.day_of_week, 'is_closed', event.target.checked)} />Mbyllur</label>{key('is_closed') && error(key('is_closed'), `hours-${hour.day_of_week}-is_closed`)}</div>
+              {['opens_at', 'closes_at'].map((part) => <label key={part} className="min-w-0 text-sm">{part === 'opens_at' ? 'Hapet' : 'Mbyllet'}<input id={`business-hours-${hour.day_of_week}-${part}`} type="time" className={`field mt-1 ${key(part) && errors[key(part)] ? 'border-red-700' : ''}`} disabled={!hour.enabled || hour.is_closed} aria-invalid={!!(key(part) && errors[key(part)])} aria-describedby={key(part) && errors[key(part)] ? `error-hours-${hour.day_of_week}-${part}` : undefined} value={hour[part] || ''} onChange={(event) => changeHour(hour.day_of_week, part, event.target.value)} />{key(part) && error(key(part), `hours-${hour.day_of_week}-${part}`)}</label>)}
             </div>
           })}</div>
         </>)}
         {section('media', <>
-          {images.length > 0 && <ul className="space-y-3">{images.map((image) => <li key={image.id} className="flex items-center gap-3"><img src={image.path} alt={image.alt_text} className="size-16 rounded-xl object-cover" /><span className="min-w-0 flex-1">{image.alt_text}</span><button type="button" onClick={() => removeImage(image)} className="row-action">Hiq</button></li>)}</ul>}
-          <div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="min-w-0 font-semibold">Imazh i ri (opsional)<input key={fileKey} {...props('image')} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { setFile(event.target.files[0] || null); setDirty(true) }} /><span className="mt-1 block text-sm font-normal text-muted">JPG, PNG ose WebP · maksimumi 5 MB.</span>{error('image')}</label>
-            <label className="min-w-0 font-semibold">Lloji i imazhit<select {...props('kind')} value={imageKind} onChange={(event) => { setImageKind(event.target.value); setDirty(true) }}><option value="gallery">Fotografi</option><option value="logo">Logo</option></select>{error('kind')}</label>
-            {file && <div className="sm:col-span-2 flex flex-wrap items-center gap-3 rounded-2xl bg-sky-light p-3">{preview && <img src={preview} alt="Pamje paraprake e imazhit të zgjedhur" className="size-20 rounded-xl object-cover" />}<p className="min-w-0 flex-1 break-all">{file.name} · {(file.size / 1024 / 1024).toFixed(2)} MB</p><button type="button" className="row-action" onClick={() => { setFile(null); setFileKey((value) => value + 1) }}>Hiq zgjedhjen</button></div>}
-            <label className="sm:col-span-2 font-semibold">Përshkrimi alternativ {file ? <span aria-hidden="true" className="text-danger">*</span> : <span className="font-normal text-muted">(kur ngarkohet imazh)</span>}<input {...props('alt_text')} aria-required={!!file} value={imageAlt} onChange={(event) => { setImageAlt(event.target.value); setDirty(true) }} />{error('alt_text')}</label>
+          {images.length > 0 && <ul className="space-y-3">{images.map((image) => <li key={image.id} className="flex items-center gap-3"><img src={image.path} alt={image.alt_text} className="size-16 rounded-lg object-cover" /><span className="min-w-0 flex-1 text-sm">{image.alt_text}</span><button type="button" onClick={() => removeImage(image)} className="min-h-11 text-sm font-semibold text-red-900 underline">Hiq</button></li>)}</ul>}
+          <div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="text-sm font-semibold">Imazh i ri (opsional)<input key={fileKey} {...props('image')} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { setFile(event.target.files[0] || null); setDirty(true) }} /><span className="mt-1 block text-xs font-normal text-muted">JPG, PNG ose WebP · maksimumi 5 MB.</span>{error('image')}</label>
+            <label className="text-sm font-semibold">Lloji i imazhit<select {...props('kind')} value={imageKind} onChange={(event) => { setImageKind(event.target.value); setDirty(true) }}><option value="gallery">Fotografi</option><option value="logo">Logo</option></select>{error('kind')}</label>
+            {file && <div className="sm:col-span-2 flex flex-wrap items-center gap-3 rounded-xl bg-paper p-3">{preview && <img src={preview} alt="Pamje paraprake e imazhit të zgjedhur" className="size-20 rounded-lg object-cover" />}<p className="min-w-0 flex-1 break-all text-sm">{file.name} · {(file.size / 1024 / 1024).toFixed(2)} MB</p><button type="button" className="min-h-11 font-semibold underline" onClick={() => { setFile(null); setFileKey((value) => value + 1) }}>Hiq zgjedhjen</button></div>}
+            <label className="sm:col-span-2 text-sm font-semibold">Përshkrimi alternativ {file ? <span aria-hidden="true" className="text-red-900">*</span> : <span className="font-normal text-muted">(kur ngarkohet imazh)</span>}<input {...props('alt_text')} aria-required={!!file} value={imageAlt} onChange={(event) => { setImageAlt(event.target.value); setDirty(true) }} />{error('alt_text')}</label>
             {input('website', 'Website', 'url')}{input('email', 'Emaili', 'email')}</div>
-          <button type="button" className="text-link mt-4" aria-expanded={social} aria-controls="social-links" onClick={() => setSocial(!social)}>Rrjetet sociale (opsionale) {social ? '−' : '+'}</button>
-          {social && <div id="social-links" className="mt-3 grid gap-4 sm:grid-cols-2">{Object.keys(empty.social_links).map((network) => <label key={network} className="min-w-0 font-semibold">{socialLabel(network)}<input {...props(`social_links-${network}`, `social_links.${network}`)} type="url" value={form.social_links[network] || ''} onChange={(event) => change('social_links', { ...form.social_links, [network]: event.target.value })} />{error(`social_links.${network}`, `social_links-${network}`)}</label>)}</div>}
+          <button type="button" className="mt-4 min-h-11 font-semibold text-forest underline" aria-expanded={social} aria-controls="social-links" onClick={() => setSocial(!social)}>Rrjetet sociale (opsionale) {social ? '−' : '+'}</button>
+          {social && <div id="social-links" className="mt-3 grid gap-4 sm:grid-cols-2">{Object.keys(empty.social_links).map((network) => <label key={network} className="text-sm font-semibold">{socialLabel(network)}<input {...props(`social_links-${network}`, `social_links.${network}`)} type="url" value={form.social_links[network] || ''} onChange={(event) => change('social_links', { ...form.social_links, [network]: event.target.value })} />{error(`social_links.${network}`, `social_links-${network}`)}</label>)}</div>}
         </>)}
-        <div className="panel sticky bottom-0 z-20 flex flex-wrap items-center gap-3 border border-line px-4 py-3.5"><button type="submit" disabled={saving} className="button-primary">{saving ? 'Duke ruajtur…' : form.status === 'draft' && intent === 'publish' ? 'Publiko biznesin' : savedId ? 'Ruaj ndryshimet' : 'Ruaj si draft'}</button><Link href="/admin/businesses" navigate={leave} className="button-secondary">Anulo</Link>{savedId && form.status !== 'archived' && <button type="button" disabled={saving} onClick={archive} className="row-action px-3">Arkivo</button>}{saving && <span role="status">Duke ruajtur biznesin…</span>}</div>
+        <div className="sticky bottom-0 z-20 -mx-2 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white/95 p-3 shadow-lg backdrop-blur sm:mx-0"><button type="submit" disabled={saving} className="button-primary">{saving ? 'Duke ruajtur…' : form.status === 'draft' && intent === 'publish' ? 'Publiko biznesin' : savedId ? 'Ruaj ndryshimet' : 'Ruaj si draft'}</button><Link href="/admin/businesses" navigate={leave} className="button-secondary">Anulo</Link>{savedId && form.status !== 'archived' && <button type="button" disabled={saving} onClick={archive} className="button-secondary">Arkivo</button>}{saving && <span role="status" className="text-sm">Duke ruajtur biznesin…</span>}</div>
       </form>
     </>}
   </AdminLayout>

@@ -1,24 +1,54 @@
 import Link from '../components/Link'
-import ShopBand from '../components/ShopBand'
+import Icon from '../components/Icon'
 
 const email = 'anejiakneji55@outlook.com'
+const reasons = [
+  'Regjistrimi i një biznesi',
+  'Korrigjime ose përditësime të të dhënave',
+  'Kërkesa për reklamim',
+]
 
 export default function ContactPage({ navigate }) {
   return (
-    <ShopBand shop={{ slug: 'automjete', name: 'Kontakt' }} picture="mail" road>
-      <h1 className="page-title">Na shkruaj.</h1>
-      <p className="mt-3.5 max-w-[56ch] text-lg text-balance text-muted sm:text-xl">
-        Regjistro biznesin tënd, korrigjo të dhënat ose reklamo te ne.
-      </p>
-      <div className="mt-6.5 flex flex-wrap gap-3 max-sm:flex-col">
-        <a className="button-primary" href={`mailto:${email}`}>
-          Dërgo email
-        </a>
-        <Link href="/bizneset" navigate={navigate} className="button-secondary">
-          Eksploro katalogun
-        </Link>
+    <section className="container py-10 sm:py-14">
+      <div className="grid gap-8 md:grid-cols-2 md:items-start lg:gap-14">
+        <div className="min-w-0">
+          <h1 className="page-title">
+            Një katalog më i dobishëm, së bashku.
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-8 text-muted sm:text-lg">
+            Për regjistrimin e bizneseve, korrigjime ose përditësime të të
+            dhënave dhe kërkesa për reklamim, na shkruaj me email.
+          </p>
+        </div>
+        <section className="min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8">
+          <h2 className="card-title text-forest">Na shkruaj me email</h2>
+          <p className="mt-4 leading-7 text-muted">
+            Dërgo kërkesën tënde në{' '}
+            <a
+              className="inline-flex min-h-11 items-center break-all font-semibold text-forest underline underline-offset-4"
+              href={`mailto:${email}`}
+            >
+              {email}
+            </a>
+          </p>
+          <ul className="mt-5 space-y-3 border-t border-line pt-5 text-sm">
+            {reasons.map((reason) => (
+              <li key={reason} className="flex items-start gap-3">
+                <Icon className="mt-0.5 size-4 shrink-0 text-forest" />
+                {reason}
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/bizneset"
+            navigate={navigate}
+            className="button-primary mt-7"
+          >
+            Eksploro katalogun
+          </Link>
+        </section>
       </div>
-      <p className="mt-5 font-medium break-all">{email}</p>
-    </ShopBand>
+    </section>
   )
 }

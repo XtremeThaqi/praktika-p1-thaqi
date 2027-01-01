@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import SiteLayout from './components/SiteLayout'
 import Link from './components/Link'
-import ShopBand from './components/ShopBand'
 import ContactPage from './pages/ContactPage'
 import DirectoryPage from './pages/DirectoryPage'
 import BusinessPage from './pages/BusinessPage'
@@ -86,12 +85,12 @@ export default function App() {
     page = <ContactPage navigate={navigate} />
   } else {
     page = (
-      <ShopBand shop={{ slug: 'tregti', name: '404' }} picture="shop" road>
+      <section className="container py-10 sm:py-14">
         <h1 className="page-title">Faqja nuk u gjet.</h1>
-        <Link href="/" navigate={navigate} className="button-dark mt-6.5">
+        <Link href="/" navigate={navigate} className="button-primary mt-8">
           Kthehu në ballinë
         </Link>
-      </ShopBand>
+      </section>
     )
   }
   return (

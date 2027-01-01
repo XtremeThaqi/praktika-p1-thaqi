@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { coordinates, directionsUrl } from '../lib/business'
-import { shopLook } from '../lib/shopLook'
-import { mapPin } from './mapPin'
 
 // Loaded only when a business on the page has a pin, so Leaflet (about 150 kB)
 // stays out of the main bundle.
@@ -66,7 +64,12 @@ export default function LeafletMap({ businesses, navigate }) {
         L.marker(point, {
           title: business.name,
           alt: business.name,
-          icon: mapPin(shopLook(business.category).color),
+          icon: L.divIcon({
+            className: 'business-marker',
+            html: '<span aria-hidden="true">●</span>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+          }),
         })
           .addTo(map)
           .bindPopup(popup)
@@ -86,12 +89,12 @@ export default function LeafletMap({ businesses, navigate }) {
   return (
     <>
       {status === 'loading' && (
-        <p role="status" className="mt-4">
+        <p role="status" className="mt-4 text-sm">
           Duke ngarkuar hartën…
         </p>
       )}
       {status === 'error' && (
-        <div role="alert" className="mt-4 rounded-2xl bg-warning-light p-4">
+        <div role="alert" className="mt-4 rounded-xl bg-amber/20 p-4">
           <p>
             Harta nuk u ngarkua plotësisht. Adresa dhe kontaktet mbeten në
             dispozicion.
@@ -109,7 +112,7 @@ export default function LeafletMap({ businesses, navigate }) {
         role="region"
         aria-label="Hartë interaktive e bizneseve"
         tabIndex="0"
-        className="relative z-0 mt-4 h-57.5 w-full rounded-[20px] sm:h-75"
+        className="relative z-0 mt-4 h-80 w-full rounded-xl border border-line"
       />
     </>
   )
