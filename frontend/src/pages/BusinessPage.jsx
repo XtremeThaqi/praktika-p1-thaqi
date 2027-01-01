@@ -11,8 +11,8 @@ import {
 import { hoursRange, socialLabel } from '../lib/format'
 import { describePage } from '../lib/meta'
 import Link from '../components/Link'
+import Icon from '../components/Icon'
 import DemoBadge from '../components/DemoBadge'
-import ShopBand from '../components/ShopBand'
 import BusinessMap from '../components/BusinessMap'
 
 const days = [
@@ -59,242 +59,259 @@ export default function BusinessPage({ slug, navigate }) {
   }, [slug, attempt])
   const mapBusinesses = useMemo(() => (business ? [business] : []), [business])
 
-  const backLink = (
-    <Link href="/bizneset" navigate={navigate} className="text-link mb-4 no-underline hover:underline">
-      ← Kthehu te bizneset
-    </Link>
-  )
-
-  if (error) {
-    const missing = error.status === 404
-    return (
-      <ShopBand>
-        {backLink}
-        <div role="alert">
-          <h1 className="page-title">
-            {missing ? 'Biznesi nuk u gjet' : 'Profili nuk u ngarkua'}
-          </h1>
-          <p className="mt-3.5 text-lg text-muted sm:text-xl">{error.message}</p>
-        </div>
-        <div className="mt-6.5 flex flex-wrap gap-3">
-          {!missing && (
-            <button className="button-dark" onClick={() => setAttempt(attempt + 1)}>
-              Provo përsëri
-            </button>
-          )}
-          <Link
-            href="/bizneset"
-            navigate={navigate}
-            className={missing ? 'button-dark' : 'button-secondary'}
-          >
-            Shiko të gjitha bizneset
-          </Link>
-        </div>
-      </ShopBand>
-    )
-  }
-  if (!business) {
-    return (
-      <ShopBand>
-        {backLink}
-        <p role="status" className="text-lg sm:text-xl">Duke ngarkuar profilin…</p>
-      </ShopBand>
-    )
-  }
-
-  // The first photo is the big one; a logo only when there is no other photo.
-  const mainImage = business.images.find((image) => image.kind !== 'logo') || business.images[0]
-  const otherImages = business.images.filter((image) => image !== mainImage)
   return (
-    <>
-      <ShopBand shop={business.category || {}}>
-        {backLink}
-        <h1 className="page-title wrap-anywhere">{business.name}</h1>
-        <p className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg text-muted sm:text-xl">
-          <span className="min-w-0 wrap-anywhere">
-            {placeLine(business) || 'Adresa nuk është publikuar.'}
-          </span>
-          {business.is_demo && <DemoBadge />}
-        </p>
-        <ContactButtons business={business} />
-      </ShopBand>
-      <div className="container grid items-start gap-x-16 gap-y-9 pt-7 pb-18 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0">
-          {mainImage && (
-            <ProfileImage
-              key={mainImage.id}
-              image={mainImage}
-              name={business.name}
-              className="mb-8 h-57.5 sm:h-100"
-            />
-          )}
-          <h2 className="card-title">Rreth biznesit</h2>
-          <p className="mt-2.5 max-w-[62ch] whitespace-pre-line wrap-anywhere sm:text-[1.1875rem]">
-            {business.description || 'Përshkrimi nuk është publikuar.'}
+    <section className="container py-10 sm:py-14">
+      <Link
+        href="/bizneset"
+        navigate={navigate}
+        className="mb-7 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-forest underline-offset-4 hover:underline"
+      >
+        ← Kthehu te bizneset
+      </Link>
+      {!business && !error && <p role="status">Duke ngarkuar profilin…</p>}
+      {error && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-line bg-white p-8"
+        >
+          <h1 className="section-title">
+            {error.status === 404 ? 'Biznesi nuk u gjet' : 'Profili nuk u ngarkua'}
+          </h1>
+          <p className="mt-4 text-muted">
+            {error.status === 404
+              ? 'Ky profil nuk ekziston ose nuk është më i publikuar.'
+              : error.message}
           </p>
-          <h2 className="card-title mt-8">Shërbimet</h2>
-          {business.services.length ? (
-            <ul className="mt-3 flex flex-wrap gap-2.5">
-              {business.services.map((service) => (
-                <li
-                  key={service.id}
-                  className="rounded-full bg-sky-soft px-4.5 py-2 font-medium wrap-anywhere"
-                >
-                  {service.name}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2.5 text-muted">Shërbimet nuk janë publikuar.</p>
-          )}
-          {otherImages.length > 0 && (
-            <>
-              <h2 className="card-title mt-8">Fotografi</h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                {otherImages.map((image) => (
-                  <ProfileImage
-                    key={image.id}
-                    image={image}
-                    name={business.name}
-                    className="aspect-3/2"
-                  />
-                ))}
-              </div>
-            </>
-          )}
-          {!mainImage && (
-            <>
-              <h2 className="card-title mt-8">Fotografi</h2>
-              <p className="mt-2.5 text-muted">Fotografitë nuk janë publikuar ende.</p>
-            </>
-          )}
-          <BusinessMap businesses={mapBusinesses} navigate={navigate} profile />
+          <div className="mt-6 flex flex-wrap gap-3">
+            {error.status !== 404 && (
+              <button
+                className="button-primary"
+                onClick={() => setAttempt(attempt + 1)}
+              >
+                Provo përsëri
+              </button>
+            )}
+            <Link
+              href="/bizneset"
+              navigate={navigate}
+              className={error.status === 404 ? 'button-primary' : 'button-secondary'}
+            >
+              Shiko të gjitha bizneset
+            </Link>
+          </div>
         </div>
-        <div className="min-w-0">
-          <h2 className="card-title">Orari i punës</h2>
-          {business.hours.length ? (
-            <dl className="mt-1.5 divide-y divide-line border-b border-line">
-              {[...business.hours]
-                .sort(
-                  (a, b) =>
-                    ((a.day_of_week + 6) % 7) - ((b.day_of_week + 6) % 7)
-                )
-                .map((hour) => (
-                  <div
-                    key={hour.day_of_week}
-                    className="flex flex-wrap justify-between gap-x-3 py-2.25"
-                  >
-                    <dt>{days[hour.day_of_week]}</dt>
-                    <dd>
-                      {hour.is_closed
-                        ? 'Mbyllur'
-                        : hoursRange(hour.opens_at, hour.closes_at)}
-                    </dd>
+      )}
+      {business && (
+        <>
+          <header className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="eyebrow">{business.category?.name || 'Biznes lokal'}</p>
+              {business.is_demo && <DemoBadge />}
+            </div>
+            <h1 className="page-title mt-4 max-w-4xl break-words">
+              {business.name}
+            </h1>
+            <p className="mt-5 flex items-start gap-2 break-words text-sm leading-6 text-muted sm:text-base">
+              <Icon name="pin" className="mt-1 size-5 shrink-0 text-forest" />
+              <span>
+                {placeLine(business) || 'Adresa nuk është publikuar.'}
+              </span>
+            </p>
+          </header>
+          {/* Two columns on large screens; on phones the contact card comes first. */}
+          <div className="mt-7 grid items-start gap-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <div className="contents lg:block lg:min-w-0 lg:space-y-7">
+              <section className="order-2 min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8 lg:order-none">
+                <h2 className="card-title">Rreth biznesit</h2>
+                <p className="mt-4 max-w-prose whitespace-pre-line break-words leading-8 text-muted">
+                  {business.description || 'Përshkrimi nuk është publikuar.'}
+                </p>
+                <h3 className="mt-8 text-xl font-semibold">Shërbimet</h3>
+                {business.services.length ? (
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {business.services.map((service) => (
+                      <li
+                        key={service.id}
+                        className="break-words rounded-lg border border-forest/10 bg-sage-light px-4 py-2 text-sm text-forest"
+                      >
+                        {service.name}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-4 text-muted">
+                    Shërbimet nuk janë publikuar.
+                  </p>
+                )}
+              </section>
+              <section className="order-4 min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8 lg:order-none">
+                <h2 className="card-title">Fotografi</h2>
+                {business.images.length ? (
+                  <div className={`mt-4 grid gap-4 ${business.images.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+                    {business.images.map((image) => (
+                      <ProfileImage
+                        key={image.id}
+                        image={image}
+                        name={business.name}
+                      />
+                    ))}
                   </div>
-                ))}
-            </dl>
-          ) : (
-            <p className="mt-2.5 text-muted">Orari nuk është publikuar.</p>
-          )}
-          <ContactDetails business={business} />
-          <Link href="/kontakt" navigate={navigate} className="text-link mt-5">
-            Diçka nuk është e saktë?
-          </Link>
-        </div>
-      </div>
-    </>
+                ) : (
+                  <p className="mt-4 text-muted">Fotografitë nuk janë publikuar ende.</p>
+                )}
+              </section>
+            </div>
+            <div className="contents lg:block lg:min-w-0 lg:space-y-7">
+              <ContactCard business={business} navigate={navigate} />
+              <section className="order-3 min-w-0 rounded-2xl border border-line bg-sage-pale p-6 sm:p-8 lg:order-none">
+                <h2 className="card-title">Orari i punës</h2>
+                {business.hours.length ? (
+                  <dl className="mt-1 divide-y divide-line">
+                    {[...business.hours]
+                      .sort(
+                        (a, b) =>
+                          ((a.day_of_week + 6) % 7) - ((b.day_of_week + 6) % 7)
+                      )
+                      .map((hour) => (
+                        <div
+                          key={hour.day_of_week}
+                          className="flex flex-wrap justify-between gap-2 py-3 text-sm"
+                        >
+                          <dt className="font-medium">{days[hour.day_of_week]}</dt>
+                          <dd className="text-muted">
+                            {hour.is_closed
+                              ? 'Mbyllur'
+                              : hoursRange(hour.opens_at, hour.closes_at)}
+                          </dd>
+                        </div>
+                      ))}
+                  </dl>
+                ) : (
+                  <p className="mt-4 text-muted">Orari nuk është publikuar.</p>
+                )}
+              </section>
+            </div>
+          </div>
+          <BusinessMap businesses={mapBusinesses} navigate={navigate} profile />
+        </>
+      )}
+    </section>
   )
 }
 
-function ContactButtons({ business }) {
+function ContactCard({ business, navigate }) {
   const phone = phoneUrl(business.phone)
   const email = emailUrl(business.email)
   const website = safeWebsite(business.website)
   const directions = directionsUrl(business)
-  if (!phone && !email && !website && !directions) return null
-  return (
-    <div className="mt-6.5 flex flex-wrap gap-3 max-sm:*:flex-auto">
-      {phone && (
-        <a className="button-primary" href={phone}>
-          Telefono
-        </a>
-      )}
-      {directions && (
-        <a
-          className="button-secondary"
-          href={directions}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Shiko udhëzimet
-        </a>
-      )}
-      {/* Without a phone the email is the main button. */}
-      {email && (
-        <a className={phone ? 'button-secondary' : 'button-primary'} href={email}>
-          Dërgo email
-        </a>
-      )}
-      {website && (
-        <a
-          className="button-secondary"
-          href={website}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Website
-        </a>
-      )}
-    </div>
-  )
-}
-
-function ContactDetails({ business }) {
   const socialLinks = Object.entries(business.social_links || {})
     .map(([name, url]) => [name, safeWebsite(url)])
     .filter(([, url]) => url)
   return (
-    <>
-      <h2 className="card-title mt-8">Kontakti</h2>
+    <section className="order-1 min-w-0 rounded-2xl border border-line bg-white p-6 sm:p-8 lg:order-none">
+      <h2 className="card-title">Kontakti</h2>
       {hasContactDetails(business) ? (
-        <div className="mt-2.5 wrap-anywhere">
-          {business.phone && <p>{business.phone}</p>}
-          {business.email && <p>{business.email}</p>}
+        <dl className="mt-4 space-y-3 break-words text-sm">
+          {business.phone && (
+            <div>
+              <dt className="font-semibold">Telefoni</dt>
+              <dd className="text-muted">{business.phone}</dd>
+            </div>
+          )}
+          {business.email && (
+            <div>
+              <dt className="font-semibold">Emaili</dt>
+              <dd className="text-muted">{business.email}</dd>
+            </div>
+          )}
           {socialLinks.length > 0 && (
-            <ul className="mt-1 flex flex-wrap gap-x-5" aria-label="Rrjetet sociale">
-              {socialLinks.map(([name, url]) => (
-                <li key={name}>
-                  <a className="text-link" href={url} target="_blank" rel="noopener noreferrer">
+            <div>
+              <dt className="font-semibold">Rrjetet sociale</dt>
+              <dd className="mt-1 flex flex-wrap gap-x-5">
+                {socialLinks.map(([name, url]) => (
+                  <a
+                    key={name}
+                    className="inline-flex min-h-11 items-center font-medium text-forest underline underline-offset-4"
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {socialLabel(name)}
                   </a>
-                </li>
-              ))}
-            </ul>
+                ))}
+              </dd>
+            </div>
           )}
-        </div>
+        </dl>
       ) : (
-        <p className="mt-2.5 text-muted">
+        <p className="mt-4 text-muted">
           Kontakti i këtij biznesi nuk është publikuar ende.
         </p>
       )}
-    </>
+      {(phone || email || website || directions) && (
+        <div className="mt-6 flex flex-wrap gap-3">
+          {phone && (
+            <a className="button-primary" href={phone}>
+              Telefono
+            </a>
+          )}
+          {directions && (
+            <a
+              className="button-secondary"
+              href={directions}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Shiko udhëzimet
+            </a>
+          )}
+          {email && (
+            <a className="button-secondary" href={email}>
+              Dërgo email
+            </a>
+          )}
+          {website && (
+            <a
+              className="button-secondary"
+              href={website}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Website
+            </a>
+          )}
+        </div>
+      )}
+      <p className="mt-5 border-t border-line pt-3 text-sm">
+        <Link
+          href="/kontakt"
+          navigate={navigate}
+          className="inline-flex min-h-11 items-center font-semibold text-forest underline underline-offset-4"
+        >
+          Dërgo një korrigjim
+        </Link>
+      </p>
+    </section>
   )
 }
 
-function ProfileImage({ image, name, className }) {
+function ProfileImage({ image, name }) {
   const [failed, setFailed] = useState(false)
   return (
-    <div className={`flex items-center justify-center overflow-hidden rounded-[20px] bg-sky-soft ${className}`}>
-      {failed ? (
-        <span className="px-4 text-center text-muted">Fotografia nuk është në dispozicion.</span>
-      ) : (
+    <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-line bg-sage-light">
+      {image && !failed ? (
         <img
           src={image.path}
           alt={image.alt_text || name}
           loading="lazy"
-          className={`h-full w-full ${image.kind === 'logo' ? 'object-contain p-4' : 'object-cover'}`}
+          className="h-full w-full object-cover"
           onError={() => setFailed(true)}
         />
+      ) : (
+        <div className="flex flex-col items-center gap-4 text-forest">
+          <Icon name="shop" className="size-12" />
+          <span className="text-sm">Fotografia nuk është në dispozicion.</span>
+        </div>
       )}
     </div>
   )

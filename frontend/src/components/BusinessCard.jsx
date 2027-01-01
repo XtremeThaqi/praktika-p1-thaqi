@@ -1,61 +1,63 @@
 import { useState } from 'react'
+import Icon from './Icon'
 import Link from './Link'
 import DemoBadge from './DemoBadge'
-import CategoryShop from './CategoryShop'
-import { profilePath } from '../lib/business'
+import { placeLine, profilePath } from '../lib/business'
 export default function BusinessCard({ business, navigate }) {
   const [failedImage, setFailedImage] = useState(false)
   const image = business.image
   return (
-    <article className="group @container relative flex h-full min-w-0 flex-col">
-      <div className="aspect-3/2 overflow-hidden rounded-[20px] bg-sky-soft">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-[border-color,box-shadow] hover:border-forest/30 hover:shadow-card-hover focus-within:border-forest/50">
+      <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden border-b border-line bg-sage-light">
         {image && !failedImage ? (
           <img
             src={image.path}
             alt={image.alt_text || business.name}
             loading="lazy"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025]"
             onError={() => setFailedImage(true)}
           />
         ) : (
-          <CategoryShop category={business.category} className="mx-auto w-[55%]" />
+          <div className="flex flex-col items-center gap-2 text-forest/65">
+            <span className="flex size-16 items-center justify-center rounded-full border border-forest/15 bg-white/50">
+              <Icon name="shop" className="size-8" />
+            </span>
+            <span className="text-xs font-medium">Pa fotografi</span>
+          </div>
         )}
       </div>
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <h3 className="min-w-0 text-[1.375rem] leading-[1.15] font-semibold wrap-anywhere @min-[20rem]:text-[1.5625rem]">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.13em] text-forest">
+            {business.category?.name || 'Pa kategori'}
+          </p>
+          {business.is_demo && <DemoBadge className="-mt-0.5 shrink-0" />}
+        </div>
+        <h3 className="mt-2 break-words font-display text-2xl leading-tight tracking-tight">
           {business.name}
         </h3>
-        {business.is_demo && <DemoBadge />}
-      </div>
-      <p className="mt-0.5 text-muted">
-        {[business.category?.name || 'Pa kategori', business.settlement?.name].filter(Boolean).join(', ')}
-      </p>
-      {business.address && <p className="truncate text-muted">{business.address}</p>}
-      <p className="mt-1.5 line-clamp-2 text-base text-muted">
-        {business.description || 'Përshkrimi nuk është publikuar.'}
-      </p>
-      <div className="mt-auto pt-1.5">
-        {/* The link covers the whole card. */}
-        <Link
-          href={profilePath(business.slug)}
-          navigate={navigate}
-          aria-label={`Shiko biznesin: ${business.name}`}
-          className="text-link group-hover:decoration-2 after:absolute after:inset-0"
-        >
-          Shiko biznesin
-        </Link>
+        {(business.settlement || business.address) && (
+          <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-muted">
+            <Icon name="pin" className="mt-1 size-4 shrink-0 text-forest" />
+            <span className="line-clamp-2">
+              {placeLine(business)}
+            </span>
+          </p>
+        )}
+        <p className="mt-4 line-clamp-2 text-sm leading-6 text-muted">
+          {business.description || 'Përshkrimi nuk është publikuar.'}
+        </p>
+        <div className="mt-auto pt-5">
+          <Link
+            href={profilePath(business.slug)}
+            navigate={navigate}
+            aria-label={`Shiko biznesin: ${business.name}`}
+            className="flex min-h-12 w-full items-center justify-between gap-3 border-t border-line pt-4 text-sm font-semibold text-forest transition-colors hover:text-forest-hover"
+          >
+            Shiko biznesin <Icon />
+          </Link>
+        </div>
       </div>
     </article>
   )
-}
-
-export function BusinessCardsLoading() {
-  return [1, 2, 3].map((item) => (
-    <div key={item} aria-hidden="true">
-      <div className="aspect-3/2 rounded-[20px] bg-sky-soft" />
-      <div className="mt-4 h-6 w-3/4 rounded bg-sky-soft" />
-      <div className="mt-3 h-4 w-1/2 rounded bg-sky-soft" />
-      <div className="mt-3 h-4 rounded bg-sky-soft" />
-    </div>
-  ))
 }

@@ -1,10 +1,5 @@
 import { useEffect, useState } from 'react'
-import CategoryDot from '../components/CategoryDot'
 import Link from '../components/Link'
-import ListPages from '../components/ListPages'
-import ListPhoto from '../components/ListPhoto'
-import ListSearch from '../components/ListSearch'
-import StatusLabel from '../components/StatusLabel'
 import { adminRequest } from '../lib/admin'
 import AdminLayout from './AdminLayout'
 import { countLabel } from '../lib/format'
@@ -14,12 +9,17 @@ const statusLabels = {
   published: 'I publikuar',
   archived: 'I arkivuar',
 }
-const statusTones = { draft: 'yellow', published: 'green', archived: 'grey' }
+const badgeStyles = {
+  draft: 'bg-amber-100 text-amber-950',
+  published: 'bg-emerald-100 text-emerald-950',
+  archived: 'bg-stone-200 text-stone-800',
+}
 
 export default function AdminBusinessListPage({ search, navigate, onLogout, onSessionExpired }) {
   const params = new URLSearchParams(search)
   const q = params.get('q') || ''
   const status = params.get('status') || ''
+  const page = Number(params.get('page') || 1)
   const [query, setQuery] = useState(q)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -71,45 +71,51 @@ export default function AdminBusinessListPage({ search, navigate, onLogout, onSe
   return (
     <AdminLayout title="Bizneset" current="businesses" navigate={navigate} onLogout={onLogout}
       action={<Link href="/admin/businesses/new" navigate={navigate} className="button-primary">Shto biznes</Link>}>
-      <form className="flex flex-wrap gap-3"
+      <form className="grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-[minmax(0,1fr)_180px_auto]"
         onSubmit={(event) => { event.preventDefault(); changeFilters(query, status) }}>
-        <ListSearch label="Kërko sipas emrit" value={query} onChange={setQuery} />
-        <select aria-label="Statusi" className="field w-auto flex-1 sm:w-45 sm:flex-none" value={status} onChange={(event) => changeFilters(query, event.target.value)}>
-          <option value="">Të gjitha</option>
-          {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-        <button className="button-secondary min-h-12.5" type="submit">Kërko</button>
+        <label className="text-sm font-semibold">Kërko sipas emrit
+          <input className="field mt-2" value={query} onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <label className="text-sm font-semibold">Statusi
+          <select className="field mt-2" value={status} onChange={(event) => changeFilters(query, event.target.value)}>
+            <option value="">Të gjitha</option>
+            {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <button className="button-secondary self-end" type="submit">Kërko</button>
       </form>
-      {error && <div role="alert" className="alert-error mt-5">
-        {error} {!result && <button type="button" className="font-semibold underline" onClick={() => setRetry((value) => value + 1)}>Provo përsëri</button>}
+      {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
+        {error} {!result && <button type="button" className="underline" onClick={() => setRetry((value) => value + 1)}>Provo përsëri</button>}
       </div>}
       {!result && !error && <p role="status" className="mt-6">Duke ngarkuar bizneset…</p>}
       {result && <>
-        <p className="mt-4 text-sm text-muted">{countLabel(result.total, 'biznes', 'biznese')} gjithsej</p>
-        {result.data.length === 0 ? <p className="panel mt-3 p-6">Nuk u gjet asnjë biznes.</p> :
-          <div className="@container mt-3">
-            <ul className="panel divide-y divide-line px-4.5 py-1 sm:px-6.5">
-              {result.data.map((business) => <li key={business.id}
-                className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 py-4 @min-[52rem]:grid-cols-[52px_minmax(0,1.15fr)_minmax(0,1.55fr)_minmax(0,.7fr)_104px_212px] @min-[52rem]:py-3">
-                <ListPhoto src={business.image?.path} className="row-span-2 self-start @min-[52rem]:row-span-1" />
-                <h2 className="text-[1.1875rem] leading-[1.15] font-semibold wrap-anywhere">{business.name}
-                  {(business.is_demo || business.is_featured) && <span className="mt-0.5 block text-sm font-normal text-muted">{[business.is_featured && 'I veçuar', business.is_demo && 'Demo'].filter(Boolean).join(' · ')}</span>}
-                </h2>
-                <div className="col-start-2 col-end-4 row-start-2 flex flex-wrap gap-x-4 text-muted @min-[52rem]:contents @min-[52rem]:text-navy">
-                  <span>{business.category ? <><CategoryDot category={business.category} />{business.category.name}</> : 'Pa kategori'}</span>
-                  <span>{business.settlement?.name || 'Pa vendbanim'}</span>
-                </div>
-                <span className="col-start-3 row-start-1 @min-[52rem]:col-start-auto @min-[52rem]:row-start-auto"><StatusLabel tone={statusTones[business.status]}>{statusLabels[business.status]}</StatusLabel></span>
-                <div className="col-start-2 col-end-4 flex flex-wrap gap-x-4 @min-[52rem]:col-start-auto @min-[52rem]:col-end-auto">
-                  <Link href={`/admin/businesses/${business.id}`} navigate={navigate} aria-label={`Ndrysho: ${business.name}`} className="text-link">Ndrysho</Link>
-                  {business.status === 'published' && <Link href={`/bizneset/${business.slug}`} navigate={navigate} aria-label={`Profili publik: ${business.name}`} className="row-action">Profili</Link>}
-                  {business.status === 'draft' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'publish')} aria-label={`Publiko: ${business.name}`} className="row-action">Publiko</button>}
-                  {business.status !== 'archived' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'archive')} aria-label={`Arkivo: ${business.name}`} className="row-action">Arkivo</button>}
-                </div>
-              </li>)}
-            </ul>
+        <p className="mt-6 text-sm text-muted">{countLabel(result.total, 'biznes', 'biznese')} gjithsej</p>
+        {result.data.length === 0 ? <p className="mt-5 rounded-2xl border border-line bg-white p-6">Nuk u gjet asnjë biznes.</p> :
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <thead className="bg-mist text-forest"><tr>
+                <th className="p-4">Biznesi</th><th className="p-4">Kategoria</th>
+                <th className="p-4">Vendbanimi</th><th className="p-4">Statusi</th><th className="p-4">Veprimet</th>
+              </tr></thead>
+              <tbody>{result.data.map((business) => <tr key={business.id} className="border-t border-line">
+                <th scope="row" className="p-4 font-semibold">{business.name}{(business.is_demo || business.is_featured) && <span className="block text-xs font-normal text-muted">{[business.is_featured && 'I veçuar', business.is_demo && 'Demo'].filter(Boolean).join(' · ')}</span>}</th>
+                <td className="p-4">{business.category?.name || '—'}</td>
+                <td className="p-4">{business.settlement?.name || '—'}</td>
+                <td className="p-4"><span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${badgeStyles[business.status]}`}>{statusLabels[business.status]}</span></td>
+                <td className="px-4 py-1.5"><div className="flex flex-wrap gap-x-4">
+                  <Link href={`/admin/businesses/${business.id}`} navigate={navigate} className="inline-flex min-h-11 items-center font-semibold underline">Shiko / ndrysho</Link>
+                  {business.status === 'published' && <Link href={`/bizneset/${business.slug}`} navigate={navigate} className="inline-flex min-h-11 items-center underline">Profili publik</Link>}
+                  {business.status === 'draft' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'publish')} className="inline-flex min-h-11 items-center font-semibold text-forest underline">Publiko</button>}
+                  {business.status !== 'archived' && <button type="button" disabled={busyId !== null} onClick={() => changeStatus(business, 'archive')} className="inline-flex min-h-11 items-center font-semibold text-red-900 underline">Arkivo</button>}
+                </div></td>
+              </tr>)}</tbody>
+            </table>
           </div>}
-        <ListPages result={result} onChange={(nextPage) => changeFilters(q, status, nextPage)} />
+        {result.last_page > 1 && <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" className="button-secondary" disabled={page <= 1} onClick={() => changeFilters(q, status, page - 1)}>Faqja e mëparshme</button>
+          <span className="text-sm">Faqja {result.current_page} nga {result.last_page}</span>
+          <button type="button" className="button-secondary" disabled={page >= result.last_page} onClick={() => changeFilters(q, status, page + 1)}>Faqja tjetër</button>
+        </div>}
       </>}
     </AdminLayout>
   )
